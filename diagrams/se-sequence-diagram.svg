@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 752" width="1120" height="752" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <!-- Subtle architectural grid pattern -->
+    <pattern id="seq_grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#E4E4DE" stroke-width="0.8"/>
+    </pattern>
+    <!-- Filled triangle arrow (synchronous call) -->
+    <marker id="seq_arrow_sync" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="9" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 12 5 L 0 10 Z" fill="#111111"/>
+    </marker>
+    <!-- Open chevron arrow (return / async / create) -->
+    <marker id="seq_arrow_open" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="9" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 11 5 L 1 9" fill="none" stroke="#111111" stroke-width="1.6"/>
+    </marker>
+    <!-- Open cobalt chevron for Legend -->
+    <marker id="seq_arrow_open_cobalt" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="8" markerHeight="7" orient="auto">
+      <path d="M 1 1 L 11 5 L 1 9" fill="none" stroke="#0047AB" stroke-width="1.6"/>
+    </marker>
+    <marker id="seq_arrow_sync_cobalt" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="8" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 12 5 L 0 10 Z" fill="#0047AB"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas background + outer architectural border -->
+  <rect x="0" y="0" width="1120" height="752" fill="#F6F6F3"/>
+  <rect x="0" y="48" width="1120" height="596" fill="url(#seq_grid)"/>
+
+  <!-- Header band -->
+  <rect x="0" y="0" width="1120" height="48" fill="#111111"/>
+  <rect x="0" y="0" width="10" height="48" fill="#0047AB"/>
+  <text x="26" y="30" fill="#F6F6F3" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="700" letter-spacing="0.06em">FIG 01 · UML SEQUENCE DIAGRAM</text>
+  <text x="1096" y="30" fill="#B8C8E3" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="600" text-anchor="end">SCENARIO: BORROW BOOK (LIBRARY CHECKOUT) · 1-TO-1 WITH FIG 02</text>
+
+  <!-- Vertical Lifelines (dashed) -->
+  <!-- Patron -->
+  <line x1="92" y1="146" x2="92" y2="624" stroke="#555555" stroke-width="1.3" stroke-dasharray="6,5"/>
+  <!-- :CheckoutGUI -->
+  <line x1="302" y1="118" x2="302" y2="624" stroke="#555555" stroke-width="1.3" stroke-dasharray="6,5"/>
+  <!-- :CheckoutCtrl -->
+  <line x1="528" y1="118" x2="528" y2="624" stroke="#555555" stroke-width="1.3" stroke-dasharray="6,5"/>
+  <!-- d:Document -->
+  <line x1="772" y1="118" x2="772" y2="624" stroke="#555555" stroke-width="1.3" stroke-dasharray="6,5"/>
+  <!-- l:Loan (created partway down at y=444; lifeline starts under box) -->
+  <line x1="998" y1="472" x2="998" y2="624" stroke="#555555" stroke-width="1.3" stroke-dasharray="6,5"/>
+
+  <!-- alt Combined Fragment (drawn behind activation bars / messages) -->
+  <rect x="242" y="354" width="844" height="228" fill="#FFFFFF" fill-opacity="0.72" stroke="#0047AB" stroke-width="2"/>
+  <!-- Operator pentagon tab: alt -->
+  <polygon points="242,354 306,354 306,374 294,386 242,386" fill="#0047AB"/>
+  <text x="270" y="375" fill="#FFFFFF" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="700" text-anchor="middle">alt</text>
+  <!-- Guard 1 -->
+  <rect x="316" y="360" width="144" height="22" fill="#EBF1FA"/>
+  <text x="323" y="375" fill="#0047AB" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="700">[valid &amp;&amp; avail]</text>
+  <!-- Operand divider -->
+  <line x1="242" y1="522" x2="1086" y2="522" stroke="#0047AB" stroke-width="1.5" stroke-dasharray="7,5"/>
+  <!-- Guard 2 (aligned vertically under [valid && avail], clear of activation bar) -->
+  <rect x="316" y="527" width="60" height="20" fill="#FBECE9"/>
+  <text x="323" y="541" fill="#D6331F" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700">[else]</text>
+
+  <!-- Actor: Patron -->
+  <g stroke="#111111" stroke-width="1.8" fill="none">
+    <circle cx="92" cy="82" r="10" fill="#FFFFFF"/>
+    <line x1="92" y1="92" x2="92" y2="112"/>
+    <line x1="74" y1="98" x2="110" y2="98"/>
+    <line x1="92" y1="112" x2="77" y2="126"/>
+    <line x1="92" y1="112" x2="107" y2="126"/>
+  </g>
+  <rect x="64" y="129" width="56" height="17" fill="#F6F6F3"/>
+  <text x="92" y="142" fill="#111111" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="700" text-anchor="middle">Patron</text>
+
+  <!-- Object Boxes (underlined instance:Class) -->
+  <!-- :CheckoutGUI -->
+  <rect x="224" y="72" width="156" height="46" fill="#FFFFFF" stroke="#111111" stroke-width="1.8"/>
+  <text x="302" y="100" fill="#111111" font-family="'JetBrains Mono', monospace" font-size="13.5" font-weight="700" text-anchor="middle" text-decoration="underline">:CheckoutGUI</text>
+
+  <!-- :CheckoutCtrl -->
+  <rect x="446" y="72" width="164" height="46" fill="#FFFFFF" stroke="#111111" stroke-width="1.8"/>
+  <rect x="446" y="72" width="164" height="6" fill="#0047AB"/>
+  <text x="528" y="102" fill="#111111" font-family="'JetBrains Mono', monospace" font-size="13.5" font-weight="700" text-anchor="middle" text-decoration="underline">:CheckoutCtrl</text>
+
+  <!-- d:Document -->
+  <rect x="698" y="72" width="148" height="46" fill="#FFFFFF" stroke="#111111" stroke-width="1.8"/>
+  <text x="772" y="100" fill="#111111" font-family="'JetBrains Mono', monospace" font-size="13.5" font-weight="700" text-anchor="middle" text-decoration="underline">d:Document</text>
+
+  <!-- l:Loan (dynamically created lower on the diagram) -->
+  <rect x="932" y="426" width="132" height="46" fill="#FFFFFF" stroke="#0047AB" stroke-width="2"/>
+  <rect x="932" y="426" width="132" height="5" fill="#0047AB"/>
+  <text x="998" y="454" fill="#111111" font-family="'JetBrains Mono', monospace" font-size="13.5" font-weight="700" text-anchor="middle" text-decoration="underline">l:Loan</text>
+
+  <!-- Activation / Execution Bars -->
+  <!-- :CheckoutGUI continuous activation during whole request -->
+  <rect x="295" y="168" width="14" height="436" fill="#FFFFFF" stroke="#111111" stroke-width="1.6"/>
+  <!-- :CheckoutCtrl outer activation during borrowDoc -->
+  <rect x="521" y="206" width="14" height="362" fill="#FFFFFF" stroke="#111111" stroke-width="1.6"/>
+  <!-- :CheckoutCtrl nested activation for self-call 1.1.1 -->
+  <rect x="529" y="246" width="14" height="40" fill="#EBF1FA" stroke="#0047AB" stroke-width="1.6"/>
+  <!-- d:Document activation #1 (isAvailable) -->
+  <rect x="765" y="308" width="14" height="34" fill="#FFFFFF" stroke="#111111" stroke-width="1.6"/>
+  <!-- d:Document activation #2 (setAvailable) — SEPARATE bar! -->
+  <rect x="765" y="394" width="14" height="30" fill="#FFFFFF" stroke="#111111" stroke-width="1.6"/>
+  <!-- l:Loan constructor initialization bar -->
+  <rect x="991" y="472" width="14" height="22" fill="#EBF1FA" stroke="#0047AB" stroke-width="1.6"/>
+
+  <!-- ================= MESSAGES ================= -->
+  <!-- 1: submitBorrow(uid, cn) -->
+  <line x1="92" y1="168" x2="294" y2="168" stroke="#111111" stroke-width="1.8" marker-end="url(#seq_arrow_sync)"/>
+  <rect x="101" y="144" width="186" height="19" fill="#F6F6F3"/>
+  <text x="194" y="158" fill="#111111" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" text-anchor="middle">1: submitBorrow(uid, cn)</text>
+
+  <!-- 1.1: borrowDoc(uid, cn) -->
+  <line x1="309" y1="206" x2="520" y2="206" stroke="#111111" stroke-width="1.8" marker-end="url(#seq_arrow_sync)"/>
+  <rect x="331" y="182" width="168" height="19" fill="#F6F6F3"/>
+  <text x="415" y="196" fill="#111111" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" text-anchor="middle">1.1: borrowDoc(uid, cn)</text>
+
+  <!-- 1.1.1: self-call verifyPatron(uid) -->
+  <polyline points="535,246 576,246 576,274 544,274" fill="none" stroke="#0047AB" stroke-width="1.8" marker-end="url(#seq_arrow_sync_cobalt)"/>
+  <rect x="582" y="248" width="178" height="32" fill="#F6F6F3"/>
+  <text x="587" y="261" fill="#0047AB" font-family="'JetBrains Mono', monospace" font-size="11.2" font-weight="700">1.1.1: valid :=</text>
+  <text x="587" y="276" fill="#0047AB" font-family="'JetBrains Mono', monospace" font-size="11.2" font-weight="700">verifyPatron(uid)</text>
+
+  <!-- 1.1.2: isAvailable() -->
+  <line x1="535" y1="308" x2="764" y2="308" stroke="#111111" stroke-width="1.8" marker-end="url(#seq_arrow_sync)"/>
+  <rect x="580" y="287" width="144" height="17" fill="#F6F6F3"/>
+  <text x="652" y="300" fill="#111111" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" text-anchor="middle">1.1.2: isAvailable()</text>
+
+  <!-- Return of 1.1.2: avail: boolean -->
+  <line x1="765" y1="340" x2="536" y2="340" stroke="#444444" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#seq_arrow_open)"/>
+  <rect x="602" y="320" width="108" height="16" fill="#F6F6F3"/>
+  <text x="656" y="332" fill="#444444" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600" text-anchor="middle">avail: boolean</text>
+
+  <!-- 1.1.3: setAvailable(false) inside [valid && avail] -->
+  <line x1="535" y1="394" x2="764" y2="394" stroke="#111111" stroke-width="1.8" marker-end="url(#seq_arrow_sync)"/>
+  <rect x="556" y="373" width="188" height="17" fill="#FFFFFF"/>
+  <text x="650" y="386" fill="#111111" font-family="'JetBrains Mono', monospace" font-size="11.2" font-weight="700" text-anchor="middle">1.1.3: setAvailable(false)</text>
+
+  <!-- Return of 1.1.3: void -->
+  <line x1="765" y1="422" x2="536" y2="422" stroke="#444444" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#seq_arrow_open)"/>
+  <rect x="634" y="403" width="44" height="15" fill="#FFFFFF"/>
+  <text x="656" y="415" fill="#444444" font-family="'JetBrains Mono', monospace" font-size="10.5" text-anchor="middle">void</text>
+
+  <!-- 1.1.4: <<create>> Loan(uid, d) -->
+  <line x1="535" y1="449" x2="931" y2="449" stroke="#0047AB" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#seq_arrow_open_cobalt)"/>
+  <rect x="551" y="429" width="204" height="17" fill="#FFFFFF"/>
+  <text x="653" y="442" fill="#0047AB" font-family="'JetBrains Mono', monospace" font-size="11.2" font-weight="700" text-anchor="middle">1.1.4: «create» Loan(uid, d)</text>
+
+  <!-- Return [valid && avail]: status := "Borrowed" -->
+  <line x1="521" y1="504" x2="310" y2="504" stroke="#0047AB" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#seq_arrow_open_cobalt)"/>
+  <rect x="339" y="483" width="152" height="17" fill="#FFFFFF"/>
+  <text x="415" y="496" fill="#0047AB" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" text-anchor="middle">status := "Borrowed"</text>
+
+  <!-- Return [else]: status := "Denied" -->
+  <line x1="521" y1="564" x2="310" y2="564" stroke="#D6331F" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#seq_arrow_open)"/>
+  <rect x="346" y="544" width="138" height="17" fill="#FFFFFF"/>
+  <text x="415" y="557" fill="#D6331F" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" text-anchor="middle">status := "Denied"</text>
+
+  <!-- 1.2: display(status) -->
+  <line x1="295" y1="604" x2="93" y2="604" stroke="#444444" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#seq_arrow_open)"/>
+  <rect x="122" y="581" width="144" height="19" fill="#F6F6F3"/>
+  <text x="194" y="595" fill="#111111" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" text-anchor="middle">1.2: display(status)</text>
+
+  <!-- Architectural Callout Note (top right empty corner) -->
+  <rect x="888" y="72" width="202" height="106" fill="#FFFFFF" stroke="#111111" stroke-width="1.4"/>
+  <rect x="888" y="72" width="202" height="22" fill="#EBEBE6"/>
+  <text x="898" y="87" fill="#111111" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="700">READING RULES</text>
+  <text x="898" y="109" fill="#444444" font-family="Inter, sans-serif" font-size="10.5">• Time flows TOP → BOTTOM</text>
+  <text x="898" y="126" fill="#444444" font-family="Inter, sans-serif" font-size="10.5">• 2 separate bars on d:Document</text>
+  <text x="898" y="143" fill="#444444" font-family="Inter, sans-serif" font-size="10.5">• Nested bar on self-call 1.1.1</text>
+  <text x="898" y="160" fill="#444444" font-family="Inter, sans-serif" font-size="10.5">• l:Loan box starts at «create»</text>
+
+  <!-- Bottom Notation Key Strip (y=644..752) -->
+  <rect x="0" y="644" width="1120" height="108" fill="#EBEBE6"/>
+  <line x1="0" y1="644" x2="1120" y2="644" stroke="#111111" stroke-width="2"/>
+  <text x="24" y="666" fill="#111111" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" letter-spacing="0.06em">UML 2.5 NOTATION KEY</text>
+
+  <!-- Key Cell 1: Sync -->
+  <rect x="24" y="676" width="170" height="58" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
+  <line x1="38" y1="696" x2="108" y2="696" stroke="#111111" stroke-width="2" marker-end="url(#seq_arrow_sync)"/>
+  <text x="38" y="716" fill="#111111" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="700">Synchronous</text>
+  <text x="38" y="728" fill="#444444" font-family="Inter, sans-serif" font-size="9.5">Solid · filled triangle</text>
+
+  <!-- Key Cell 2: Async -->
+  <rect x="204" y="676" width="170" height="58" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
+  <line x1="218" y1="696" x2="288" y2="696" stroke="#111111" stroke-width="2" marker-end="url(#seq_arrow_open)"/>
+  <text x="218" y="716" fill="#111111" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="700">Asynchronous</text>
+  <text x="218" y="728" fill="#444444" font-family="Inter, sans-serif" font-size="9.5">Solid · open arrowhead</text>
+
+  <!-- Key Cell 3: Return -->
+  <rect x="384" y="676" width="170" height="58" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
+  <line x1="398" y1="696" x2="468" y2="696" stroke="#444444" stroke-width="1.7" stroke-dasharray="6,4" marker-end="url(#seq_arrow_open)"/>
+  <text x="398" y="716" fill="#111111" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="700">Return / Reply</text>
+  <text x="398" y="728" fill="#444444" font-family="Inter, sans-serif" font-size="9.5">Dashed · open arrowhead</text>
+
+  <!-- Key Cell 4: Create -->
+  <rect x="564" y="676" width="174" height="58" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
+  <line x1="578" y1="696" x2="642" y2="696" stroke="#0047AB" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#seq_arrow_open_cobalt)"/>
+  <rect x="646" y="685" width="38" height="22" fill="#EBF1FA" stroke="#0047AB" stroke-width="1.3"/>
+  <text x="665" y="700" fill="#0047AB" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="700" text-anchor="middle">:Obj</text>
+  <text x="578" y="716" fill="#0047AB" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="700">«create» Message</text>
+  <text x="578" y="728" fill="#444444" font-family="Inter, sans-serif" font-size="9.5">Spawns box lower down</text>
+
+  <!-- Key Cell 5: Destroy -->
+  <rect x="748" y="676" width="164" height="58" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
+  <line x1="776" y1="683" x2="776" y2="695" stroke="#555555" stroke-width="1.4" stroke-dasharray="3,2"/>
+  <line x1="770" y1="695" x2="782" y2="707" stroke="#D6331F" stroke-width="2.2"/>
+  <line x1="782" y1="695" x2="770" y2="707" stroke="#D6331F" stroke-width="2.2"/>
+  <text x="762" y="719" fill="#D6331F" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="700">Destroy (×)</text>
+  <text x="762" y="730" fill="#444444" font-family="Inter, sans-serif" font-size="9.5">Ends lifeline (temp objs)</text>
+
+  <!-- Key Cell 6: Fragment -->
+  <rect x="922" y="676" width="174" height="58" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
+  <rect x="936" y="684" width="60" height="22" fill="#FFFFFF" stroke="#0047AB" stroke-width="1.5"/>
+  <polygon points="936,684 962,684 962,695 957,699 936,699" fill="#0047AB"/>
+  <text x="948" y="694" fill="#FFFFFF" font-family="'JetBrains Mono', monospace" font-size="7.5" font-weight="700" text-anchor="middle">alt</text>
+  <text x="1004" y="699" fill="#444444" font-family="'JetBrains Mono', monospace" font-size="9.5">[guard]</text>
+  <text x="936" y="719" fill="#111111" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="700">Combined Frame</text>
+  <text x="936" y="730" fill="#444444" font-family="Inter, sans-serif" font-size="9.5">alt / opt / loop / par / ref</text>
+
+  <!-- Outer border -->
+  <rect x="1" y="1" width="1118" height="750" fill="none" stroke="#111111" stroke-width="2"/>
+</svg>

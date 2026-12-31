@@ -1,0 +1,70 @@
+<mxfile host="app.diagrams.net" version="24.0.0">
+  <diagram id="cpcs351-comm-borrow" name="Communication Diagram - Borrow Book">
+    <mxGraphModel dx="1200" dy="660" grid="1" gridSize="16" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="640" background="#F6F6F3">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Title Banner -->
+        <mxCell id="title" value="FIG 02 · UML COMMUNICATION DIAGRAM — BORROW BOOK (1-TO-1 WITH FIG 01)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#111111;strokeColor=#0047AB;strokeWidth=2;fontColor=#F6F6F3;fontStyle=1;fontFamily=JetBrains Mono;fontSize=13;align=left;spacingLeft=18;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1120" height="46" as="geometry"/>
+        </mxCell>
+
+        <!-- Participants -->
+        <mxCell id="patron" value="Patron" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;strokeColor=#111111;strokeWidth=2;fillColor=#FFFFFF;fontFamily=JetBrains Mono;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="62" y="224" width="36" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="gui" value=":CheckoutGUI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;strokeWidth=2;fontFamily=JetBrains Mono;fontStyle=5;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="292" y="236" width="152" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="ctrl" value=":CheckoutCtrl" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0047AB;strokeWidth=2;fontFamily=JetBrains Mono;fontStyle=5;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="626" y="236" width="156" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="doc" value="d:Document" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;strokeWidth=2;fontFamily=JetBrains Mono;fontStyle=5;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="912" y="108" width="160" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="loan" value="l:Loan &lt;&lt;new&gt;&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0047AB;strokeWidth=2;fontFamily=JetBrains Mono;fontStyle=5;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="912" y="364" width="160" height="52" as="geometry"/>
+        </mxCell>
+
+        <!-- Links -->
+        <mxCell id="lnk_pg" value="1: submitBorrow(uid,cn) →&#xa;← 1.2: display(status)" style="endArrow=none;strokeColor=#111111;strokeWidth=2;fontFamily=JetBrains Mono;fontSize=10;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="patron" target="gui">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="lnk_gc" value="1.1: borrowDoc(uid,cn) →&#xa;← [valid&amp;&amp;avail] &quot;Borrowed&quot; / [else] &quot;Denied&quot;" style="endArrow=none;strokeColor=#111111;strokeWidth=2;fontFamily=JetBrains Mono;fontSize=10;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="gui" target="ctrl">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="lnk_self" value="1.1.1: valid := verifyPatron(uid)" style="endArrow=none;strokeColor=#0047AB;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;rounded=0;fontFamily=JetBrains Mono;fontSize=10;fontStyle=1;fontColor=#0047AB;labelBackgroundColor=#EBF1FA;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="676" y="236" as="sourcePoint"/>
+            <mxPoint x="736" y="236" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="676" y="174"/>
+              <mxPoint x="736" y="174"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lnk_cd" value="1.1.2: avail := isAvailable() →&#xa;1.1.3 [valid&amp;&amp;avail]: setAvailable(false) →" style="endArrow=none;strokeColor=#111111;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;rounded=0;fontFamily=JetBrains Mono;fontSize=10;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="782" y="250" as="sourcePoint"/>
+            <mxPoint x="912" y="134" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="842" y="250"/>
+              <mxPoint x="842" y="134"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lnk_cl" value="1.1.4 [valid&amp;&amp;avail]: «create» Loan(uid,d) →" style="endArrow=none;dashed=1;strokeColor=#0047AB;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;rounded=0;fontFamily=JetBrains Mono;fontSize=10;fontStyle=1;fontColor=#0047AB;labelBackgroundColor=#EBF1FA;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="782" y="276" as="sourcePoint"/>
+            <mxPoint x="912" y="390" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="842" y="276"/>
+              <mxPoint x="842" y="390"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

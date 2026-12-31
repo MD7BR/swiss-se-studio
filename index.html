@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar" data-battle="0" data-theme="studio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPCS 351 · هندسة البرمجيات 1 — استوديو النمذجة والتصميم</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo-mark.jpg" />
+  <link rel="stylesheet" href="se-swiss.css" />
+</head>
+<body data-chapter="index">
+
+  <!-- 4-Color Mondrian Segmented Studio Bar -->
+  <div class="mondrian-bar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+  <!-- Persistent Studio Topbar -->
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">
+      <span class="swiss-mark"><img src="assets/logo-mark.jpg" alt="SE 351" /></span>
+      <span class="topbar-title">
+        <span class="ar-only">هندسة البرمجيات 1 · استوديو النمذجة والتصميم</span>
+        <span class="en-only">Software Engineering I · Design &amp; UML Studio</span>
+      </span>
+    </a>
+
+    <div class="topbar-controls">
+      <div class="seg-group" role="group" aria-label="Language">
+        <button type="button" class="seg-btn" data-mode="ar" aria-pressed="true">عربي</button>
+        <button type="button" class="seg-btn" data-mode="en" aria-pressed="false">English</button>
+      </div>
+      <button type="button" class="icon-btn quick-toggle-btn" data-quick-toggle aria-pressed="false" title="الزبدة / Quick Mode (Z)">
+        <span class="ar-only">⚡ الزبدة</span><span class="en-only">⚡ Quick</span>
+      </button>
+      <button type="button" class="icon-btn" data-open-cheat aria-label="Open SE Cheat Sheet">
+        <span class="ar-only">📐 القوانين</span>
+        <span class="en-only">📐 Sheet</span>
+      </button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme"><span class="ar-only">🌙 ليلي</span><span class="en-only">🌙 Dark</span></button>
+    </div>
+  </header>
+
+  <!-- Chronological Chapter Rail (01 → 08 + Exam) -->
+  <nav class="chapter-rail" aria-label="Course chapters">
+    <a class="rail-link" href="../index.html">
+      <span class="ar-only">← كل المواد</span>
+      <span class="en-only">← All Courses</span>
+    </a>
+    <a class="rail-link is-active" href="index.html">
+      <span class="ar-only">فهرس المادة</span>
+      <span class="en-only">Course Map</span>
+    </a>
+    <a class="rail-link" href="chapters/ch06-foundations-process-quality.html">01 · <span class="ar-only">الأساسيات والنماذج</span><span class="en-only">Foundations &amp; Process</span></a>
+    <a class="rail-link" href="chapters/ch07-requirements-usecases.html">02 · <span class="ar-only">المتطلبات و <bdi dir="ltr">Use Cases</bdi></span><span class="en-only">Req &amp; Use Cases</span></a>
+    <a class="rail-link" href="chapters/ch08-architecture-principles-domain.html">03 · <span class="ar-only">المعمارية و <bdi dir="ltr">Class UML</bdi></span><span class="en-only">Arch &amp; Domain UML</span></a>
+    <a class="rail-link" href="chapters/ch01-object-interaction.html">04 · <bdi dir="ltr">Sequence &amp; Comm ★</bdi></a>
+    <a class="rail-link" href="chapters/ch02-object-state-modeling.html">05 · <bdi dir="ltr">State Machines ★</bdi></a>
+    <a class="rail-link" href="chapters/ch03-activity-modeling.html">06 · <bdi dir="ltr">Activity &amp; Swimlanes ★</bdi></a>
+    <a class="rail-link" href="chapters/ch04-design-patterns-grasp.html">07 · <bdi dir="ltr">GRASP &amp; Patterns ★</bdi></a>
+    <a class="rail-link" href="chapters/ch05-software-testing.html">08 · <bdi dir="ltr">Testing &amp; Black-Box ★</bdi></a>
+    <a class="rail-link" href="chapters/ch09-security-privacy.html">09 · <bdi dir="ltr">Security &amp; Privacy ★</bdi></a>
+    <a class="rail-link is-exam" href="chapters/exam-simulator.html">
+      <span class="ar-only">محاكي الاختبار</span>
+      <span class="en-only">Exam Sim</span>
+    </a>
+  </nav>
+
+  <main class="swiss-wrap">
+
+    <div class="battle-banner" role="status">
+      <span>⚡ وضع الزبدة شغال — تشوف بس الفهرس، المحاكيات، والقوانين بدون حشو. اضغط <kbd>Z</kbd> للتبديل.</span>
+    </div>
+
+    <!-- Split Studio Hero with Living Interactive Mini-UML Sandbox -->
+    <section class="sheet-hero">
+      <div class="mondrian-bar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="hero-meta-bar">
+        <span>CPCS 351 · SOFTWARE ENGINEERING I · INTERACTIVE UML 2.5 WORKBENCH</span>
+        <span class="hero-badge">9 CHAPTERS · FULL COURSE · LIVE UML BUILDER</span>
+      </div>
+
+      <div class="poster-hero-grid">
+        <div>
+          <h1>
+            <span class="ar-only">هندسة البرمجيات 1 — استوديو النمذجة وبناء مخططات <bdi dir="ltr">UML</bdi></span>
+            <span class="en-only">Software Engineering I — Interactive UML &amp; Design Workbench</span>
+          </h1>
+          <p class="hero-lead prose-long">
+            <span class="ar-only">
+              منهج كامل مرتب بالوقت من الفصل 01 إلى 09 يغنيك عن السلايدات: نبدأ بالأساسيات، المتطلبات، والمعمارية ومخطط الكلاسات (<bdi dir="ltr">01–03</bdi>)، ثم نتعمق في محور الفاينل: مخططات <bdi dir="ltr">UML 2.5</bdi> السلوكية (<bdi dir="ltr">Sequence / State / Activity</bdi>)، أنماط <bdi dir="ltr">GRASP &amp; GoF</bdi>، الاختبار، والأمن والخصوصية (<bdi dir="ltr">04–09</bdi>). جرّب سحب وتوصيل العناصر مباشرة على اللوحة الحية بجانبك!
+            </span>
+            <span class="en-only">
+              A complete chronological workbench covering Chapters 01–09: Foundations, Requirements, Architecture &amp; Domain UML (01–03), flowing into the Post-Midterm Final Core — Behavioral UML 2.5 (Sequence, State, Activity), GRASP &amp; GoF Patterns, and pen-and-paper Black-Box Testing (04–09). Drag and wire UML blocks live in the sandbox right here!
+            </span>
+          </p>
+          <div class="sim-btn-row" style="margin-top:18px;">
+            <a class="btn btn-primary" href="chapters/ch06-foundations-process-quality.html" style="text-decoration:none;">
+              <span class="ar-only">ابدأ من الفصل 01 (الأساسيات)</span>
+              <span class="en-only">Start at Ch 01 (Foundations)</span>
+            </a>
+            <a class="btn btn-danger" href="chapters/ch01-object-interaction.html" style="text-decoration:none;">
+              <span class="ar-only">انتقل مباشرة لمحور الفاينل (UML و GRASP والاختبار) ★</span>
+              <span class="en-only">Jump to Final Core (UML, GRASP &amp; Testing) ★</span>
+            </a>
+          </div>
+          <div class="legend-chips" style="margin-top:16px;">
+            <span class="legend-chip"><span class="chip-swatch" style="background:var(--cobalt);"></span><span class="ar-only">الهيكلة والكلاسات</span><span class="en-only">Structure &amp; Classes</span></span>
+            <span class="legend-chip"><span class="chip-swatch" style="background:var(--vermilion);"></span><span class="ar-only">التفاعل والقرارات</span><span class="en-only">Behavior &amp; Guards</span></span>
+            <span class="legend-chip"><span class="chip-swatch" style="background:var(--emerald);"></span><span class="ar-only">الأنماط والمعمارية</span><span class="en-only">Patterns &amp; Arch</span></span>
+            <span class="legend-chip"><span class="chip-swatch" style="background:var(--amber);"></span><span class="ar-only">الجودة والاختبار</span><span class="en-only">Quality &amp; Testing</span></span>
+          </div>
+        </div>
+
+        <!-- Living Interactive Mini-UML Sandbox -->
+        <div>
+          <div id="hero-uml-sandbox"></div>
+        </div>
+      </div>
+
+      <div class="hero-specs">
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">القسم الأول (01–03)</span><span class="en-only">Part I (01–03)</span></div>
+          <div class="spec-val"><span class="ar-only">3 فصول · 317 شريحة</span><span class="en-only">3 Chapters · 317 Slides</span></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">محور الفاينل (04–09 ★)</span><span class="en-only">Final Core (04–09 ★)</span></div>
+          <div class="spec-val"><span class="ar-only">6 فصول · أولوية قصوى</span><span class="en-only">6 Chapters · Top Priority</span></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">الاختصارات السريعة</span><span class="en-only">Quick Hotkeys</span></div>
+          <div class="spec-val"><kbd>L</kbd> <span class="ar-only">لغة</span><span class="en-only">Lang</span> · <kbd>Z</kbd> <span class="ar-only">زبدة</span><span class="en-only">Quick</span> · <kbd>F</kbd> <span class="ar-only">القوانين</span><span class="en-only">Sheet</span></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">تقدم الإتقان</span><span class="en-only">Overall Mastery</span></div>
+          <div class="mastery-row" style="margin-top:4px;">
+            <div class="mastery-track"><div class="mastery-fill" data-mastery-overall-fill></div></div>
+            <span data-mastery-overall-text>0 / 9 (0%)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="vocab-trap-box" style="margin:0 0 22px; border-color:var(--cobalt); border-inline-start-color:var(--cobalt); background:var(--cobalt-soft);">
+      <h4 style="color:var(--cobalt-ink);">
+        <span class="ar-only">🎯 خريطة المواضيع الـ 13 (ترتيب البوابة + أولوية المواضيع 06–13)</span>
+        <span class="en-only">🎯 Exact 13-Topic Curriculum Map (Topics 06–13 High Priority)</span>
+      </h4>
+      <p style="margin:0 0 8px; font-size:0.9rem; line-height:1.65;">
+        <span class="ar-only">المراجعة شاملة للمنهج كامل، مع <strong>أولوية قصوى للمواضيع 06–13</strong>. التدريب في المحاكي يغطي الأشكال الخمسة كلها: <strong>(1) اختيار متعدد، (2) مطابقة النشاط/الحالة بالإجابة، (3) اكتشاف خطأ في مخطط وتصحيحه، (4) أسئلة قصيرة مباشرة عن سيناريو عملي، (5) رسم 5 مخططات <bdi dir="ltr">UML</bdi> كاملة</strong> (بداية فاضية للرسم بيدك!). <em>كل السيناريوهات في الموقع أصلية 100% للتدريب فقط.</em></span>
+        <span class="en-only">Review stays comprehensive with <strong>highest priority on Topics 06–13</strong>. The simulator drills all 5 core formats: <strong>(1) MCQs, (2) Matching activities/states, (3) Diagram review &amp; correction, (4) Concise scenario short-answers, and (5) Live DIY UML diagramming across all 5 diagram types</strong> (starting on a blank canvas!). <em>All scenarios here are 100% original practice domains.</em></span>
+      </p>
+      <div class="ch-tags" style="margin-top:6px;">
+        <span class="ch-tag">01 Introduction</span>
+        <span class="ch-tag">02 Software Quality</span>
+        <span class="ch-tag">03 System Engineering</span>
+        <span class="ch-tag">04 Process &amp; Methodology</span>
+        <span class="ch-tag">05 Requirements &amp; Use Cases</span>
+        <span class="ch-tag" style="border-color:var(--cobalt); font-weight:800;">06 Arch &amp; Design Principles ★</span>
+        <span class="ch-tag" style="border-color:var(--cobalt); font-weight:800;">07 Domain &amp; Class UML ★</span>
+        <span class="ch-tag" style="border-color:var(--vermilion); font-weight:800;">08 Object Interaction ★</span>
+        <span class="ch-tag" style="border-color:var(--vermilion); font-weight:800;">09 Behavioral UML ★</span>
+        <span class="ch-tag" style="border-color:var(--vermilion); font-weight:800;">10 Integrated UML ★</span>
+        <span class="ch-tag" style="border-color:var(--emerald); font-weight:800;">11 Responsibility Patterns ★</span>
+        <span class="ch-tag" style="border-color:var(--amber); font-weight:800;">12 Software Testing ★</span>
+        <span class="ch-tag" style="border-color:var(--emerald); font-weight:800;">13 Security &amp; Privacy ★</span>
+      </div>
+    </aside>
+
+    <!-- ================================================================
+         PART I — FOUNDATIONS & PRE-MIDTERM TOPICS (01 → 03)
+         ================================================================ -->
+    <div class="part-header">
+      <h2>
+        <span class="ar-only">القسم الأول (01 – 03): الأساسيات، المتطلبات، والمعمارية ومخطط الكلاسات</span>
+        <span class="en-only">Part I (01 – 03): Foundations, Requirements, Architecture &amp; Domain UML</span>
+      </h2>
+      <span class="part-tag">CHAPTERS 01–03 · COMPREHENSIVE BASE</span>
+    </div>
+
+    <section class="course-grid" aria-label="Part I Chapters 01 to 03">
+
+      <!-- 01 (ch06) — Gold Pillar: Quality & Process -->
+      <a class="ch-card pillar-gold" href="chapters/ch06-foundations-process-quality.html">
+        <div class="ledger-num is-gold">01</div>
+        <div class="ledger-body">
+          <div>
+            <div class="ch-card-top">
+              <span>TOPICS 01–04</span>
+              <span class="hero-badge is-amber">QUALITY &amp; PROCESS · 100</span>
+            </div>
+            <h3>
+              <span class="ar-only">الأساسيات، جودة البرمجيات، هندسة النظم، ونماذج التطوير</span>
+              <span class="en-only">Foundations, Quality (V&amp;V), System Eng &amp; Process Models</span>
+            </h3>
+            <p>
+              <span class="ar-only">دورة حياة البرمجيات، <bdi dir="ltr">Verification vs Validation</bdi>، الجودة قصيرة وطويلة المدى، ومقارنة <bdi dir="ltr">Waterfall / Prototyping / Evolutionary / Spiral / Agile</bdi>.</span>
+              <span class="en-only">Lifecycle activities, Verification vs Validation, short vs long-term quality, system engineering phases, and Waterfall to Agile comparison.</span>
+            </p>
+            <div class="ch-tags">
+              <span class="ch-tag">SQA &amp; V&amp;V</span>
+              <span class="ch-tag">Lifecycle</span>
+              <span class="ch-tag">Agile vs Waterfall</span>
+            </div>
+          </div>
+          <div class="mastery-row">
+            <div class="mastery-track"><div class="mastery-fill" data-mastery-fill="ch06"></div></div>
+            <span data-mastery-text="ch06">0%</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- 02 (ch07) — Blue Pillar: Structure & Requirements -->
+      <a class="ch-card pillar-blue" href="chapters/ch07-requirements-usecases.html">
+        <div class="ledger-num">02</div>
+        <div class="ledger-body">
+          <div>
+            <div class="ch-card-top">
+              <span>TOPIC 05</span>
+              <span class="hero-badge">STRUCTURE &amp; REQ · 110</span>
+            </div>
+            <h3>
+              <span class="ar-only">استنباط المتطلبات ومخططات حالات الاستخدام (<bdi dir="ltr">Use Cases</bdi>)</span>
+              <span class="en-only">Requirements Elicitation &amp; UML Use Case Modeling</span>
+            </h3>
+            <p>
+              <span class="ar-only">التفريق بين المتطلبات الوظيفية وغير الوظيفية (<bdi dir="ltr">FR vs NFR</bdi>)، خطوات الاستنباط، الممثلين، واشتقاق حالات الاستخدام مع <bdi dir="ltr">&lt;&lt;include&gt;&gt;</bdi> و <bdi dir="ltr">&lt;&lt;extend&gt;&gt;</bdi>.</span>
+              <span class="en-only">Functional vs Non-Functional requirements, elicitation challenges &amp; steps, actors, and Use Case derivation with include/extend relationships.</span>
+            </p>
+            <div class="ch-tags">
+              <span class="ch-tag">FR vs NFR</span>
+              <span class="ch-tag">Actors</span>
+              <span class="ch-tag">include / extend</span>
+            </div>
+          </div>
+          <div class="mastery-row">
+            <div class="mastery-track"><div class="mastery-fill" data-mastery-fill="ch07"></div></div>
+            <span data-mastery-text="ch07">0%</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- 03 (ch08) — Blue Pillar: Domain UML & Arch -->
+      <a class="ch-card pillar-blue" href="chapters/ch08-architecture-principles-domain.html">
+        <div class="ledger-num">03</div>
+        <div class="ledger-body">
+          <div>
+            <div class="ch-card-top">
+              <span>TOPICS 06–07</span>
+              <span class="hero-badge">DOMAIN UML · 107</span>
+            </div>
+            <h3>
+              <span class="ar-only">التصميم المعماري، مبادئ التصميم، ومخطط الكلاسات (<bdi dir="ltr">UML Class</bdi>)</span>
+              <span class="en-only">Architectural Styles, Design Principles &amp; Domain Class Diagrams</span>
+            </h3>
+            <p>
+              <span class="ar-only">أنماط <bdi dir="ltr">3-Tier / Pipe-and-Filter / Client-Server</bdi>، مبادئ <bdi dir="ltr">Coupling &amp; Cohesion</bdi> وفصل الاهتمامات، وباني مخطط الكلاسات التفاعلي.</span>
+              <span class="en-only">3-Tier, Pipe-and-Filter, Client-Server styles, Separation of Concerns, Coupling/Cohesion, Information Hiding, and live UML Class Builder.</span>
+            </p>
+            <div class="ch-tags">
+              <span class="ch-tag">3-Tier / P&amp;F</span>
+              <span class="ch-tag">Coupling/Cohesion</span>
+              <span class="ch-tag">Live Class Builder</span>
+            </div>
+          </div>
+          <div class="mastery-row">
+            <div class="mastery-track"><div class="mastery-fill" data-mastery-fill="ch08"></div></div>
+            <span data-mastery-text="ch08">0%</span>
+          </div>
+        </div>
+      </a>
+
+    </section>
+
+    <!-- ================================================================
+         PART II — POST-MIDTERM FINAL CORE (04 → 08 + EXAM SIM)
+         ================================================================ -->
+    <div class="part-header">
+      <h2>
+        <span class="ar-only">القسم الثاني (04 – 08): محور الفاينل — مخططات UML السلوكية، الأنماط، والاختبار ★</span>
+        <span class="en-only">Part II (04 – 08): Post-Midterm Final Core — Behavioral UML, Patterns &amp; Testing ★</span>
+      </h2>
+      <span class="part-tag">CHAPTERS 04–09 · FINAL CORE ★</span>
+    </div>
+
+    <section class="course-grid" aria-label="Part II Final Core Chapters 04 to 08">
+
+      <!-- 04 (ch01) — Red Pillar: Behavior & Interaction -->
+      <a class="ch-card pillar-red" href="chapters/ch01-object-interaction.html">
+        <div class="ledger-num is-red">04</div>
+        <div class="ledger-body">
+          <div>
+            <div class="ch-card-top">
+              <span>TOPIC 08 · SEQ</span>
+              <span class="hero-badge is-vermilion"><span class="ar-only">★ محور الفاينل</span><span class="en-only">FINAL CORE ★</span></span>
+            </div>
+            <h3>
+              <span class="ar-only">نمذجة تفاعل الكائنات: <bdi dir="ltr">Sequence</bdi> و <bdi dir="ltr">Communication</bdi></span>
+              <span class="en-only">Object Interaction: Sequence &amp; Communication</span>
+            </h3>
+            <p>
+              <span class="ar-only">لوحة ربط ثلاثية بين مخطط التسلسل (بـ <bdi dir="ltr">Activation Bars</bdi> متصلة)، التواصل، وكود <bdi dir="ltr">Java</bdi> + باني <bdi dir="ltr">Sequence</bdi> التفاعلي بيدك.</span>
+              <span class="en-only">3-way synced Design-Level Sequence ↔ Communication ↔ Java workbench with continuous activation bars + live Drag-and-Wire Sequence Builder.</span>
+            </p>
+            <div class="ch-tags">
+              <span class="ch-tag">Sequence Builder</span>
+              <span class="ch-tag">Communication</span>
+              <span class="ch-tag">Activation Bars</span>
+            </div>
+          </div>
+          <div class="mastery-row">
+            <div class="mastery-track"><div class="mastery-fill" data-mastery-fill="ch01"></div></div>
+            <span data-mastery-text="ch01">0%</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- 05 (ch02) — Red Pillar: Behavior & States -->
+      <a class="ch-card pillar-red" href="chapters/ch02-object-state-modeling.html">
+        <div class="ledger-num is-red">05</div>
+        <div class="ledger-body">
+          <div>
+            <div class="ch-card-top">
+              <span>TOPIC 09 · STATE</span>
+              <span class="hero-badge is-vermilion"><span class="ar-only">★ محور الفاينل</span><span class="en-only">FINAL CORE ★</span></span>
+            </div>
+            <h3>
+              <span class="ar-only">نمذجة حالات الكائن: مخططات الحالة (<bdi dir="ltr">State Machine</bdi>)</span>
+              <span class="en-only">Object State Modeling (State Machine Diagrams)</span>
+            </h3>
+            <p>
+              <span class="ar-only">محاكي تفاعلي لحالات الكتاب وإشارة المرور والصراف الآلي (<bdi dir="ltr">Composite Substates</bdi> و <bdi dir="ltr">entry/exit</bdi>) + باني مخطط الحالة بيدك.</span>
+              <span class="en-only">Interactive reactive state machine simulator (Book, Traffic Light, Bank ATM) + live State Machine Builder.</span>
+            </p>
+            <div class="ch-tags">
+              <span class="ch-tag">State Builder</span>
+              <span class="ch-tag">after()</span>
+              <span class="ch-tag">Nested Substates</span>
+            </div>
+          </div>
+          <div class="mastery-row">
+            <div class="mastery-track"><div class="mastery-fill" data-mastery-fill="ch02"></div></div>
+            <span data-mastery-text="ch02">0%</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- 06 (ch03) — Red Pillar: Behavior & Activity -->
+      <a class="ch-card pillar-red" href="chapters/ch03-activity-modeling.html">
+        <div class="ledger-num is-red">06</div>
+        <div class="ledger-body">
+          <div>
+            <div class="ch-card-top">
+              <span>TOPICS 09–10 · ACT</span>
+              <span class="hero-badge is-vermilion"><span class="ar-only">★ محور الفاينل</span><span class="en-only">FINAL CORE ★</span></span>
+            </div>
+            <h3>
+              <span class="ar-only">نمذجة الأنشطة: سير العمل، التوازي، والمسارات (<bdi dir="ltr">Swimlanes</bdi>)</span>
+              <span class="en-only">Activity Modeling: Workflows, Concurrency &amp; Swimlanes</span>
+            </h3>
+            <p>
+              <span class="ar-only">محاكي تدفق التوكنات المتوازية عند <bdi dir="ltr">Fork / Join</bdi> مقابل <bdi dir="ltr">Branch / Merge</bdi> + باني مخطط الأنشطة التفاعلي بيدك.</span>
+              <span class="en-only">Concurrent token-flow simulator for Fork/Join vs Branch/Merge, swimlanes + live Activity Diagram Builder.</span>
+            </p>
+            <div class="ch-tags">
+              <span class="ch-tag">Activity Builder</span>
+              <span class="ch-tag">Fork &amp; Join</span>
+              <span class="ch-tag">Swimlanes</span>
+            </div>
+          </div>
+          <div class="mastery-row">
+            <div class="mastery-track"><div class="mastery-fill" data-mastery-fill="ch03"></div></div>
+            <span data-mastery-text="ch03">0%</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- 07 (ch04) — Green Pillar: Patterns & Architecture -->
+      <a class="ch-card pillar-green" href="chapters/ch04-design-patterns-grasp.html">
+        <div class="ledger-num is-green">07</div>
+        <div class="ledger-body">
+          <div>
+            <div class="ch-card-top">
+              <span>TOPIC 11 · PATTERNS</span>
+              <span class="hero-badge is-emerald"><span class="ar-only">★ محور الفاينل</span><span class="en-only">FINAL CORE ★</span></span>
+            </div>
+            <h3>
+              <span class="ar-only">أنماط توزيع المسؤوليات: <bdi dir="ltr">GRASP</bdi> و <bdi dir="ltr">GoF</bdi></span>
+              <span class="en-only">Responsibility Assignment Patterns: GRASP &amp; GoF</span>
+            </h3>
+            <p>
+              <span class="ar-only">ورشة إعادة تصميم مخطط التسلسل قبل/بعد لتطبيق <bdi dir="ltr">Controller</bdi> (وعلاج <bdi dir="ltr">Bloated Controller</bdi>)، <bdi dir="ltr">Information Expert</bdi>، <bdi dir="ltr">Creator</bdi>، ونمط <bdi dir="ltr">Singleton</bdi>.</span>
+              <span class="en-only">Before/After sequence refactoring workbench for Controller (fixing Bloated Controllers), Information Expert, Creator (5 rules), and GoF Singleton.</span>
+            </p>
+            <div class="ch-tags">
+              <span class="ch-tag">Controller</span>
+              <span class="ch-tag">Expert</span>
+              <span class="ch-tag">Creator</span>
+              <span class="ch-tag">GoF Singleton</span>
+            </div>
+          </div>
+          <div class="mastery-row">
+            <div class="mastery-track"><div class="mastery-fill" data-mastery-fill="ch04"></div></div>
+            <span data-mastery-text="ch04">0%</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- 08 (ch05) — Gold Pillar: Quality & Testing -->
+      <a class="ch-card pillar-gold" href="chapters/ch05-software-testing.html">
+        <div class="ledger-num is-gold">08</div>
+        <div class="ledger-body">
+          <div>
+            <div class="ch-card-top">
+              <span>TOPIC 12 · TESTING</span>
+              <span class="hero-badge is-amber"><span class="ar-only">★ محور الفاينل</span><span class="en-only">FINAL CORE ★</span></span>
+            </div>
+            <h3>
+              <span class="ar-only">اختبار البرمجيات وتقنيات الصندوق الأسود</span>
+              <span class="en-only">Software Testing &amp; Black-Box Test Design</span>
+            </h3>
+            <p>
+              <span class="ar-only">الفرق بين الاختبار والتنقيح، الصندوق الأسود والأبيض والرمادي، وورقة حل يدوية تفاعلية لـ <bdi dir="ltr">Equivalence Partitioning</bdi> و <bdi dir="ltr">Boundary Value Analysis</bdi> و <bdi dir="ltr">Decision Tables</bdi>.</span>
+              <span class="en-only">Testing vs Debugging, Black/White/Grey box, Functional/Non-Functional types, and pen-and-paper EP, BVA, and Decision Table worksheets.</span>
+            </p>
+            <div class="ch-tags">
+              <span class="ch-tag">EP</span>
+              <span class="ch-tag">BVA</span>
+              <span class="ch-tag">Decision Table</span>
+              <span class="ch-tag">Load/Stress</span>
+            </div>
+          </div>
+          <div class="mastery-row">
+            <div class="mastery-track"><div class="mastery-fill" data-mastery-fill="ch05"></div></div>
+            <span data-mastery-text="ch05">0%</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- 09 (ch09) — Emerald Pillar: Security & Privacy (Topic 13) -->
+      <a class="ch-card pillar-green" href="chapters/ch09-security-privacy.html">
+        <div class="ledger-num is-green">09</div>
+        <div class="ledger-body">
+          <div>
+            <div class="ch-card-top">
+              <span>TOPIC 13 · 7 LESSONS</span>
+              <span class="hero-badge is-emerald"><span class="ar-only">★ محور الفاينل</span><span class="en-only">FINAL CORE ★</span></span>
+            </div>
+            <h3>
+              <span class="ar-only">الأمن والخصوصية في هندسة البرمجيات (<bdi dir="ltr">Security &amp; Privacy</bdi>)</span>
+              <span class="en-only">Software Security &amp; Privacy (Topic 13)</span>
+            </h3>
+            <p>
+              <span class="ar-only">الخصوصية مقابل أمن المعلومات، مثلث <bdi dir="ltr">CIA</bdi>، سلسلة <bdi dir="ltr">IAA</bdi>، ثغرات البرمجيات (<bdi dir="ltr">TOC/TOU</bdi> و <bdi dir="ltr">Overflow</bdi>)، مبادئ التصميم الآمن الخمسة، وأنواع <bdi dir="ltr">Malware</bdi>.</span>
+              <span class="en-only">Privacy vs. Info Security, CIA Triad, IAA, password policy, software security bugs, 5 secure design principles, and 4 malware categories.</span>
+            </p>
+            <div class="ch-tags">
+              <span class="ch-tag">CIA Triad</span>
+              <span class="ch-tag">IAA</span>
+              <span class="ch-tag">Secure Design</span>
+              <span class="ch-tag">Malware</span>
+            </div>
+          </div>
+          <div class="mastery-row">
+            <div class="mastery-track"><div class="mastery-fill" data-mastery-fill="ch09"></div></div>
+            <span data-mastery-text="ch09">0%</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Applied Exam Simulator -->
+      <a class="ch-card is-exam-card" href="chapters/exam-simulator.html">
+        <div class="ledger-num is-red">EX</div>
+        <div class="ledger-body">
+          <div>
+            <div class="ch-card-top">
+              <span>APPLIED BANK · 85 PTS</span>
+              <span class="hero-badge is-vermilion">120 MIN · 5 UML DIAGRAMS</span>
+            </div>
+            <h3>
+              <span class="ar-only">محاكي الاختبار التطبيقي الشامل (85 درجة — 3 أقسام)</span>
+              <span class="en-only">Applied Comprehensive Exam Simulator (85 Marks — 3 Parts)</span>
+            </h3>
+            <p>
+              <span class="ar-only">القسم 1 تلقائي (اختيار متعدد، مطابقة، واكتشاف خطأ في مخطط وتصحيحه)، القسم 2 أسئلة قصيرة عملية، والقسم 3 سبورة <bdi dir="ltr">Draw.io UML</bdi> تبدأ فاضية لـ 5 مخططات (<bdi dir="ltr">Use Case, Class, Sequence, State, Activity</bdi>).</span>
+              <span class="en-only">Part 1 auto-graded (MCQ, Matching &amp; Diagram Bug-Fix), Part 2 concise scenario short-answers, and Part 3 blank-canvas DIY Draw.io studio across all 5 UML diagrams (Use Case, Class, Sequence, State, Activity).</span>
+            </p>
+            <div class="ch-tags">
+              <span class="ch-tag">MCQ &amp; Match</span>
+              <span class="ch-tag">Bug-Fix SVG</span>
+              <span class="ch-tag">5 Live UML Studios</span>
+            </div>
+          </div>
+          <div class="mastery-row">
+            <span class="ar-only">ابدأ الاختبار التطبيقي ←</span>
+            <span class="en-only">Launch Exam Simulator →</span>
+          </div>
+        </div>
+      </a>
+
+    </section>
+
+    <footer class="page-footer">
+      <span>CPCS 351 · Software Engineering I · Mondrian Studio Workbench</span>
+      <span>100% Offline · Light Studio / Obsidian Dark</span>
+    </footer>
+  </main>
+
+  <script src="se-ui.js"></script>
+  <script src="se-uml-studio.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.SE_UML_STUDIO) {
+        window.SE_UML_STUDIO.mount("hero-uml-sandbox", {
+          mode: "sequence",
+          compact: true,
+          scenarioAr: "مختبر UML السريع — اسحب الكائنات أو وصل سهم جديد مباشرة:",
+          scenarioEn: "Live Mini-UML Sandbox — drag objects or wire a new call right here:",
+          referenceModel: {
+            nodes: [
+              { id: "a1", type: "actor", label: "Patron", x: 92, y: 46 },
+              { id: "o1", type: "object", label: ":CheckoutCtrl", x: 315, y: 46 },
+              { id: "o2", type: "object", label: "d:Document", x: 540, y: 46 }
+            ],
+            edges: [
+              { id: "e1", from: "a1", to: "o1", type: "sync", label: "checkout(id)" },
+              { id: "e2", from: "o1", to: "o2", type: "sync", label: "isAvailable()" },
+              { id: "e3", from: "o2", to: "o1", type: "return", label: "true: boolean" },
+              { id: "e4", from: "o1", to: "a1", type: "return", label: "msg: String" }
+            ]
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

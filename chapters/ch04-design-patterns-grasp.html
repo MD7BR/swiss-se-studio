@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar" data-battle="0" data-theme="studio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPCS 351 · 07 — أنماط توزيع المسؤوليات (GRASP &amp; GoF)</title>
+  <link rel="stylesheet" href="../se-swiss.css" />
+  <style>
+    .pattern-pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pattern-pill {
+      font-family: var(--font-mono); font-size: 0.78rem; padding: 3px 8px;
+      border: 1px solid var(--border); background: var(--bg-inset); color: var(--ink);
+      border-radius: 3px;
+    }
+    .pattern-pill.is-hi { border-color: var(--cobalt); background: var(--cobalt-soft); color: var(--cobalt-ink); font-weight: 700; }
+    .sim-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .sim-code-pane {
+      background: var(--bg-sheet); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 12px 14px; font-family: var(--font-mono); font-size: 0.84rem; direction: ltr;
+    }
+    .singleton-log {
+      display: grid; gap: 6px; margin-top: 10px; font-family: var(--font-mono); font-size: 0.84rem; direction: ltr;
+    }
+    .singleton-row {
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: var(--bg-sheet); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .singleton-row.is-new { border-color: var(--emerald); background: var(--emerald-soft); }
+    .singleton-row.is-cached { border-color: var(--cobalt); background: var(--cobalt-soft); }
+    .diy-quiz-card {
+      background: var(--bg-sheet); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      padding: 16px; margin-top: 10px;
+    }
+    .diy-choice-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  </style>
+</head>
+<body data-chapter="ch04">
+
+  <header class="topbar">
+    <a class="topbar-brand" href="../index.html">
+      <span class="swiss-mark">SE 351</span>
+      <span class="topbar-title">
+        <span class="ar-only">الفصل 07 · أنماط التصميم و <bdi dir="ltr">GRASP / GoF</bdi></span>
+        <span class="en-only">Ch 07 · Design Patterns (GRASP &amp; GoF)</span>
+      </span>
+    </a>
+    <div class="topbar-controls">
+      <div class="seg-group" role="group" aria-label="Language">
+        <button type="button" class="seg-btn" data-mode="ar" aria-pressed="true">عربي</button>
+        <button type="button" class="seg-btn" data-mode="en" aria-pressed="false">English</button>
+      </div>
+      <button type="button" class="icon-btn quick-toggle-btn" data-quick-toggle aria-pressed="false" title="الزبدة / Quick Mode (Z)">
+        <span class="ar-only">⚡ الزبدة</span><span class="en-only">⚡ Quick</span>
+      </button>
+      <button type="button" class="icon-btn" data-open-cheat aria-label="Open SE Cheat Sheet">
+        <span class="ar-only">📐 القوانين</span>
+        <span class="en-only">📐 Sheet</span>
+      </button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <nav class="chapter-rail" aria-label="Course chapters">
+    <a class="rail-link" href="../index.html"><span class="ar-only">فهرس المادة</span><span class="en-only">Course Map</span></a>
+    <a class="rail-link" href="ch06-foundations-process-quality.html">01 · <span class="ar-only">الأساسيات</span><span class="en-only">Foundations</span></a>
+    <a class="rail-link" href="ch07-requirements-usecases.html">02 · <bdi dir="ltr">Use Cases</bdi></a>
+    <a class="rail-link" href="ch08-architecture-principles-domain.html">03 · <bdi dir="ltr">Arch &amp; Domain</bdi></a>
+    <a class="rail-link" href="ch01-object-interaction.html">04 · <bdi dir="ltr">Sequence ★</bdi></a>
+    <a class="rail-link" href="ch02-object-state-modeling.html">05 · <bdi dir="ltr">State ★</bdi></a>
+    <a class="rail-link" href="ch03-activity-modeling.html">06 · <bdi dir="ltr">Activity ★</bdi></a>
+    <a class="rail-link is-active" href="ch04-design-patterns-grasp.html">07 · <bdi dir="ltr">GRASP ★</bdi></a>
+    <a class="rail-link" href="ch05-software-testing.html">08 · <bdi dir="ltr">Testing ★</bdi></a>
+    <a class="rail-link" href="ch09-security-privacy.html"><span class="ar-only">09 · الأمن والخصوصية ★</span><span class="en-only">09 · Security &amp; Privacy ★</span></a>
+    <a class="rail-link is-exam" href="exam-simulator.html"><span class="ar-only">محاكي الاختبار</span><span class="en-only">Exam Sim</span></a>
+  </nav>
+
+  <main class="swiss-wrap">
+    <div class="battle-banner" role="status">
+      <span>⚡ وضع الزبدة شغال — تشوف بس القواعد، ورشة إعادة التصميم، وفخاخ الاختبار بدون حشو. اضغط <kbd>Z</kbd> للتبديل.</span>
+    </div>
+
+    <!-- Hero Title Block -->
+    <section class="sheet-hero">
+      <div class="hero-meta-bar">
+        <span>CPCS 351 · CHAPTER 07 · RESPONSIBILITY ASSIGNMENT PATTERNS</span>
+        <span class="hero-badge">53 SLIDES · GoF + GRASP</span>
+      </div>
+      <div class="hero-body">
+        <div class="sheet-code-box">
+          <span>CH</span>
+          <strong>07</strong>
+        </div>
+        <div>
+          <h1>
+            <span class="ar-only">أنماط توزيع المسؤوليات: <bdi dir="ltr">GRASP</bdi> و <bdi dir="ltr">GoF (Singleton)</bdi></span>
+            <span class="en-only">Responsibility Assignment Patterns: GRASP &amp; GoF (Singleton)</span>
+          </h1>
+          <p class="hero-lead prose-long">
+            <span class="ar-only">
+              في الأنظمة الكائنية الكبيرة اللي فيها مئات الكلاسات، أكبر سؤال يواجه المصمم هو: <strong>أي كلاس المفروض ياخذ هذي المسؤولية؟</strong> أنماط التصميم تعطيك حلول مجرّبة وموثوقة: أنماط <bdi dir="ltr">GoF</bdi> لحل مشاكل محددة مثل <bdi dir="ltr">Singleton</bdi>، وأنماط <bdi dir="ltr">GRASP</bdi> العامة (<bdi dir="ltr">Controller</bdi>، <bdi dir="ltr">Information Expert</bdi>، <bdi dir="ltr">Creator</bdi>) عشان تبني كائنات متماسكة، قليلة الارتباط، وسهلة الصيانة.
+            </span>
+            <span class="en-only">
+              In large object-oriented systems with hundreds of classes, the central design question is: <strong>which class should own each responsibility?</strong> Design patterns provide proven answers: situation-specific GoF patterns (like Singleton) and general GRASP patterns (Controller, Information Expert, Creator) that enforce Low Coupling, High Cohesion, and "stupid objects".
+            </span>
+          </p>
+        </div>
+      </div>
+      <div class="hero-specs">
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">أنماط GoF</span><span class="en-only">GoF Categories</span></div>
+          <div class="spec-val"><bdi dir="ltr">Creational · Structural · Behavioral</bdi></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">الثلاثي الأساسي في GRASP</span><span class="en-only">GRASP Big 3</span></div>
+          <div class="spec-val"><bdi dir="ltr">Controller · Expert · Creator</bdi></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">المعمل التفاعلي</span><span class="en-only">Interactive Lab</span></div>
+          <div class="spec-val"><span class="ar-only">ورشة Before/After + Singleton</span><span class="en-only">Refactoring Studio + Singleton</span></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">إتقان الفصل</span><span class="en-only">Chapter Mastery</span></div>
+          <div class="mastery-row" style="margin-top:4px;">
+            <div class="mastery-track"><div class="mastery-fill" data-mastery-fill="ch04"></div></div>
+            <span data-mastery-text="ch04">0%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 01: DESIGN PATTERNS, TEMPLATE, GoF & SINGLETON
+         ================================================================ -->
+    <!-- Zero-to-One First-Time Learner Guide (Rule 30 — Hidden in Quick Mode) -->
+    <aside class="first-time-guide" aria-label="First-time learner guide">
+      <div class="first-time-guide-head">
+        <h3 class="first-time-guide-title">
+          <span class="ar-only">🧭 أول مرة تقرأ أنماط التصميم (GoF & GRASP)؟ اقرأ هذا أول!</span>
+          <span class="en-only">🧭 First time studying Design Patterns & GRASP? Read this first!</span>
+        </h3>
+        <span class="first-time-guide-badge"><span class="ar-only">دليل البداية</span><span class="en-only">Start Here</span></span>
+      </div>
+      <p><span class="ar-only"><strong>ليش ندرس أنماط التصميم؟</strong> لما تصمم نظام فيه 20 كلاس، أكبر سؤال يواجهك: <em>«أي كلاس ياخذ هالدالة؟»</em> إذا حطيت كل شي في الواجهة (<bdi dir="ltr">GUI</bdi>) صار الكود ملخبط ومستحيل يتعدل. هنا تجي <strong>أنماط <bdi dir="ltr">GRASP</bdi></strong> (أهم 3 في الاختبار: <strong><bdi dir="ltr">Controller</bdi></strong> يفصل الواجهة عن منطق العمل، <strong><bdi dir="ltr">Information Expert</bdi></strong> يعطي المهمة للكلاس اللي عنده البيانات، و<strong><bdi dir="ltr">Creator</bdi></strong> يحدد مين يسوي <code>new</code> للكائن). ومعها نمط <strong><bdi dir="ltr">Singleton</bdi></strong> من <bdi dir="ltr">GoF</bdi> اللي يمنع إنشاء أكثر من نسخة واحدة من كلاس معين.</span><span class="en-only"><strong>Why do Design Patterns matter?</strong> When designing a 20-class system, the hardest question is <em>«Which class should own this method?»</em> Dumping all logic into the GUI creates tightly coupled spaghetti. <strong>GRASP</strong> solves responsibility assignment (Big 3: <strong>Controller</strong> decouples UI from business logic, <strong>Information Expert</strong> puts methods where the data lives, <strong>Creator</strong> decides who calls <code>new</code>), while GoF <strong>Singleton</strong> guarantees a class has only one instance.</span></p>
+      <div class="rule30-strip">
+        <span class="pill-priority">📌 <span class="ar-only">أولوية عالية — فاينل (Controller / Expert / Creator / Singleton)</span><span class="en-only">High Priority — Final (Controller / Expert / Creator / Singleton)</span></span>
+      </div>
+    </aside>
+
+
+    <section class="sec-card" id="sec-gof">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">01</span>
+          <h2>
+            <span class="ar-only">ما هي أنماط التصميم؟ تصنيفات <bdi dir="ltr">GoF</bdi> ونمط <bdi dir="ltr">Singleton</bdi></span>
+            <span class="en-only">Design Patterns, GoF 3 Categories &amp; Singleton</span>
+          </h2>
+        </div>
+      </div>
+
+      <p class="prose-long">
+        <span class="ar-only">
+          <strong>نمط التصميم (<bdi dir="ltr">Design Pattern</bdi>)</strong> هو حل تصميمي مجرّد ومثبت لمشكلة تصميم متكررة. بدل ما تخترع العجلة كل مرة، النمط يعطيك قالب واضح يحسّن التواصل بين الفريق، يرفع الإنتاجية والجودة، يقلل التكلفة والوقت للسوق، ويخلي الأجزاء سهلة الفهم والاختبار والصيانة، وكمان تقدر تدمج أكثر من نمط لحل مشكلة كبيرة.
+        </span>
+        <span class="en-only">
+          A <strong>Design Pattern</strong> is an abstraction of a proven design solution to a commonly encountered design problem. Patterns improve team communication, empower less experienced developers, implement design principles, make components easier to understand/test/maintain, reduce cost &amp; time-to-market, and can be combined for complex systems.
+        </span>
+      </p>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="sub-card">
+          <h3><span class="ar-only">قالب وصف أي نمط تصميم (8 عناصر)</span><span class="en-only">Standard Pattern Description Template</span></h3>
+          <ol style="margin:0; padding-inline-start:20px; font-size:0.9rem;">
+            <li><strong><bdi dir="ltr">Pattern Name &amp; Type</bdi>:</strong> <span class="ar-only">الاسم المختصر وعائلة النمط</span><span class="en-only">Short name &amp; family</span></li>
+            <li><strong><bdi dir="ltr">Introduction</bdi>:</strong> <span class="ar-only">السياق والدافع لتعلم النمط</span><span class="en-only">Context &amp; motivation</span></li>
+            <li><strong><bdi dir="ltr">Specification</bdi>:</strong> <span class="ar-only">المشكلة والحل</span><span class="en-only">Design problem &amp; solution</span></li>
+            <li><strong><bdi dir="ltr">Design (Structural + Behavioral)</bdi>:</strong> <span class="ar-only">مخطط <bdi dir="ltr">Class Diagram</bdi> (الهيكل والأدوار) + <bdi dir="ltr">Sequence Diagram</bdi> (التفاعل السلوكي)</span><span class="en-only">Class diagram (participants/roles) + Sequence diagram (interactions)</span></li>
+            <li><strong><bdi dir="ltr">Benefits &amp; Liabilities</bdi>:</strong> <span class="ar-only">المزايا والعيوب المحتملة</span><span class="en-only">Advantages &amp; trade-offs</span></li>
+            <li><strong><bdi dir="ltr">Guidelines, Related Patterns, Uses</bdi></strong></li>
+          </ol>
+        </div>
+
+        <div class="sub-card">
+          <h3><span class="ar-only">عائلتا الأنماط الأشهر: <bdi dir="ltr">GoF</bdi> مقابل <bdi dir="ltr">GRASP</bdi></span><span class="en-only">Two Major Families: GoF vs GRASP</span></h3>
+          <ul style="margin:0; padding-inline-start:18px; font-size:0.9rem;">
+            <li>
+              <strong><span class="term-tip" data-tip-ar="Gang of Four: أنماط خاصة بمواقف تصميم محددة، مقسمة لـ 3 فئات (إنشائية، هيكلية، سلوكية)." data-tip-en="Gang of Four: situation-specific patterns solving specific classes of design problems in 3 categories."><bdi dir="ltr">GoF (Gang of Four)</bdi></span>:</strong>
+              <span class="ar-only">أنماط <strong>خاصة بموقف محدد (<bdi dir="ltr">Situation-Specific</bdi>)</strong> — كل نمط يحل نوع معين من مشاكل التصميم.</span>
+              <span class="en-only"><strong>Situation-specific</strong> patterns — each solves a specific class of design problem.</span>
+            </li>
+            <li style="margin-top:8px;">
+              <strong><span class="term-tip" data-tip-ar="General Responsibility Assignment Software Patterns: أنماط عامة لتوزيع المسؤوليات تنطبق على أغلب أنظمة OO." data-tip-en="General Responsibility Assignment Software Patterns: general OO principles applicable to almost every software system."><bdi dir="ltr">GRASP</bdi></span>:</strong>
+              <span class="ar-only">أنماط <strong>عامة لتوزيع المسؤوليات (<bdi dir="ltr">General Responsibility-Assignment</bdi>)</strong> — تنطبق على أغلب أنظمة <bdi dir="ltr">OO</bdi> تقريبا!</span>
+              <span class="en-only"><strong>General responsibility-assignment</strong> patterns — applicable to almost every OO software system!</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- GoF 3 Categories -->
+      <div class="grid-3">
+        <div class="sub-card">
+          <h4><span class="ar-only">1. الإنشائية (<bdi dir="ltr">Creational</bdi> — 5)</span><span class="en-only">1. Creational (5)</span></h4>
+          <p style="font-size:0.86rem; color:var(--ink-muted); margin:0 0 6px;">
+            <span class="ar-only">تتعامل مع إنشاء الكائنات المعقدة أو ذات الغرض الخاص.</span>
+            <span class="en-only">Deal with creation of complex or special-purpose objects.</span>
+          </p>
+          <div class="pattern-pill-row">
+            <span class="pattern-pill">Abstract Factory</span>
+            <span class="pattern-pill">Builder</span>
+            <span class="pattern-pill">Factory Method</span>
+            <span class="pattern-pill">Prototype</span>
+            <span class="pattern-pill is-hi">Singleton ★</span>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="ar-only">2. الهيكلية (<bdi dir="ltr">Structural</bdi> — 7)</span><span class="en-only">2. Structural (7)</span></h4>
+          <p style="font-size:0.86rem; color:var(--ink-muted); margin:0 0 6px;">
+            <span class="ar-only">تحل مشاكل تركيب وتنظيم هيكل الكلاسات والكائنات.</span>
+            <span class="en-only">Solve structural design and composition problems.</span>
+          </p>
+          <div class="pattern-pill-row">
+            <span class="pattern-pill">Adapter</span>
+            <span class="pattern-pill">Bridge</span>
+            <span class="pattern-pill">Composite</span>
+            <span class="pattern-pill">Decorator</span>
+            <span class="pattern-pill">Facade</span>
+            <span class="pattern-pill">Flyweight</span>
+            <span class="pattern-pill">Proxy</span>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="ar-only">3. السلوكية (<bdi dir="ltr">Behavioral</bdi> — 11)</span><span class="en-only">3. Behavioral (11)</span></h4>
+          <p style="font-size:0.86rem; color:var(--ink-muted); margin:0 0 6px;">
+            <span class="ar-only">تحل مشاكل السلوك والخوارزميات والتواصل بين الكائنات.</span>
+            <span class="en-only">Solve behavioral or algorithmic design problems.</span>
+          </p>
+          <div class="pattern-pill-row">
+            <span class="pattern-pill">Chain of Resp.</span>
+            <span class="pattern-pill">Command</span>
+            <span class="pattern-pill">Interpreter</span>
+            <span class="pattern-pill">Iterator</span>
+            <span class="pattern-pill">Mediator</span>
+            <span class="pattern-pill">Memento</span>
+            <span class="pattern-pill">Observer</span>
+            <span class="pattern-pill">State</span>
+            <span class="pattern-pill">Strategy</span>
+            <span class="pattern-pill">Template Method</span>
+            <span class="pattern-pill">Visitor</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- GoF Singleton Deep Dive -->
+      <div class="sub-card" style="margin-top:16px; border-inline-start:4px solid var(--cobalt);">
+        <h3>
+          <span class="ar-only">نمط <bdi dir="ltr">Singleton</bdi> (إنشائي — <bdi dir="ltr">Creational</bdi>)</span>
+          <span class="en-only">The Singleton Pattern (GoF Creational)</span>
+        </h3>
+        <p style="margin:0 0 10px; font-size:0.92rem;">
+          <span class="ar-only"><strong>المشكلة:</strong> كيف نضمن أن كلاس معين (مثل <code>Config</code> أو <code>Catalog</code>) له <strong>نسخة واحدة فقط (<bdi dir="ltr">Only One Instance</bdi>)</strong> ونقطة وصول عالمية واحدة؟<br/><strong>الحل (3 شروط لازم تحفظها):</strong> (1) متغير <code>private static</code> يخزن النسخة الوحيدة، (2) منشئ <code>private</code> عشان ما أحد يسوي <code>new</code> من برا، (3) دالة <code>public static getInstance()</code> تنشئ النسخة أول مرة بس وتخزنها (<bdi dir="ltr">Cache</bdi>) وترجع نفس النسخة بكل الاستدعاءات بعدها.</span>
+          <span class="en-only"><strong>Problem:</strong> How do we ensure a class (like <code>Config</code> or <code>Catalog</code>) has <strong>only one globally accessible instance</strong>?<br/><strong>Solution (3 mandatory ingredients):</strong> (1) <code>private static</code> field holding the instance, (2) <code>private</code> constructor blocking external <code>new</code>, (3) <code>public static getInstance()</code> that creates &amp; caches the instance on first call and returns the cached instance on all subsequent calls.</span>
+        </p>
+        <div class="grid-2">
+          <div>
+            <pre><code>public class Catalog {
+  private static Catalog instance;
+
+  private Catalog() { /* private! */ }
+
+  public static Catalog getInstance() {
+    if (instance == null)
+      instance = new Catalog();
+    return instance;
+  }
+}</code></pre>
+            <div style="font-size:0.84rem; color:var(--ink-muted);">
+              <span class="ar-only">رموز <bdi dir="ltr">UML</bdi>: <code>+</code> عام (<bdi dir="ltr">public</bdi>) · <code>-</code> خاص (<bdi dir="ltr">private</bdi>) · <code>$</code> أو خط تحت الاسم = <bdi dir="ltr">static</bdi> · <code>&lt;&lt;Singleton&gt;&gt;</code> = <bdi dir="ltr">Stereotype</bdi>.</span>
+              <span class="en-only">UML notation: <code>+</code> public · <code>-</code> private · <code>$</code> (or underline) static · <code>&lt;&lt;Singleton&gt;&gt;</code> stereotype.</span>
+            </div>
+          </div>
+          <div>
+            <svg viewBox="0 0 430 184" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:440px; display:block; margin-bottom:10px; font-family:var(--font-mono);">
+              <defs>
+                <marker id="sg-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="var(--cobalt)" stroke-width="1.8"/></marker>
+              </defs>
+              <!-- 3-Compartment UML Class Box -->
+              <rect x="8" y="28" width="236" height="144" rx="3" fill="var(--bg-sheet)" stroke="var(--cobalt)" stroke-width="2"/>
+              <text x="126" y="47" text-anchor="middle" fill="var(--cobalt-ink)" font-size="10.5" font-weight="700">«Singleton»</text>
+              <text x="126" y="65" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="800">Catalog</text>
+              <line x1="8" y1="74" x2="244" y2="74" stroke="var(--cobalt)" stroke-width="1.5"/>
+              <text x="18" y="95" fill="var(--vermilion-ink)" font-size="11" font-weight="700" text-decoration="underline">- instance: Catalog</text>
+              <line x1="8" y1="108" x2="244" y2="108" stroke="var(--cobalt)" stroke-width="1.5"/>
+              <text x="18" y="130" fill="var(--vermilion-ink)" font-size="11" font-weight="700">- Catalog()</text>
+              <text x="18" y="154" fill="var(--emerald-ink)" font-size="11" font-weight="700" text-decoration="underline">+ getInstance(): Catalog</text>
+              <!-- Self-Association Arrow (-instance, multiplicity 1) -->
+              <path d="M 244 52 L 284 52 L 284 12 L 126 12 L 126 26" fill="none" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#sg-arr)"/>
+              <text x="206" y="9" text-anchor="middle" fill="var(--cobalt-ink)" font-size="9.5" font-weight="700">-instance [1]</text>
+              <!-- UML Dog-Eared Note Attached to getInstance() -->
+              <path d="M 268 106 L 408 106 L 422 120 L 422 172 L 268 172 Z" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5"/>
+              <path d="M 408 106 L 408 120 L 422 120" fill="none" stroke="var(--amber)" stroke-width="1.4"/>
+              <line x1="244" y1="150" x2="268" y2="144" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="276" y="125" fill="var(--ink)" font-size="8.8" font-weight="700">if (instance == null)</text>
+              <text x="276" y="141" fill="var(--ink)" font-size="8.8" font-weight="700">  instance = new Catalog();</text>
+              <text x="276" y="157" fill="var(--emerald-ink)" font-size="8.8" font-weight="700">return instance;</text>
+            </svg>
+            <div class="sim-btn-row">
+              <button type="button" class="btn btn-primary" id="btn-singleton-call">
+                <span class="ar-only">▶ استدع Catalog.getInstance()</span>
+                <span class="en-only">▶ Call Catalog.getInstance()</span>
+              </button>
+              <button type="button" class="btn" id="btn-singleton-reset">
+                <span class="ar-only">إعادة التتبع</span>
+                <span class="en-only">Reset Trace</span>
+              </button>
+            </div>
+            <div class="singleton-log" id="singleton-log"></div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin:18px 0 8px;">
+        <span class="ar-only">أنماط <bdi dir="ltr">GoF</bdi> الخمسة الإضافية في المنهج (<bdi dir="ltr">Topic 11: Builder · Factory Method · Facade · Adapter · Observer</bdi>)</span>
+        <span class="en-only">5 Additional Core GoF Patterns (Topic 11 Diagnosis Table)</span>
+      </h3>
+      <table class="swiss-table">
+        <thead>
+          <tr>
+            <th><span class="ar-only">النمط والفئة</span><span class="en-only">Pattern &amp; Family</span></th>
+            <th><span class="ar-only">المشكلة اللي يحلها</span><span class="en-only">Problem Solved</span></th>
+            <th><span class="ar-only">متى تختاره بالاختبار؟</span><span class="en-only">Exam Trigger Clue</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong><bdi dir="ltr">Builder</bdi></strong> (Creational)</td><td><span class="ar-only">بناء كائن معقد خطوة بخطوة بخصائص اختيارية كثيرة.</span><span class="en-only">Construct complex objects step-by-step without giant constructors.</span></td><td><span class="ar-only">«كائن بـ 10 خيارات أو خطوات تجميع مختلفة»</span><span class="en-only">"Step-by-step assembly / different representations"</span></td></tr>
+          <tr><td><strong><bdi dir="ltr">Factory Method</bdi></strong> (Creational)</td><td><span class="ar-only">ترك الكلاسات الفرعية (<bdi dir="ltr">Subclasses</bdi>) تقرر أي نوع كائن يُنشأ.</span><span class="en-only">Let subclasses decide which concrete product class to instantiate.</span></td><td><span class="ar-only">«إنشاء منتجات مختلفة بدون ذكر الكلاس المحدد بـ new»</span><span class="en-only">"Subclasses choose the product type"</span></td></tr>
+          <tr><td><strong><bdi dir="ltr">Facade</bdi></strong> (Structural)</td><td><span class="ar-only">توفير بوابة واحدة بسيطة تخفي تعقيد نظام فرعي كبير خلفها.</span><span class="en-only">Provide one simple unified interface to a complex subsystem.</span></td><td><span class="ar-only">«واجهة واحدة بسيطة تخفي 10 كلاسات معقدة وراها»</span><span class="en-only">"One simple door to a complex subsystem"</span></td></tr>
+          <tr><td><strong><bdi dir="ltr">Adapter</bdi></strong> (Structural)</td><td><span class="ar-only">جعل واجهتين غير متوافقتين يشتغلون مع بعض عبر محوّل وسيط.</span><span class="en-only">Make two incompatible interfaces collaborate via a wrapper.</span></td><td><span class="ar-only">«ربط مكتبة قديمة بواجهة جديدة غير متوافقة»</span><span class="en-only">"Incompatible legacy/third-party interface"</span></td></tr>
+          <tr><td><strong><bdi dir="ltr">Observer</bdi></strong> (Behavioral)</td><td><span class="ar-only">علاقة واحد-لمتعدد (<bdi dir="ltr">1-to-Many</bdi>): إذا تغير كائن يبلغ كل المشتركين لحاله.</span><span class="en-only">One-to-many subscription: state change notifies all dependents automatically.</span></td><td><span class="ar-only">«تنبيه تلقائي لعدة شاشات/مشتركين عند تغير البيانات»</span><span class="en-only">"Publish-subscribe / auto-notify listeners"</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ================================================================
+         SECTION 02: GRASP BIG 3 + 3-LEVEL EXPLANATION LADDER
+         ================================================================ -->
+    <section class="sec-card" id="sec-grasp">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">02</span>
+          <h2>
+            <span class="ar-only">أنماط <bdi dir="ltr">GRASP</bdi> التسعة والتركيز على الثلاثي الأساسي</span>
+            <span class="en-only">The 9 GRASP Patterns &amp; The Big 3</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="pattern-pill-row" style="margin-bottom:14px;">
+        <span class="pattern-pill is-hi">1. Controller ★</span>
+        <span class="pattern-pill is-hi">2. Information Expert ★</span>
+        <span class="pattern-pill is-hi">3. Creator ★</span>
+        <span class="pattern-pill">4. Low Coupling</span>
+        <span class="pattern-pill">5. High Cohesion</span>
+        <span class="pattern-pill">6. Polymorphism</span>
+        <span class="pattern-pill">7. Pure Fabrication</span>
+        <span class="pattern-pill">8. Indirection</span>
+        <span class="pattern-pill">9. Don't Talk to Strangers</span>
+      </div>
+
+      <div class="intuition-panel sub-card" style="border-inline-start:4px solid var(--cobalt); margin-block:12px 16px;">
+        <h3 style="margin-top:0;">
+          <span class="ar-only">القاعدة الذهبية للثلاثي الأساسي في <bdi dir="ltr">GRASP</bdi></span>
+          <span class="en-only">Core Architecture Intuition: The GRASP Big 3</span>
+        </h3>
+        <ul style="margin:0; padding-inline-start:18px;">
+          <li><strong><bdi dir="ltr">Controller</bdi>:</strong> <span class="ar-only">أول كائن في طبقة منطق العمل (<bdi dir="ltr">Business Layer</bdi>) بعد الواجهة (<bdi dir="ltr">UI</bdi>) يستقبل رسائل عمليات النظام (<bdi dir="ltr">System Events</bdi>). يفصل الواجهة عن كائنات العمل، يحقق <bdi dir="ltr">Low Coupling</bdi> و <bdi dir="ltr">High Cohesion</bdi>، ويدعم واجهات متعددة. كل حالة استخدام لها <bdi dir="ltr">Use Case Controller</bdi> خاص بها (1-to-1) يتابع حالة العملية وترتيب الأحداث، مع الحذر من تحوله إلى <strong><bdi dir="ltr">Bloated Controller</bdi></strong>!</span><span class="en-only">First non-UI object receiving system operation messages. Decouples Presentation from Business Objects, supports multiple UIs, achieves Low Coupling &amp; High Cohesion, and tracks use-case state/sequence via 1-to-1 Use Case Controllers (avoiding Bloated Controllers).</span></li>
+          <li><strong><bdi dir="ltr">Information Expert</bdi>:</strong> <span class="ar-only">أسند المسؤولية للكلاس اللي يملك البيانات (<bdi dir="ltr">Attributes</bdi>) اللازمة لتنفيذها (~70% من قرارات التصميم الكائني). يمنع التصميم الإجرائي (<bdi dir="ltr">Procedural Mindset</bdi>) اللي يحط كل الشغل على <code>DBMgr</code> وينتج «كائنات بسيطة/غبية» (<bdi dir="ltr">Stupid Objects</bdi>) كل كائن يخدم نفسه فقط.</span><span class="en-only">Assign responsibility to the class holding the attributes needed to fulfill it (~70% of OO assignments). Eliminates procedural designs that overload <code>DBMgr</code> and produces "stupid objects" with Low Coupling &amp; High Cohesion.</span></li>
+          <li><strong><bdi dir="ltr">Creator</bdi>:</strong> <span class="ar-only">الكلاس <code>B</code> ينشئ كائن من <code>A</code> إذا تحققت واحدة أو أكثر من 5 شروط: (1) <code>B</code> يجمّع <code>A</code> (<bdi dir="ltr">Aggregates</bdi>)، (2) <code>B</code> يحتوي <code>A</code> (<bdi dir="ltr">Contains</bdi>)، (3) <code>B</code> يسجل <code>A</code> (<bdi dir="ltr">Records</bdi>)، (4) <code>B</code> يستخدم <code>A</code> بشكل لصيق (<bdi dir="ltr">Closely uses</bdi>)، (5) <code>B</code> عنده بيانات تهيئة إنشاء <code>A</code> (<bdi dir="ltr">Initialization data</bdi>).</span><span class="en-only">Assign class <code>B</code> responsibility to create <code>A</code> if <code>B</code>: (1) aggregates <code>A</code>, (2) contains <code>A</code>, (3) records <code>A</code>, (4) closely uses <code>A</code>, or (5) has initialization data to create <code>A</code>.</span></li>
+        </ul>
+      </div>
+
+      <table class="swiss-table">
+        <thead>
+          <tr>
+            <th><span class="ar-only">النمط</span><span class="en-only">Pattern</span></th>
+            <th><span class="ar-only">المشكلة</span><span class="en-only">Problem Solved</span></th>
+            <th><span class="ar-only">مثال السلايدات</span><span class="en-only">Slide Example</span></th>
+            <th><span class="ar-only">الفوائد / العيوب</span><span class="en-only">Benefits / Liabilities</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><bdi dir="ltr">Controller</bdi></strong></td>
+            <td><span class="ar-only">فصل الواجهة (<bdi dir="ltr">UI</bdi>) عن منطق العمل عشان يتغيرون بشكل مستقل</span><span class="en-only">Decouple UI &amp; business objects so they change independently</span></td>
+            <td><code>CheckoutGUI → CheckoutController</code></td>
+            <td><span class="ar-only">مزايا: فصل الاهتمامات، واجهات متعددة، حفظ حالة الاستخدام.<br/>عيوب: كلاسات أكثر، خطر <strong><bdi dir="ltr">Bloated Controller</bdi></strong>.</span><span class="en-only">Pros: SoC, multiple UIs, tracks state.<br/>Cons: More classes, risk of <strong>Bloated Controller</strong>.</span></td>
+          </tr>
+          <tr>
+            <td><strong><bdi dir="ltr">Information Expert</bdi></strong></td>
+            <td><span class="ar-only">أي كلاس من بين مئات الكلاسات ينفذ العملية؟ (~70% من الحالات)</span><span class="en-only">Which of 100s of classes executes a responsibility? (~70%)</span></td>
+            <td><code>d:Document.isAvailable()</code> · <code>u:User.getQuest()</code></td>
+            <td><span class="ar-only">مزايا: <bdi dir="ltr">Low Coupling</bdi>، <bdi dir="ltr">High Cohesion</bdi>، سهولة الفهم والتعديل، و«كائنات بسيطة» (<bdi dir="ltr">Stupid Objects</bdi>).</span><span class="en-only">Pros: Low coupling, high cohesion, easy to comprehend/change, "stupid objects".</span></td>
+          </tr>
+          <tr>
+            <td><strong><bdi dir="ltr">Creator</bdi></strong></td>
+            <td><span class="ar-only">من المسؤول عن استدعاء <code>new / create()</code> لكائن جديد؟</span><span class="en-only">Who should call <code>create()</code> for a new object?</span></td>
+            <td><code>Book → Chapter</code> (يحتويه) · <code>CheckoutController → Loan</code> (عنده <code>u, d</code>)</td>
+            <td><span class="ar-only">مزايا: <bdi dir="ltr">Low Coupling</bdi> (الارتباط موجود أصلا!) + زيادة إعادة الاستخدام.</span><span class="en-only">Pros: Low coupling (coupling already exists) + higher reusability.</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <figure class="sub-card" style="margin:16px 0 0; padding:14px;">
+        <svg viewBox="0 0 820 226" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; display:block;" font-family="ui-monospace, monospace">
+          <defs>
+            <marker id="f4-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cobalt)"/></marker>
+            <marker id="f4-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--emerald)"/></marker>
+            <marker id="f4-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--amber)"/></marker>
+          </defs>
+          <rect x="4" y="4" width="812" height="218" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <!-- 3 Architectural Layer Swimlanes -->
+          <rect x="14" y="14" width="184" height="164" rx="4" fill="var(--bg-sheet)" stroke="var(--border)" stroke-dasharray="4 3"/>
+          <rect x="210" y="14" width="232" height="164" rx="4" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-dasharray="4 3"/>
+          <rect x="454" y="14" width="352" height="164" rx="4" fill="var(--bg-sheet)" stroke="var(--border)" stroke-dasharray="4 3"/>
+          <text x="106" y="31" text-anchor="middle" fill="var(--ink-muted)" font-size="9.5" font-weight="800">PRESENTATION LAYER (UI)</text>
+          <text x="326" y="31" text-anchor="middle" fill="var(--cobalt)" font-size="9.5" font-weight="800">APPLICATION LAYER (CONTROLLER)</text>
+          <text x="630" y="31" text-anchor="middle" fill="var(--emerald)" font-size="9.5" font-weight="800">DOMAIN LAYER (EXPERT &amp; CREATOR)</text>
+          <!-- UI Object -->
+          <rect x="28" y="62" width="156" height="74" rx="4" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.8"/>
+          <text x="106" y="85" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="800" text-decoration="underline">:CheckoutGUI</text>
+          <text x="106" y="105" text-anchor="middle" fill="var(--ink-muted)" font-size="9">Captures actor input</text>
+          <text x="106" y="122" text-anchor="middle" fill="var(--vermilion)" font-size="8.8" font-weight="700">No DB / Domain logic</text>
+          <!-- Controller Object -->
+          <rect x="234" y="56" width="184" height="86" rx="4" fill="var(--bg-sheet)" stroke="var(--cobalt)" stroke-width="2"/>
+          <text x="326" y="76" text-anchor="middle" fill="var(--cobalt)" font-size="9" font-weight="800">«Controller»</text>
+          <text x="326" y="94" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="800" text-decoration="underline">:CheckoutController</text>
+          <text x="326" y="112" text-anchor="middle" fill="var(--ink-muted)" font-size="8.8">1-to-1 Use Case Coord.</text>
+          <text x="326" y="129" text-anchor="middle" fill="var(--vermilion)" font-size="8.6" font-weight="700">Avoid Bloated Controller!</text>
+          <!-- Expert Object -->
+          <rect x="526" y="42" width="268" height="58" rx="4" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.8"/>
+          <text x="660" y="60" text-anchor="middle" fill="var(--emerald)" font-size="9.5" font-weight="800">«Information Expert · ~70%»</text>
+          <text x="660" y="76" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="800" text-decoration="underline">d:Document</text>
+          <text x="660" y="92" text-anchor="middle" fill="var(--ink-muted)" font-size="8.8">+ isAvailable(): boolean · setAvailable(bool)</text>
+          <!-- Creator Object -->
+          <rect x="526" y="110" width="268" height="58" rx="4" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8"/>
+          <text x="660" y="128" text-anchor="middle" fill="var(--amber)" font-size="9.5" font-weight="800">«Creator · 5 Criteria»</text>
+          <text x="660" y="144" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="800" text-decoration="underline">l:Loan</text>
+          <text x="660" y="160" text-anchor="middle" fill="var(--ink-muted)" font-size="8.6">Aggregates · Contains · Records · Uses · Init Data</text>
+          <!-- Sync Delegation Arrows -->
+          <line x1="184" y1="99" x2="232" y2="99" stroke="var(--cobalt)" stroke-width="2.2" marker-end="url(#f4-arr)"/>
+          <rect x="180" y="75" width="56" height="15" rx="2" fill="var(--bg-inset)" fill-opacity="0.95"/>
+          <text x="208" y="86" text-anchor="middle" fill="var(--cobalt)" font-size="7.8" font-weight="700">checkout()</text>
+          <line x1="418" y1="80" x2="524" y2="70" stroke="var(--emerald)" stroke-width="2.2" marker-end="url(#f4-ok)"/>
+          <rect x="434" y="48" width="76" height="15" rx="2" fill="var(--bg-inset)" fill-opacity="0.95"/>
+          <text x="472" y="59" text-anchor="middle" fill="var(--emerald)" font-size="8" font-weight="700">isAvailable()</text>
+          <line x1="418" y1="118" x2="524" y2="138" stroke="var(--amber)" stroke-width="2.2" marker-end="url(#f4-am)"/>
+          <rect x="432" y="106" width="80" height="15" rx="2" fill="var(--bg-inset)" fill-opacity="0.95"/>
+          <text x="472" y="117" text-anchor="middle" fill="var(--amber)" font-size="7.9" font-weight="700">«create»(u,d)</text>
+          <!-- Bottom GoF 3-Category Reference Strip -->
+          <rect x="14" y="186" width="792" height="28" rx="4" fill="var(--bg-card)" stroke="var(--border)"/>
+          <text x="410" y="204" text-anchor="middle" fill="var(--ink)" font-size="9.2" font-weight="700">GoF 23 Patterns:  Creational (5 · incl. Singleton)  |  Structural (7 · Adapter/Facade/Proxy)  |  Behavioral (11 · Observer/Strategy/State)</text>
+        </svg>
+        <figcaption style="margin-top:8px; font-size:0.84rem; color:var(--ink-muted);">
+          <span class="ar-only">خريطة توزيع المسؤوليات في <bdi dir="ltr">GRASP</bdi>: الواجهة ترسل الحدث إلى <bdi dir="ltr">Controller</bdi>، وهو يفوّض الحسابات لـ <bdi dir="ltr">Information Expert</bdi> وينشئ الكائنات حسب شروط <bdi dir="ltr">Creator</bdi> الخمسة.</span>
+          <span class="en-only">GRASP Delegation Map: UI sends system events to Controller, which delegates data operations to Information Expert and object instantiation via the 5 Creator rules.</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ================================================================
+         SECTION 03: INTERACTIVE GRASP REFACTORING STUDIO
+         ================================================================ -->
+    <section class="sec-card" id="sec-sim">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">03</span>
+          <h2>
+            <span class="ar-only">ورشة إعادة تصميم <bdi dir="ltr">GRASP</bdi> التفاعلية (قبل / بعد + تحدي عملي)</span>
+            <span class="en-only">Interactive GRASP Refactoring Studio (Before/After + DIY)</span>
+          </h2>
+        </div>
+      </div>
+
+      <!-- 60-Second Pre-Training Card (Rule 11) -->
+      <div class="pretrain-card">
+        <p class="pretrain-title">
+          <span class="ar-only">بطاقة التهيئة السريعة (60 ثانية) — اقرأ الألوان قبل ما تشغّل الورشة</span>
+          <span class="en-only">60-Second Pre-Training Card — Read the Color Key First</span>
+        </p>
+        <p style="margin:0; font-size:0.9rem;">
+          <span class="ar-only">في مخطط التسلسل تحت، نقارن بين <strong>التصميم السيء (الإجرائي / المكدّس)</strong> و<strong>التصميم الصح بعد تطبيق <bdi dir="ltr">GRASP</bdi></strong>. راقب كيف تنتقل المسؤولية من <code>GUI</code> أو <code>DBMgr</code> إلى <code>Controller</code> و <code>Document / User</code>!</span>
+          <span class="en-only">Below, compare the <strong>Bad Design (Bloated GUI / Procedural DBMgr)</strong> against the <strong>GRASP-Refactored OO Design</strong>. Watch responsibilities move out of <code>GUI</code> and <code>DBMgr</code> into <code>Controller</code> and domain experts (<code>Document</code> / <code>User</code>).</span>
+        </p>
+        <div class="legend-chips">
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--vermilion);"></span> <span class="ar-only">انتهاك / تصميم سيء (Coupling عالي أو DBMgr إجرائي)</span><span class="en-only">Violation (Tight Coupling / Procedural DBMgr)</span></span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--cobalt);"></span> <span class="ar-only">Controller (يفصل الواجهة عن العمل)</span><span class="en-only">Controller (Decouples UI)</span></span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--emerald);"></span> <span class="ar-only">Expert / Creator (تصميم OO سليم)</span><span class="en-only">Expert / Creator (Clean OO)</span></span>
+        </div>
+      </div>
+
+      <div class="sim-shell" id="grasp-studio">
+        <div class="sim-toolbar">
+          <div class="sim-btn-row">
+            <button type="button" class="btn btn-primary" id="grasp-mode-demo" aria-pressed="true">
+              <span class="ar-only">ورّني أول (Before / After)</span>
+              <span class="en-only">Watch Demo (Before/After)</span>
+            </button>
+            <button type="button" class="btn" id="grasp-mode-diy" aria-pressed="false">
+              <span class="ar-only">جرّب بيدك (تحدي الأنماط)</span>
+              <span class="en-only">Run Yourself (Pattern Matcher)</span>
+            </button>
+          </div>
+          <div class="sim-btn-row" id="grasp-demo-ctrls">
+            <button type="button" class="btn btn-primary" data-grasp-scen="checkout" aria-pressed="true">
+              <span class="ar-only">1. Checkout Document</span>
+              <span class="en-only">1. Checkout Document</span>
+            </button>
+            <button type="button" class="btn" data-grasp-scen="resetpw" aria-pressed="false">
+              <span class="ar-only">2. Reset Password</span>
+              <span class="en-only">2. Reset Password</span>
+            </button>
+            <button type="button" class="btn" id="grasp-prev"><span class="ar-only">السابق</span><span class="en-only">Prev</span></button>
+            <button type="button" class="btn btn-primary" id="grasp-next"><span class="ar-only">الخطوة التالية ←</span><span class="en-only">Next Stage →</span></button>
+          </div>
+          <div class="sim-btn-row" id="grasp-diy-ctrls" hidden>
+            <button type="button" class="btn" id="grasp-diy-rand">🎲 <span class="ar-only">سيناريو عشوائي</span><span class="en-only">Random Scenario</span></button>
+          </div>
+        </div>
+
+        <div class="sim-stage">
+          <div id="grasp-demo-view">
+            <svg id="grasp-svg" class="interactive-svg" viewBox="0 0 780 310" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div id="grasp-diy-view" hidden></div>
+        </div>
+
+        <div class="sim-log" id="grasp-log"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 04: SINGLE-SLIDE TRAPS (#sec-traps, Rule 23)
+         ================================================================ -->
+    <section class="sec-card" id="sec-traps">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num is-trap">04</span>
+          <h2>
+            <span class="ar-only">فخاخ الشريحة الواحدة وحواشي السلايدات</span>
+            <span class="en-only">Single-Slide Traps &amp; Exam Footnotes</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 1 — أعراض الـ <bdi dir="ltr">Bloated Controller</bdi> الثلاثة (Slide 33):</span><span class="en-only">Trap 1 — 3 Symptoms of a Bloated Controller (Slide 33):</span></strong>
+        <p style="margin:6px 0 0;">
+          <span class="ar-only">يتحول الـ <bdi dir="ltr">Controller</bdi> إلى «متضخم» (<bdi dir="ltr">Bloated</bdi>) إذا: (1) صار فيه كنترولر واحد بس يعالج طلبات مستخدم كثيرة، (2) يسوي كل الشغل بنفسه بدل ما يفوضه لكائنات العمل (<bdi dir="ltr">Business Objects</bdi>)، (3) عنده <bdi dir="ltr">Attributes</bdi> كثيرة تخزن بيانات النظام أو المجال!</span>
+          <span class="en-only">A controller becomes bloated when: (1) a single controller handles too many unrelated actor requests, (2) it does everything itself instead of delegating to business objects, or (3) it holds many attributes storing system/domain information.</span>
+        </p>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 2 — ليش <code>DBMgr.isAvailable(callNo)</code> و <code>DBMgr.checkAns(answer)</code> غلط؟ (Slides 36, 47):</span><span class="en-only">Trap 2 — Why Are <code>DBMgr.isAvailable()</code> &amp; <code>DBMgr.checkAns()</code> Wrong? (Slides 36, 47):</span></strong>
+        <p style="margin:6px 0 0;">
+          <span class="ar-only">لأن <code>DBMgr</code> وظيفته يجيب ويحفظ الكائنات بس (<bdi dir="ltr">getDocument / getUser / save</bdi>) — ما عنده الـ <bdi dir="ltr">attributes</bdi> اللي تتحقق من الإتاحة أو إجابة سؤال الأمان! وضع هالدوال في <code>DBMgr</code> ينتهك <strong><bdi dir="ltr">Information Expert</bdi></strong> ويعكس <strong>تفكير إجرائي (<bdi dir="ltr">Procedural Mindset</bdi>)</strong> ويكسر مبدأ «تصميم كائنات بسيطة (<bdi dir="ltr">Stupid Objects</bdi>)».</span>
+          <span class="en-only"><code>DBMgr</code> only retrieves/persists objects (<code>getUser</code>, <code>getDocument</code>, <code>save</code>) — it does NOT hold the attributes to check availability or security answers! Putting business logic in <code>DBMgr</code> violates <strong>Information Expert</strong>, reflects a <strong>procedural mindset</strong>, and fails to design "stupid objects".</span>
+        </p>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 3 — تناظر 1-to-1 في <bdi dir="ltr">Use Case Controller</bdi> (Slide 27):</span><span class="en-only">Trap 3 — 1-to-1 Use Case Controller Mapping (Slide 27):</span></strong>
+        <p style="margin:6px 0 0;">
+          <span class="ar-only">لكل حالة استخدام كنترولر واحد خاص فيها: <code>Checkout Use Case ↔ Checkout GUI ↔ Checkout Controller</code> و <code>Login Use Case ↔ Login GUI ↔ Login Controller</code>. ووظيفته الإضافية إنه يحفظ حالة حالة الاستخدام ويكشف الأحداث اللي تجي بترتيب غلط (<bdi dir="ltr">Out-of-sequence system events</bdi>).</span>
+          <span class="en-only">There is a 1-to-1 correspondence: <code>Checkout Use Case ↔ Checkout GUI ↔ Checkout Controller</code>. It maintains use-case state and detects out-of-sequence system events.</span>
+        </p>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 4 — شروط <bdi dir="ltr">Creator</bdi> الخمسة + سؤال الاختبار المشهور (Slides 50–52):</span><span class="en-only">Trap 4 — Creator's 5 Criteria + Classic Exam Question (Slides 50–52):</span></strong>
+        <p style="margin:6px 0 0;">
+          <span class="ar-only">مين ينشئ <code>c:Chapter</code>؟ الإجابة <strong><code>Book</code></strong> (لأن الفصل جزء من الكتاب — <bdi dir="ltr">Contains / Aggregates</bdi>). ومين ينشئ <code>l:Loan</code>؟ الإجابة <strong><code>CheckoutController</code></strong> (لأن عنده بيانات الإنشاء <code>u:User</code> و <code>d:Document</code> — <bdi dir="ltr">Initialization Data</bdi>).</span>
+          <span class="en-only">Who creates <code>c:Chapter</code>? <strong><code>Book</code></strong> (chapter is part of a book — Contains/Aggregates). Who creates <code>l:Loan</code>? <strong><code>CheckoutController</code></strong> (it holds the initialization parameters <code>u</code> and <code>d</code>).</span>
+        </p>
+      </div>
+
+      <!-- Self-Explanation Prompt (Rule 11) -->
+      <div class="self-explain">
+        <strong><span class="ar-only">🧠 سؤال «ليش؟» (اشتق القاعدة بنفسك):</span><span class="en-only">🧠 "Why?" Self-Explanation Prompt:</span></strong>
+        <p style="margin:6px 0 10px;">
+          <span class="ar-only">ليش لو خلينا المنشئ (<bdi dir="ltr">Constructor</bdi>) في كلاس <bdi dir="ltr">Singleton</bdi> من نوع <code>public</code> بدل <code>private</code> ينهار النمط بالكامل حتى لو فيه دالة <code>getInstance()</code>؟</span>
+          <span class="en-only">Why does making a Singleton's constructor <code>public</code> instead of <code>private</code> completely break the pattern even if <code>getInstance()</code> exists?</span>
+        </p>
+        <button type="button" class="btn" data-reveal-target="why-ch04-ans">
+          <span class="ar-only">اكشف التفسير</span>
+          <span class="en-only">Reveal Explanation</span>
+        </button>
+        <div class="self-explain-ans" id="why-ch04-ans" hidden>
+          <span class="ar-only">لأن أي كلاس خارجي يقدر يتجاهل <code>getInstance()</code> ويسوي <code>new Config()</code> أي عدد من المرات! وجود <code>private Config()</code> يجبر كل الكلاسات تمر عبر بوابة واحدة فقط (<code>public static getInstance()</code>) اللي تضمن وجود نسخة واحدة فقط بالذاكرة.</span>
+          <span class="en-only">Because any client could bypass <code>getInstance()</code> and call <code>new Config()</code> repeatedly, creating multiple instances! A <code>private</code> constructor forces all clients through the single static gateway <code>getInstance()</code>, guaranteeing one cached instance.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 05: FLASHCARDS & QUICK CHECK MCQs (Rule 13: After Teaching!)
+         ================================================================ -->
+    <section class="sec-card" id="sec-practice">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">04</span>
+          <h2>
+            <span class="ar-only">بطاقات المراجعة واختبر فهمك</span>
+            <span class="en-only">Flashcards &amp; Quick Check MCQs</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="flashcard-grid" style="margin-bottom:20px;">
+        <div class="flashcard">
+          <div>
+            <strong><span class="ar-only">الفرق بين GoF و GRASP؟</span><span class="en-only">GoF vs GRASP?</span></strong>
+            <div class="fc-back">
+              <span class="ar-only"><bdi dir="ltr">GoF</bdi>: أنماط لمواقف محددة (إنشائية، هيكلية، سلوكية). <bdi dir="ltr">GRASP</bdi>: مبادئ عامة لتوزيع المسؤوليات في أغلب أنظمة <bdi dir="ltr">OO</bdi>.</span>
+              <span class="en-only">GoF: situation-specific (Creational, Structural, Behavioral). GRASP: general responsibility-assignment patterns for almost any OO system.</span>
+            </div>
+          </div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+
+        <div class="flashcard">
+          <div>
+            <strong><span class="ar-only">نسبة تطبيق Information Expert؟</span><span class="en-only">How often is Information Expert applied?</span></strong>
+            <div class="fc-back">
+              <span class="ar-only">حوالي <strong>70%</strong> من توزيع المسؤوليات في التصميم الكائني (<bdi dir="ltr">~70%</bdi>)، وخصوصا أثناء رسم مخططات التسلسل.</span>
+              <span class="en-only">~70% of responsibility assignments in OO design, especially while constructing sequence diagrams.</span>
+            </div>
+          </div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+
+        <div class="flashcard">
+          <div>
+            <strong><span class="ar-only">شروط نمط Singleton الثلاثة؟</span><span class="en-only">3 Requirements of Singleton?</span></strong>
+            <div class="fc-back">
+              <span class="ar-only">1) <code>private static instance</code>، 2) <code>private</code> constructor، 3) <code>public static getInstance()</code>.</span>
+              <span class="en-only">1) <code>private static instance</code>, 2) <code>private</code> constructor, 3) <code>public static getInstance()</code>.</span>
+            </div>
+          </div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+      </div>
+
+      <!-- MCQ 1 -->
+      <div class="mcq-card">
+        <p class="mcq-q">
+          <span class="ar-only">1) في نظام مكتبة، أي كلاس المفروض ينشئ كائن <code>Loan</code> بناء على نمط <bdi dir="ltr">GRASP Creator</bdi>؟</span>
+          <span class="en-only">1) In a library system, which class should create a <code>Loan</code> object according to GRASP Creator?</span>
+        </p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt"><bdi dir="ltr">CheckoutGUI</bdi></button>
+          <button type="button" class="mcq-opt" data-correct="1"><bdi dir="ltr">CheckoutController</bdi></button>
+          <button type="button" class="mcq-opt"><bdi dir="ltr">DBMgr</bdi></button>
+        </div>
+        <div class="mcq-exp" hidden>
+          <span class="ar-only">صح! <code>CheckoutController</code> عنده بيانات التهيئة (<bdi dir="ltr">Initialization Data</bdi>: المستخدم <code>u</code> والوثيقة <code>d</code>) اللازمة لاستدعاء منشئ <code>Loan(u, d)</code>.</span>
+          <span class="en-only">Correct! <code>CheckoutController</code> holds the initialization parameters (<code>u:User</code> and <code>d:Document</code>) needed to call <code>Loan</code>'s constructor.</span>
+        </div>
+      </div>
+
+      <!-- MCQ 2 -->
+      <div class="mcq-card">
+        <p class="mcq-q">
+          <span class="ar-only">2) في مخطط <bdi dir="ltr">Reset Password</bdi>، استدعاء <code>DBMgr.checkAns(answer)</code> ينتهك أي نمط بشكل مباشر؟</span>
+          <span class="en-only">2) In the Reset Password diagram, calling <code>DBMgr.checkAns(answer)</code> directly violates which pattern?</span>
+        </p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt"><bdi dir="ltr">Singleton</bdi></button>
+          <button type="button" class="mcq-opt" data-correct="1"><bdi dir="ltr">Information Expert</bdi></button>
+          <button type="button" class="mcq-opt"><bdi dir="ltr">Facade</bdi></button>
+        </div>
+        <div class="mcq-exp" hidden>
+          <span class="ar-only">ممتاز! كائن <code>u:User</code> هو اللي عنده خاصية السؤال والإجابة، مو <code>DBMgr</code>. لذا <code>u.checkAns(answer)</code> هو تطبيق <bdi dir="ltr">Information Expert</bdi>.</span>
+          <span class="en-only">Spot on! <code>u:User</code> holds the security question and answer attributes, not <code>DBMgr</code> — so <code>u.checkAns(answer)</code> satisfies Information Expert.</span>
+        </div>
+      </div>
+
+      <!-- MCQ 3 -->
+      <div class="mcq-card">
+        <p class="mcq-q">
+          <span class="ar-only">3) أي من التالي يعتبر من أعراض <bdi dir="ltr">Bloated Controller</bdi>؟</span>
+          <span class="en-only">3) Which of the following is a symptom of a Bloated Controller?</span>
+        </p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt"><span class="ar-only">تفويض العمليات لكائنات العمل المختصة</span><span class="en-only">Delegating work to specialized business objects</span></button>
+          <button type="button" class="mcq-opt"><span class="ar-only">تخصيص Controller لكل Use Case (1-to-1)</span><span class="en-only">Assigning one Use Case Controller per use case (1-to-1)</span></button>
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">كنترولر واحد يعالج طلبات كثيرة ويخزن Attributes كثيرة وما يفوّض العمل</span><span class="en-only">One controller handles many requests, stores many domain attributes, and does everything itself</span></button>
+        </div>
+        <div class="mcq-exp" hidden>
+          <span class="ar-only">صحيح! هذي بالضبط الأعراض الثلاثة لـ <bdi dir="ltr">Bloated Controller</bdi> في السلايد 33.</span>
+          <span class="en-only">Correct! Those are the exact three symptoms of a Bloated Controller from Slide 33.</span>
+        </div>
+      </div>
+
+      <!-- MCQ 4 -->
+      <div class="mcq-card">
+        <p class="mcq-q">
+          <span class="ar-only">4) نمط <bdi dir="ltr">Singleton</bdi> يتبع أي فئة من فئات <bdi dir="ltr">GoF</bdi> الثلاث؟</span>
+          <span class="en-only">4) Which GoF category does Singleton belong to?</span>
+        </p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="1"><bdi dir="ltr">Creational</bdi></button>
+          <button type="button" class="mcq-opt"><bdi dir="ltr">Structural</bdi></button>
+          <button type="button" class="mcq-opt"><bdi dir="ltr">Behavioral</bdi></button>
+        </div>
+        <div class="mcq-exp" hidden>
+          <span class="ar-only">صح! <bdi dir="ltr">Singleton</bdi> نمط إنشائي (<bdi dir="ltr">Creational</bdi>) يتحكم في عدد النسخ المنشأة من الكلاس.</span>
+          <span class="en-only">Correct! Singleton is a Creational pattern controlling instance creation.</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>CPCS 351 · Chapter 07 · GRASP &amp; GoF Design Patterns</span>
+      <a href="ch05-software-testing.html"><span class="ar-only">الفصل التالي: 05 · اختبار البرمجيات ←</span><span class="en-only">Next: 05 · Software Testing →</span></a>
+    </footer>
+  </main>
+
+  <script src="../se-ui.js"></script>
+  <script src="sim-ch04.js"></script>
+</body>
+</html>

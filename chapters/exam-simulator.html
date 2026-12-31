@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar" data-battle="0" data-theme="studio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPCS 351 · محاكي الاختبار التطبيقي الشامل (85 درجة)</title>
+  <link rel="stylesheet" href="../se-swiss.css" />
+  <style>
+    .exam-hud {
+      position: sticky; top: 62px; z-index: 45;
+      background: var(--bg-sheet); border: 2px solid var(--cobalt);
+      border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+    .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .hud-clock {
+      font-family: var(--font-mono); font-size: 1.35rem; font-weight: 800;
+      color: var(--cobalt-ink); background: var(--bg-inset);
+      border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm);
+      padding: 6px 14px; min-width: 98px; text-align: center; direction: ltr;
+    }
+    .hud-clock.is-low { color: var(--vermilion-ink); border-color: var(--vermilion); }
+    .hud-pill {
+      font-family: var(--font-mono); font-size: 0.84rem; font-weight: 700;
+      background: var(--bg-inset); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); padding: 8px 12px; color: var(--ink);
+    }
+    .grade-banner {
+      display: none; background: var(--bg-sheet); border: 2px solid var(--emerald);
+      border-radius: var(--radius-sm); padding: 16px 20px; margin-bottom: 18px;
+    }
+    .grade-banner.show { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .grade-score { font-family: var(--font-mono); font-size: 1.8rem; font-weight: 800; color: var(--emerald-ink); }
+    .exam-q-card {
+      background: var(--bg-card); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); padding: 16px 18px; margin-bottom: 14px;
+    }
+    .exam-q-card.is-ok { border-color: var(--emerald); }
+    .exam-q-card.is-bad { border-color: var(--vermilion); }
+    .exam-q-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .exam-q-title { font-weight: 800; font-size: 1rem; }
+    .exam-pts {
+      font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 3px; background: var(--bg-inset);
+      border: 1px solid var(--border); color: var(--ink-muted);
+      direction: ltr; unicode-bidi: isolate;
+    }
+    .exam-input-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+    .exam-input {
+      min-height: 44px; min-width: 180px; padding: 8px 12px;
+      background: var(--bg-sheet); color: var(--ink); border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 0.94rem; direction: ltr;
+    }
+    .exam-input:focus { outline: none; border-color: var(--cobalt); }
+    .exam-input.is-ok { border-color: var(--emerald); background: var(--emerald-soft); }
+    .exam-input.is-bad { border-color: var(--vermilion); background: var(--vermilion-soft); }
+    .exam-unit { font-family: var(--font-mono); font-size: 0.84rem; color: var(--ink-muted); }
+    .exam-fb {
+      display: none; margin-top: 12px; padding: 12px 14px;
+      border-radius: var(--radius-sm); font-size: 0.88rem;
+    }
+    .exam-fb.show { display: block; }
+    .exam-fb.ok { background: var(--emerald-soft); border: 1px solid var(--emerald); color: var(--emerald-ink); }
+    .exam-fb.bad { background: var(--vermilion-soft); border: 1px solid var(--vermilion); color: var(--vermilion-ink); }
+    .exam-fb-head { font-weight: 800; margin-bottom: 8px; }
+    .exam-fb-steps {
+      direction: ltr; unicode-bidi: isolate; background: var(--bg-sheet); color: var(--ink);
+      border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; overflow-x: auto;
+    }
+    .match-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 10px; margin-top: 12px;
+    }
+    .match-row {
+      display: flex; flex-direction: column; gap: 6px; padding: 10px 12px;
+      background: var(--bg-sheet); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    }
+    .match-prompt { font-size: 0.89rem; font-weight: 700; line-height: 1.5; }
+    .bug-svg-frame {
+      background: var(--bg-sheet); border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm); padding: 12px; margin: 12px 0; overflow-x: auto;
+    }
+    .part3-tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0;
+    }
+    .part3-tab {
+      min-height: 44px; padding: 8px 16px; border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong); background: var(--bg-sheet);
+      color: var(--ink); font-weight: 800; cursor: pointer; font-family: var(--font-sans);
+    }
+    .part3-tab[aria-selected="true"] {
+      background: var(--cobalt); color: #f3eee4; box-shadow: 2px 2px 0 var(--border-strong);
+    }
+    .autoshare-brief {
+      background: var(--cobalt-soft); border: 1.5px solid var(--cobalt);
+      border-inline-start: 5px solid var(--cobalt); border-radius: var(--radius-sm);
+      padding: 12px 16px; margin-bottom: 12px; font-size: 0.91rem; line-height: 1.65;
+    }
+    .scratchpad {
+      width: 100%; min-height: 104px; margin-top: 10px; padding: 10px 12px;
+      background: var(--bg-sheet); color: var(--ink); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); font-family: var(--font-sans); font-size: 0.9rem; resize: vertical;
+    }
+    details.model-sol {
+      margin-top: 10px; background: var(--bg-sheet); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); padding: 10px 14px;
+    }
+    details.model-sol summary { cursor: pointer; font-weight: 700; color: var(--cobalt-ink); }
+    .rubric-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border-strong);
+    }
+    .rubric-select {
+      min-height: 44px; padding: 6px 12px; background: var(--bg-sheet); color: var(--ink);
+      border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm);
+      font-family: var(--font-mono); font-weight: 700;
+    }
+  </style>
+</head>
+<body data-chapter="exam">
+
+  <header class="topbar">
+    <a class="topbar-brand" href="../index.html">
+      <span class="swiss-mark">SE 351</span>
+      <span class="topbar-title">
+        <span class="ar-only">محاكي الاختبار التطبيقي (85 درجة)</span>
+        <span class="en-only">Applied Exam Simulator (85 Marks)</span>
+      </span>
+    </a>
+    <div class="topbar-controls">
+      <div class="seg-group" role="group" aria-label="Language">
+        <button type="button" class="seg-btn" data-mode="ar" aria-pressed="true">عربي</button>
+        <button type="button" class="seg-btn" data-mode="en" aria-pressed="false">English</button>
+      </div>
+      <button type="button" class="icon-btn quick-toggle-btn" data-quick-toggle aria-pressed="false" title="الزبدة / Quick Mode (Z)">
+        <span class="ar-only">⚡ الزبدة</span><span class="en-only">⚡ Quick</span>
+      </button>
+      <button type="button" class="icon-btn" data-open-cheat aria-label="Open SE Cheat Sheet">
+        <span class="ar-only">📐 القوانين</span>
+        <span class="en-only">📐 Sheet</span>
+      </button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <nav class="chapter-rail" aria-label="Course chapters">
+    <a class="rail-link" href="../index.html"><span class="ar-only">فهرس المادة</span><span class="en-only">Course Map</span></a>
+    <a class="rail-link" href="ch06-foundations-process-quality.html">01 · <span class="ar-only">الأساسيات</span><span class="en-only">Foundations</span></a>
+    <a class="rail-link" href="ch07-requirements-usecases.html">02 · <bdi dir="ltr">Use Cases</bdi></a>
+    <a class="rail-link" href="ch08-architecture-principles-domain.html">03 · <bdi dir="ltr">Arch &amp; Domain</bdi></a>
+    <a class="rail-link" href="ch01-object-interaction.html">04 · <bdi dir="ltr">Sequence ★</bdi></a>
+    <a class="rail-link" href="ch02-object-state-modeling.html">05 · <bdi dir="ltr">State ★</bdi></a>
+    <a class="rail-link" href="ch03-activity-modeling.html">06 · <bdi dir="ltr">Activity ★</bdi></a>
+    <a class="rail-link" href="ch04-design-patterns-grasp.html">07 · <bdi dir="ltr">GRASP ★</bdi></a>
+    <a class="rail-link" href="ch05-software-testing.html">08 · <bdi dir="ltr">Testing ★</bdi></a>
+    <a class="rail-link" href="ch09-security-privacy.html"><span class="ar-only">09 · الأمن والخصوصية ★</span><span class="en-only">09 · Security &amp; Privacy ★</span></a>
+    <a class="rail-link is-exam is-active" href="exam-simulator.html"><span class="ar-only">محاكي الاختبار</span><span class="en-only">Exam Sim</span></a>
+  </nav>
+
+  <main class="swiss-wrap">
+    <div class="battle-banner" role="status">
+      <span>⚡ وضع الزبدة شغال — ركز على الحل المباشر والتقييم الفوري. اضغط <kbd>Z</kbd> للتبديل.</span>
+    </div>
+
+    <section class="sheet-hero">
+      <div class="hero-meta-bar">
+        <span>CPCS 351 · APPLIED PRACTICE BANK · ORIGINAL SCENARIOS</span>
+        <span class="hero-badge is-vermilion">120 MINUTES · 85 MARKS · 3 PARTS</span>
+      </div>
+      <div class="hero-body">
+        <div class="sheet-code-box">
+          <span>EXAM</span>
+          <strong>85</strong>
+        </div>
+        <div>
+          <h1>
+            <span class="ar-only">محاكي الاختبار التطبيقي الشامل (85 درجة — 3 أقسام)</span>
+            <span class="en-only">Full Applied Exam Simulator (85 Marks — 3 Parts)</span>
+          </h1>
+          <p class="hero-lead prose-long">
+            <span class="ar-only">
+              يغطي كل أشكال الأسئلة التطبيقية بأسلوب المواضيع ذات الأولوية (<bdi dir="ltr">Topics 6–13</bdi>) على سيناريوهات أصلية 100%: <strong>القسم 1</strong> تصحيح فوري (اختيار متعدد + مطابقة + اكتشاف خطأ في مخطط وتصحيحه = 40 درجة)، <strong>القسم 2</strong> أسئلة قصيرة مباشرة عن سيناريوهات عملية (20 درجة)، و<strong>القسم 3</strong> سبورة رسم <bdi dir="ltr">Draw.io UML</bdi> حية تبدأ <strong>فاضية للرسم بيدك أول</strong> لتصميم نظام <bdi dir="ltr">AutoShare</bdi> كامل بخمس مخططات (25 درجة).
+            </span>
+            <span class="en-only">
+              Covers all 5 core question formats with 100% original practice scenarios (emphasizing Topics 6–13): <strong>Part 1</strong> auto-graded MCQs, Matching, and Diagram Review &amp; Correction (40 marks), <strong>Part 2</strong> concise short applied scenario answers (20 marks), and <strong>Part 3</strong> live Draw.io-style UML drawing studio starting on a <strong>blank DIY canvas</strong> for all 5 <strong>AutoShare</strong> diagrams (25 marks).
+            </span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sticky Timer & Grading HUD -->
+    <div class="exam-hud" role="region" aria-label="Exam controls">
+      <div class="hud-group">
+        <div class="hud-clock" id="se-hud-clock">120:00</div>
+        <button type="button" class="btn btn-primary" id="se-timer-start"><span class="ar-only">ابدأ</span><span class="en-only">Start</span></button>
+        <button type="button" class="btn" id="se-timer-pause"><span class="ar-only">إيقاف مؤقت</span><span class="en-only">Pause</span></button>
+        <button type="button" class="btn" id="se-timer-reset"><span class="ar-only">إعادة الوقت</span><span class="en-only">Reset Timer</span></button>
+      </div>
+      <div class="hud-group">
+        <span class="hud-pill" id="se-hud-answered">0 / 18</span>
+        <button type="button" class="btn btn-primary" id="se-grade-exam"><span class="ar-only">صحح الاختبار</span><span class="en-only">Grade Exam</span></button>
+        <button type="button" class="btn" id="se-reset-exam"><span class="ar-only">إعادة الاختبار</span><span class="en-only">Reset Exam</span></button>
+      </div>
+    </div>
+
+    <div class="grade-banner" id="se-grade-banner" aria-live="polite">
+      <div>
+        <strong style="font-size:1.08rem;">
+          <span class="ar-only">نتيجة الاختبار التطبيقي</span>
+          <span class="en-only">Applied Exam Score</span>
+        </strong>
+        <div id="se-grade-breakdown" style="color:var(--ink-muted); font-size:0.9rem; margin-top:4px;"></div>
+      </div>
+      <div class="grade-score" id="se-grade-total">0 / 85</div>
+    </div>
+
+    <!-- ================================================================
+         PART 1: 8 AUTO-GRADED PROBLEMS (MCQs + MATCHING + BUG FIX = 40 PTS)
+         ================================================================ -->
+    <section class="sec-card" id="sec-part1">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">PART 1</span>
+          <h2>
+            <span class="ar-only">القسم الأول: اختيار متعدد، مطابقة، وتصحيح مخططات (40 درجة)</span>
+            <span class="en-only">Part 1: Applied MCQs, Matching &amp; Diagram Bug-Fix (40 Marks)</span>
+          </h2>
+        </div>
+        <button type="button" class="btn btn-primary" id="se-rand-part1">
+          🎲 <span class="ar-only">أسئلة ومطابقات جديدة</span><span class="en-only">New Random Set</span>
+        </button>
+      </div>
+
+      <!-- Q1: Scenario FR/NFR & Sequence alt/BCE -->
+      <div class="exam-q-card" id="se-card-q1">
+        <div class="exam-q-head">
+          <span class="exam-q-title">1) <span class="ar-only">تصنيف السيناريو: <bdi dir="ltr">FR / NFR / Sequence alt &amp; BCE</bdi> (Ch 02 &amp; Ch 04)</span><span class="en-only">Scenario Triage: FR / Measurable NFR / Sequence alt &amp; BCE</span></span>
+          <span class="exam-pts">5 PTS</span>
+        </div>
+        <div id="se-prompt-q1"></div>
+        <div class="exam-input-row">
+          <select class="exam-input" id="se-ans-q1" style="min-width:250px;">
+            <option value="">-- Choose best answer --</option>
+            <option value="FR">FR — Functional Requirement ("The system shall...")</option>
+            <option value="NFR-Good">NFR (Valid &amp; Measurable)</option>
+            <option value="NFR-Vague">NFR (Too Vague — Missing Metric/Threshold)</option>
+            <option value="alt">alt Combined Fragment (if / else)</option>
+            <option value="opt">opt Combined Fragment (optional, no else)</option>
+            <option value="create">Delayed «create» after guard/payment</option>
+            <option value="boundary">«boundary» / «external system» BCE role</option>
+          </select>
+        </div>
+        <div class="exam-fb" id="se-fb-q1"></div>
+      </div>
+
+      <!-- Q2: GRASP / GoF Pattern Selection -->
+      <div class="exam-q-card" id="se-card-q2">
+        <div class="exam-q-head">
+          <span class="exam-q-title">2) <span class="ar-only">تحديد نمط <bdi dir="ltr">GRASP / GoF</bdi> المناسب (Ch 07)</span><span class="en-only">GRASP / GoF Pattern Assignment (Ch 07)</span></span>
+          <span class="exam-pts">5 PTS</span>
+        </div>
+        <div id="se-prompt-q2"></div>
+        <div class="exam-input-row">
+          <select class="exam-input" id="se-ans-q2" style="min-width:250px;">
+            <option value="">-- Choose pattern --</option>
+            <option value="Controller">Controller (GRASP)</option>
+            <option value="Information Expert">Information Expert (GRASP)</option>
+            <option value="Creator">Creator (GRASP)</option>
+            <option value="Singleton">Singleton (GoF Creational)</option>
+            <option value="Bloated Controller">Bloated Controller (Anti-pattern)</option>
+          </select>
+        </div>
+        <div class="exam-fb" id="se-fb-q2"></div>
+      </div>
+
+      <!-- Q3: EP Partition Count -->
+      <div class="exam-q-card" id="se-card-q3">
+        <div class="exam-q-head">
+          <span class="exam-q-title">3) <span class="ar-only">عدد فئات تقسيم التكافؤ <bdi dir="ltr">Equivalence Partitioning</bdi> (Ch 08)</span><span class="en-only">Equivalence Partitioning Count (Ch 08)</span></span>
+          <span class="exam-pts">5 PTS</span>
+        </div>
+        <div id="se-prompt-q3"></div>
+        <div class="exam-input-row">
+          <input class="exam-input" id="se-ans-q3" type="number" step="1" placeholder="?" />
+          <span class="exam-unit">partitions</span>
+        </div>
+        <div class="exam-fb" id="se-fb-q3"></div>
+      </div>
+
+      <!-- Q4: BVA Test Case Formula (4n+1 / 6n+1) -->
+      <div class="exam-q-card" id="se-card-q4">
+        <div class="exam-q-head">
+          <span class="exam-q-title">4) <span class="ar-only">عدد حالات اختبار <bdi dir="ltr">BVA</bdi> (<bdi dir="ltr">4n+1 / 6n+1</bdi>) (Ch 08)</span><span class="en-only">BVA Test Case Count (4n+1 / 6n+1) (Ch 08)</span></span>
+          <span class="exam-pts">5 PTS</span>
+        </div>
+        <div id="se-prompt-q4"></div>
+        <div class="exam-input-row">
+          <input class="exam-input" id="se-ans-q4" type="number" step="1" placeholder="?" />
+          <span class="exam-unit">test cases</span>
+        </div>
+        <div class="exam-fb" id="se-fb-q4"></div>
+      </div>
+
+      <!-- Q5: BVA Adjacent Out-of-Bounds Value -->
+      <div class="exam-q-card" id="se-card-q5">
+        <div class="exam-q-head">
+          <span class="exam-q-title">5) <span class="ar-only">قيمة الحد الخارجي في <bdi dir="ltr">BVA</bdi> (Ch 08)</span><span class="en-only">BVA Out-of-Bounds Value (Ch 08)</span></span>
+          <span class="exam-pts">5 PTS</span>
+        </div>
+        <div id="se-prompt-q5"></div>
+        <div class="exam-input-row">
+          <input class="exam-input" id="se-ans-q5" type="number" step="0.1" placeholder="?" />
+          <span class="exam-unit">boundary value</span>
+        </div>
+        <div class="exam-fb" id="se-fb-q5"></div>
+      </div>
+
+      <!-- Q6: Decision Table Combinations -->
+      <div class="exam-q-card" id="se-card-q6">
+        <div class="exam-q-head">
+          <span class="exam-q-title">6) <span class="ar-only">عدد قواعد جدول القرارات (<bdi dir="ltr">Decision Table</bdi>) (Ch 08)</span><span class="en-only">Decision Table Rule Combinations (Ch 08)</span></span>
+          <span class="exam-pts">5 PTS</span>
+        </div>
+        <div id="se-prompt-q6"></div>
+        <div class="exam-input-row">
+          <input class="exam-input" id="se-ans-q6" type="number" step="1" placeholder="?" />
+          <span class="exam-unit">rules</span>
+        </div>
+        <div class="exam-fb" id="se-fb-q6"></div>
+      </div>
+
+      <!-- Q7: NEW — Randomized Matching (SDLC / UML Diagrams / Security CIA-IAA) -->
+      <div class="exam-q-card" id="se-card-q7">
+        <div class="exam-q-head">
+          <span class="exam-q-title">7) <span class="ar-only">مطابقة النشاط أو الحالة بالإجابة المناسبة (<bdi dir="ltr">Matching</bdi>)</span><span class="en-only">Match Each Activity / Case to Its Exact Answer</span></span>
+          <span class="exam-pts">5 PTS</span>
+        </div>
+        <div id="se-prompt-q7"></div>
+        <div class="match-grid" id="se-m7-grid"></div>
+        <div class="exam-fb" id="se-fb-q7"></div>
+      </div>
+
+      <!-- Q8: NEW — Diagram Review & Correction (Spot Bug + Exact Fix!) -->
+      <div class="exam-q-card" id="se-card-q8">
+        <div class="exam-q-head">
+          <span class="exam-q-title">8) <span class="ar-only">اكتشف الخطأ في مخطط <bdi dir="ltr">UML</bdi> واختر التصحيح الصحيح (<bdi dir="ltr">Review &amp; Fix</bdi>)</span><span class="en-only">UML Diagram Review: Identify the Error &amp; Exact Correction</span></span>
+          <span class="exam-pts">5 PTS</span>
+        </div>
+        <div id="se-prompt-q8"></div>
+        <div class="bug-svg-frame" id="se-q8-svg-wrap">
+          <svg id="se-q8-svg" viewBox="0 0 680 185" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:660px; height:auto; display:block; margin:0 auto;" font-family="ui-monospace, monospace"></svg>
+        </div>
+        <div class="exam-input-row">
+          <select class="exam-input" id="se-ans-q8-bug" style="min-width:260px;"></select>
+          <select class="exam-input" id="se-ans-q8-fix" style="min-width:260px;"></select>
+        </div>
+        <div class="exam-fb" id="se-fb-q8"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         PART 2: 5 CONCISE SHORT APPLIED SCENARIO QUESTIONS (20 PTS)
+         ================================================================ -->
+    <section class="sec-card" id="sec-part2">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">PART 2</span>
+          <h2>
+            <span class="ar-only">القسم الثاني: أسئلة قصيرة مباشرة عن سيناريوهات أصلية (20 درجة)</span>
+            <span class="en-only">Part 2: Concise Short Applied Scenario Questions (20 Marks)</span>
+          </h2>
+        </div>
+        <span class="exam-pts">5 × 4 PTS = 20 PTS</span>
+      </div>
+
+      <!-- Q9: RailPass Capstone (Original) -->
+      <div class="exam-q-card">
+        <div class="exam-q-head">
+          <span class="exam-q-title">9) <span class="ar-only">تحدي <bdi dir="ltr">RailPass</bdi>: متطلبات قابلة للقياس + فصل 3 موديولات + كلاسات</span><span class="en-only">RailPass: Verified FR/NFR + 3-Module Split + Candidate Classes</span></span>
+          <span class="exam-pts">4 PTS</span>
+        </div>
+        <p style="margin:0;">
+          <span class="ar-only">نظام حجز قطار سريع <strong><bdi dir="ltr">RailPass</bdi></strong> يسمح للمسافر بالبحث عن المسارات، ترقية درجة المقصورة اختياريا، الدفع الآمن، إدارة اشتراكه/إلغائه، وتلقي إشعارات التأخير. أجب باختصار مباشر: (أ) 2 <strong><bdi dir="ltr">FR</bdi></strong> بصيغة <code>The system shall...</code> + 2 <strong><bdi dir="ltr">NFR</bdi></strong> قابلة للقياس مع <strong>طريقة التحقق/القياس</strong>. (ب) <strong>3 موديولات منفصلة</strong> (واجهة / منطق عمل / قاعدة بيانات). (ج) أهم 6 كلاسات وعلاقات التركيب (<code>◆</code>).</span>
+          <span class="en-only"><strong>RailPass</strong> lets commuters search routes, optionally upgrade cabin class, pay securely, cancel/manage passes, and receive delay alerts. Give concise answers: (a) 2 FRs (<code>The system shall...</code>) + 2 measurable NFRs with <strong>how to verify/measure each</strong>. (b) <strong>3 separate modules</strong> (UI / Service / Repository). (c) Core classes &amp; Composition (<code>◆</code>) links.</span>
+        </p>
+        <textarea class="scratchpad" id="se-w-pad-1" placeholder="?"></textarea>
+        <details class="model-sol">
+          <summary><span class="ar-only">إظهار الحل النموذجي (4 درجات)</span><span class="en-only">Reveal Model Solution (4 Marks)</span></summary>
+          <ol style="margin:8px 0 0; padding-inline-start:20px; font-size:0.88rem;">
+            <li><strong>(a) FR &amp; Measurable NFR (2 pts):</strong> FR1: <code>The system shall allow commuters to cancel a future trip booking.</code> (Verify: cancel booking → status becomes <code>Cancelled</code>). FR2: <code>The system shall send delay notifications to affected commuters.</code> NFR1: <code>≥95% of searches shall return within 2s under 200 concurrent users.</code> (Measure: load test p95). NFR2: <code>Payment traffic shall use TLS 1.3 encryption.</code> (Verify: security scan).</li>
+            <li><strong>(b) 3-Module Architecture (1 pt):</strong> <code>TicketUI</code> (presentation), <code>BookingService</code> (eligibility, pricing, cancellation rules), <code>TripRepository</code> (interface isolating DB adapter).</li>
+            <li><strong>(c) Domain Classes (1 pt):</strong> <code>Commuter</code>, <code>TripBooking</code>, <code>TrainTrip</code>, <code>CabinSeat</code>, <code>BoardingPass</code>, <code>Payment</code>. Compositions: <code>TrainTrip 1 ◆— 1..* CabinSeat</code>, <code>TripBooking 1 ◆— 1..* BoardingPass</code>; <code>TripBooking 1 — 0..1 Payment</code>.</li>
+          </ol>
+        </details>
+        <div class="rubric-bar">
+          <label for="se-rubric-1"><span class="ar-only">تقييمك الذاتي (0–4):</span><span class="en-only">Self-Grade (0–4):</span></label>
+          <select class="rubric-select" id="se-rubric-1" data-se-rubric>
+            <option value="">—</option><option value="0">0 / 4</option><option value="1">1 / 4</option><option value="2">2 / 4</option><option value="3">3 / 4</option><option value="4">4 / 4</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Q10: LabAccess State Machine (Original) -->
+      <div class="exam-q-card">
+        <div class="exam-q-head">
+          <span class="exam-q-title">10) <span class="ar-only">مخطط الحالة: حجز طابعة <bdi dir="ltr">LabAccess</bdi> مع <code>after(15m)</code> و <code>[certified]</code></span><span class="en-only">State Machine: LabAccess Printer Booking (after 15m + [certified])</span></span>
+          <span class="exam-pts">4 PTS</span>
+        </div>
+        <p style="margin:0;">
+          <span class="ar-only">حجز طابعة ثلاثية الأبعاد في <strong><bdi dir="ltr">LabAccess</bdi></strong> يبدأ <code>Reserved</code>. عند حضور العضو يتحقق المشرف من <strong>الأهلية (<bdi dir="ltr">Eligibility / certified</bdi>)</strong> لينتقل إلى <code>InUse</code> ثم <code>returnGear()</code> → <code>◉</code>. ولو ما حضر خلال <strong>15 دقيقة</strong> يتحرر الحجز لحاله إلى <code>Released</code> ويرسل تنبيه. اكتب الانتقالات بصيغة <code>event [guard] / action</code>.</span>
+          <span class="en-only">A <strong>LabAccess</strong> 3D-printer reservation starts <code>Reserved</code>. When the member arrives, the supervisor checks <strong>safety certification (Eligibility)</strong> → <code>InUse</code> → <code>returnGear()</code> → Final <code>◉</code>. Failing to arrive within <strong>15 minutes</strong> releases the slot to <code>Released</code> with an alert. Write concise <code>event [guard] / action</code> transitions.</span>
+        </p>
+        <textarea class="scratchpad" id="se-w-pad-2" placeholder="?"></textarea>
+        <details class="model-sol">
+          <summary><span class="ar-only">إظهار الحل النموذجي (4 درجات)</span><span class="en-only">Reveal Model Solution (4 Marks)</span></summary>
+          <math display="block">
+            <mtext>Transition Syntax</mtext><mo>:</mo><mspace width="0.5em"/>
+            <mtext>event</mtext><mspace width="0.3em"/><mo>[</mo><mtext>guard</mtext><mo>]</mo><mspace width="0.3em"/><mo>/</mo><mspace width="0.3em"/><mtext>action</mtext>
+          </math>
+          <ol style="margin:8px 0 0; padding-inline-start:20px; font-size:0.88rem;">
+            <li><strong>Initial → Reserved (1 pt):</strong> <code>● → reserve() [slotOpen &amp; certified] / confirmSlot() → Reserved</code>.</li>
+            <li><strong>Reserved → InUse → Final (1.5 pts):</strong> <code>checkIn() [certified] / unlockPrinter() → InUse</code>; then <code>returnGear() / logUsage() → ◉</code>.</li>
+            <li><strong>Timeout / Cancel (1.5 pts):</strong> <code>after(15m) [notArrived] / freeSlot(); notifyMember() → Released → ◉</code>.</li>
+          </ol>
+        </details>
+        <div class="rubric-bar">
+          <label for="se-rubric-2"><span class="ar-only">تقييمك الذاتي (0–4):</span><span class="en-only">Self-Grade (0–4):</span></label>
+          <select class="rubric-select" id="se-rubric-2" data-se-rubric>
+            <option value="">—</option><option value="0">0 / 4</option><option value="1">1 / 4</option><option value="2">2 / 4</option><option value="3">3 / 4</option><option value="4">4 / 4</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Q11: Concurrent Order Activity (Classic textbook example) -->
+      <div class="exam-q-card">
+        <div class="exam-q-head">
+          <span class="exam-q-title">11) <span class="ar-only">مخطط الأنشطة: <bdi dir="ltr">Fork/Join</bdi> مقابل <bdi dir="ltr">Branch/Merge</bdi> و <bdi dir="ltr">Swimlanes</bdi></span><span class="en-only">Activity Diagram: Fork/Join vs Branch/Merge &amp; Swimlanes</span></span>
+          <span class="exam-pts">4 PTS</span>
+        </div>
+        <p style="margin:0;">
+          <span class="ar-only">في معالجة الطلبات (<code>Customer</code>، <code>Sales</code>، <code>Warehouse</code>): بعد التحقق والدفع، ينعمل <strong>تجهيز الشحنة</strong> و<strong>إصدار الفاتورة</strong> بالتوازي قبل إغلاق الطلب. لخص كيف توزع الـ <bdi dir="ltr">Swimlanes</bdi>، وفرّق في سطرين بين <strong><bdi dir="ltr">Fork/Join</bdi></strong> و <strong><bdi dir="ltr">Branch/Merge</bdi></strong>.</span>
+          <span class="en-only">In an order workflow (<code>Customer</code>, <code>Sales</code>, <code>Warehouse</code>): after verification and payment, <strong>Prepare Shipment</strong> and <strong>Issue Invoice</strong> run concurrently before closing the order. List the Swimlane allocation and contrast <strong>Fork/Join</strong> vs <strong>Branch/Merge</strong> concisely.</span>
+        </p>
+        <textarea class="scratchpad" id="se-w-pad-3" placeholder="?"></textarea>
+        <details class="model-sol">
+          <summary><span class="ar-only">إظهار الحل النموذجي (4 درجات)</span><span class="en-only">Reveal Model Solution (4 Marks)</span></summary>
+          <ol style="margin:8px 0 0; padding-inline-start:20px; font-size:0.88rem;">
+            <li><strong>Swimlanes (2 pts):</strong> <code>Customer</code> (Place Order, Pay), <code>Sales</code> (Verify, Issue Invoice, Close Order), <code>Warehouse</code> (Prepare &amp; Ship).</li>
+            <li><strong>Fork/Join vs Branch/Merge (2 pts):</strong> <strong>Fork/Join</strong> (sync bars) split/wait for <em>ALL parallel</em> flows (no guards). <strong>Branch/Merge</strong> (diamonds ◇) choose/converge <em>ONE exclusive</em> path using <code>[guard]</code> conditions.</li>
+          </ol>
+        </details>
+        <div class="rubric-bar">
+          <label for="se-rubric-3"><span class="ar-only">تقييمك الذاتي (0–4):</span><span class="en-only">Self-Grade (0–4):</span></label>
+          <select class="rubric-select" id="se-rubric-3" data-se-rubric>
+            <option value="">—</option><option value="0">0 / 4</option><option value="1">1 / 4</option><option value="2">2 / 4</option><option value="3">3 / 4</option><option value="4">4 / 4</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Q12: CourseTransfer GRASP Controller Refactoring + Singleton (Original) -->
+      <div class="exam-q-card">
+        <div class="exam-q-head">
+          <span class="exam-q-title">12) <span class="ar-only">إعادة تصميم <bdi dir="ltr">CourseTransfer</bdi> بنمط <bdi dir="ltr">Controller</bdi> + كود <bdi dir="ltr">Singleton</bdi></span><span class="en-only">CourseTransfer GRASP Controller Refactoring + Singleton Code</span></span>
+          <span class="exam-pts">4 PTS</span>
+        </div>
+        <p style="margin:0;">
+          <span class="ar-only">(أ) في بوابة <strong>معادلة المواد (<bdi dir="ltr">CourseTransfer</bdi>)</strong>، واجهة <code>:TransferUI</code> تتكلم مباشرة مع قاعدة البيانات وكيانات الطلاب. أعد التصميم بإضافة <strong>كائن واحد فقط</strong> بتطبيق <strong><bdi dir="ltr">Controller</bdi></strong>. (ب) اكتب كلاس <bdi dir="ltr">Java</bdi> يطبق <code>Singleton</code> لكلاس <code>ConfigRegistry</code> بشروطه الثلاثة.</span>
+          <span class="en-only">(a) In a <strong>CourseTransfer</strong> portal, <code>:TransferUI</code> calls DB and entity classes directly. Refactor it by adding <strong>exactly ONE object</strong> using <strong>GRASP Controller</strong>. (b) Write the Java <code>Singleton</code> class for <code>ConfigRegistry</code> with its 3 mandatory elements.</span>
+        </p>
+        <textarea class="scratchpad" id="se-w-pad-4" placeholder="?"></textarea>
+        <details class="model-sol">
+          <summary><span class="ar-only">إظهار الحل النموذجي (4 درجات)</span><span class="en-only">Reveal Model Solution (4 Marks)</span></summary>
+          <ol style="margin:8px 0 0; padding-inline-start:20px; font-size:0.88rem;">
+            <li><strong>(a) GRASP Controller (2 pts):</strong> Insert ONE <code>:TransferController</code> between <code>:TransferUI</code> and domain/DB objects. UI forwards only system events (<code>submitTransfer()</code>); controller delegates business checks to Information Experts.</li>
+            <li><strong>(b) Singleton (2 pts):</strong> <code>private static ConfigRegistry instance;</code> + <code>private ConfigRegistry() {}</code> + <code>public static ConfigRegistry getInstance() { if (instance == null) instance = new ConfigRegistry(); return instance; }</code>.</li>
+          </ol>
+        </details>
+        <div class="rubric-bar">
+          <label for="se-rubric-4"><span class="ar-only">تقييمك الذاتي (0–4):</span><span class="en-only">Self-Grade (0–4):</span></label>
+          <select class="rubric-select" id="se-rubric-4" data-se-rubric>
+            <option value="">—</option><option value="0">0 / 4</option><option value="1">1 / 4</option><option value="2">2 / 4</option><option value="3">3 / 4</option><option value="4">4 / 4</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Q13: GymPass 3..15 BVA + EP + V&V + Privacy/Security (Original) -->
+      <div class="exam-q-card">
+        <div class="exam-q-head">
+          <span class="exam-q-title">13) <span class="ar-only">اختبار <bdi dir="ltr">GymPass (3–15)</bdi> بـ <bdi dir="ltr">BVA</bdi> + <bdi dir="ltr">EP</bdi> + <bdi dir="ltr">V&amp;V</bdi> والأمن</span><span class="en-only">GymPass (3–15) BVA + EP + V&amp;V &amp; Privacy vs Security</span></span>
+          <span class="exam-pts">4 PTS</span>
+        </div>
+        <p style="margin:0;">
+          <span class="ar-only">(أ) اشتراك نادي <strong><bdi dir="ltr">GymPass</bdi></strong> يسمح للعضو بحجز <strong>3 إلى 15 حصة بالشهر</strong>: اكتب قيم <strong><bdi dir="ltr">BVA</bdi></strong> (بالصيغة القياسية <code>4n+1</code> و <strong><bdi dir="ltr">Robust 6n+1</bdi></strong> الكاملة 7 قيم). (ب) حقل يقبل العمر <code>18–80</code> ما عدا <code>60–65</code>: عدد وأمثلة فئات <bdi dir="ltr">EP</bdi>. (ج) سطر واحد يفرق بين <strong><bdi dir="ltr">Privacy</bdi></strong> و <strong><bdi dir="ltr">Security</bdi></strong>.</span>
+          <span class="en-only">(a) <strong>GymPass</strong> allows <strong>3 to 15 sessions/month</strong>: list Standard (<code>4n+1</code>) and full 7-point Robust (<code>6n+1</code>) BVA values. (b) Age <code>18–80</code> EXCEPT <code>60–65</code>: list EP partitions + 1 sample each. (c) One-line distinction between <strong>Privacy</strong> and <strong>Security</strong>.</span>
+        </p>
+        <textarea class="scratchpad" id="se-w-pad-5" placeholder="?"></textarea>
+        <details class="model-sol">
+          <summary><span class="ar-only">إظهار الحل النموذجي (4 درجات)</span><span class="en-only">Reveal Model Solution (4 Marks)</span></summary>
+          <math display="block">
+            <mtext>Standard 4n+1 (5 pts)</mtext><mo>=</mo><mo>{</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>9</mn><mo>,</mo><mn>14</mn><mo>,</mo><mn>15</mn><mo>}</mo>
+          </math>
+          <math display="block">
+            <mtext>Robust 6n+1 (7 pts)</mtext><mo>=</mo><mo>{</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>9</mn><mo>,</mo><mn>14</mn><mo>,</mo><mn>15</mn><mo>,</mo><mn>16</mn><mo>}</mo>
+          </math>
+          <ol style="margin:8px 0 0; padding-inline-start:20px; font-size:0.88rem;">
+            <li><strong>(a) GymPass BVA (1.5 pts):</strong> Clearly label your rule (Standard <code>4n+1</code> vs Robust <code>6n+1</code> vs 4-pt edge shorthand <code>{2, 3, 15, 16}</code>).</li>
+            <li><strong>(b) EP (1.5 pts):</strong> 5 partitions: Invalid <code>≤17</code> (12), Valid <code>18..59</code> (30), Invalid <code>60..65</code> (62), Valid <code>66..80</code> (72), Invalid <code>≥81</code> (85).</li>
+            <li><strong>(c) Privacy vs Security (1 pt):</strong> Privacy controls collection/sharing of personal data; Security protects systems/assets from unauthorized access &amp; attacks (CIA triad).</li>
+          </ol>
+        </details>
+        <div class="rubric-bar">
+          <label for="se-rubric-5"><span class="ar-only">تقييمك الذاتي (0–4):</span><span class="en-only">Self-Grade (0–4):</span></label>
+          <select class="rubric-select" id="se-rubric-5" data-se-rubric>
+            <option value="">—</option><option value="0">0 / 4</option><option value="1">1 / 4</option><option value="2">2 / 4</option><option value="3">3 / 4</option><option value="4">4 / 4</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         PART 3: LIVE DRAW.IO UML DIAGRAMMING STUDIO (AUTOSHARE — 25 PTS)
+         ================================================================ -->
+    <section class="sec-card" id="sec-part3">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">PART 3</span>
+          <h2>
+            <span class="ar-only">القسم الثالث: سبورة الرسم الحية <bdi dir="ltr">Draw.io UML</bdi> — تحدي <bdi dir="ltr">AutoShare</bdi> (25 درجة)</span>
+            <span class="en-only">Part 3: Live Draw.io UML Exam Studio — AutoShare EV Capstone (25 Marks)</span>
+          </h2>
+        </div>
+        <span class="exam-pts">5 × 5 PTS = 25 PTS</span>
+      </div>
+
+      <div class="autoshare-brief">
+        <strong><span class="ar-only">🚗 سيناريو أصلي جديد للاختبار التجريبي — منصة <bdi dir="ltr">AutoShare</bdi> لمشاركة السيارات الكهربائية بالحرم:</span><span class="en-only">🚗 Fresh Original Exam Capstone — AutoShare (Campus EV Car-Sharing):</span></strong>
+        <span class="ar-only">المشترك (<code>Driver</code>) يحجز سيارة كهربائية عبر التطبيق، والنظام يفحص صلاحية الرخصة (<code>Verify License</code> — إلزامية!) ويخصم التكلفة من بوابة خارجية (<code>PayGW</code>)، وممكن يضيف السائق اختياريا باقة تأمين (<code>Add Insurance</code>). كل سيارة تتكون من بطارية (<code>BatteryPack</code> — تركيب قوي <code>◆</code>)، والحجز يصدر رمز فتح ذكي (<code>UnlockKey</code>) وينتهي لحاله إلى <code>Expired</code> لو تأخر السائق <strong>15 دقيقة</strong>، وتنفيذ الرحلة يشغل الخصم وفتح الباب بالتوازي (<bdi dir="ltr">Fork/Join</bdi>). <strong>تبدأ كل سبورة فاضية — ارسم بنفسك أول، وبعدها اكشف الحل النموذجي وقيم رسمتك!</strong></span>
+        <span class="en-only">A <code>Driver</code> reserves an electric car via the app. The system mandatorily runs <code>Verify License</code> (<code>«include»</code>) and charges an external <code>PayGW</code>; optionally the driver picks <code>Add Insurance</code> (<code>«extend»</code>). Each <code>Vehicle</code> owns a <code>BatteryPack</code> (<code>◆</code> Composition); successful payment dynamically creates an <code>UnlockKey</code>. Unclaimed reservations auto-expire to <code>Expired</code> after <strong>15 min</strong>, and trip start runs charging &amp; unlocking concurrently (<code>Fork/Join</code>). <strong>Each studio opens on a blank DIY canvas first — build it yourself, then click Reveal Model Solution to compare!</strong></span>
+      </div>
+
+      <div class="part3-tabs" role="tablist" aria-label="AutoShare UML diagrams">
+        <button type="button" class="part3-tab" role="tab" data-p3-tab="uc" aria-selected="true">1 · Use Case (5 PTS)</button>
+        <button type="button" class="part3-tab" role="tab" data-p3-tab="cls" aria-selected="false">2 · Domain Class (5 PTS)</button>
+        <button type="button" class="part3-tab" role="tab" data-p3-tab="seq" aria-selected="false">3 · Sequence BCE+alt (5 PTS)</button>
+        <button type="button" class="part3-tab" role="tab" data-p3-tab="st" aria-selected="false">4 · State Machine (5 PTS)</button>
+        <button type="button" class="part3-tab" role="tab" data-p3-tab="act" aria-selected="false">5 · Activity Flow (5 PTS)</button>
+      </div>
+
+      <div class="part3-pane" data-p3-pane="uc">
+        <div id="exam-uml-uc"></div>
+        <div class="rubric-bar">
+          <label for="se-rubric-u1"><span class="ar-only">تقييم مخطط <bdi dir="ltr">Use Case</bdi> (0–5):</span><span class="en-only">Use Case Self-Grade (0–5):</span></label>
+          <select class="rubric-select" id="se-rubric-u1" data-se-rubric>
+            <option value="">—</option><option value="0">0 / 5</option><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="part3-pane" data-p3-pane="cls" hidden>
+        <div id="exam-uml-cls"></div>
+        <div class="rubric-bar">
+          <label for="se-rubric-u2"><span class="ar-only">تقييم مخطط <bdi dir="ltr">Domain Class</bdi> (0–5):</span><span class="en-only">Domain Class Self-Grade (0–5):</span></label>
+          <select class="rubric-select" id="se-rubric-u2" data-se-rubric>
+            <option value="">—</option><option value="0">0 / 5</option><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="part3-pane" data-p3-pane="seq" hidden>
+        <div id="exam-uml-seq"></div>
+        <div class="rubric-bar">
+          <label for="se-rubric-u3"><span class="ar-only">تقييم مخطط <bdi dir="ltr">Sequence BCE+alt</bdi> (0–5):</span><span class="en-only">Sequence Self-Grade (0–5):</span></label>
+          <select class="rubric-select" id="se-rubric-u3" data-se-rubric>
+            <option value="">—</option><option value="0">0 / 5</option><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="part3-pane" data-p3-pane="st" hidden>
+        <div id="exam-uml-st"></div>
+        <div class="rubric-bar">
+          <label for="se-rubric-u4"><span class="ar-only">تقييم مخطط <bdi dir="ltr">State Machine</bdi> (0–5):</span><span class="en-only">State Machine Self-Grade (0–5):</span></label>
+          <select class="rubric-select" id="se-rubric-u4" data-se-rubric>
+            <option value="">—</option><option value="0">0 / 5</option><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="part3-pane" data-p3-pane="act" hidden>
+        <div id="exam-uml-act"></div>
+        <div class="rubric-bar">
+          <label for="se-rubric-u5"><span class="ar-only">تقييم مخطط <bdi dir="ltr">Activity Flow</bdi> (0–5):</span><span class="en-only">Activity Flow Self-Grade (0–5):</span></label>
+          <select class="rubric-select" id="se-rubric-u5" data-se-rubric>
+            <option value="">—</option><option value="0">0 / 5</option><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>CPCS 351 · Applied Practice Bank &amp; Live UML Exam Studio</span>
+      <a href="../index.html"><span class="ar-only">العودة لفهرس المادة ←</span><span class="en-only">Back to Course Map →</span></a>
+    </footer>
+  </main>
+
+  <script src="../se-ui.js"></script>
+  <script src="../se-uml-studio.js"></script>
+  <script src="sim-exam.js"></script>
+</body>
+</html>

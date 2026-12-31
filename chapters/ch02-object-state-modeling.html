@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar" data-battle="0" data-theme="studio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPCS 351 · 05 — نمذجة حالات الكائن (UML State Machines)</title>
+  <link rel="stylesheet" href="../se-swiss.css" />
+  <style>
+    .sm-event-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .sm-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+    .sm-pill {
+      padding: 4px 10px;
+      border-radius: 3px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+    }
+    .cls-row {
+      display: grid;
+      grid-template-columns: 1fr 165px 125px;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 4px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+    .cls-row:last-child { border-bottom: none; }
+    .ux-guide-strip {
+      padding: 9px 14px;
+      background: var(--cobalt-soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .sm-state-node.is-clickable rect { cursor: pointer; transition: stroke-width 140ms ease; }
+    .sm-state-node.is-clickable:hover rect { stroke-width: 3.2; }
+    @media (max-width: 760px) {
+      .cls-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-chapter="ch02">
+
+  <header class="topbar">
+    <a class="topbar-brand" href="../index.html">
+      <span class="swiss-mark">SE 351</span>
+      <span class="topbar-title">
+        <span class="ar-only">الفصل 05 · نمذجة حالات الكائن</span>
+        <span class="en-only">Ch 05 · Object State Modeling</span>
+      </span>
+    </a>
+    <div class="topbar-controls">
+      <div class="seg-group" role="group" aria-label="Language">
+        <button type="button" class="seg-btn" data-mode="ar" aria-pressed="true">عربي</button>
+        <button type="button" class="seg-btn" data-mode="en" aria-pressed="false">English</button>
+      </div>
+      <button type="button" class="icon-btn quick-toggle-btn" data-quick-toggle aria-pressed="false" title="الزبدة / Quick Mode (Z)">
+        <span class="ar-only">⚡ الزبدة</span><span class="en-only">⚡ Quick</span>
+      </button>
+      <button type="button" class="icon-btn" data-open-cheat aria-label="Open SE Cheat Sheet">
+        <span class="ar-only">📐 القوانين</span>
+        <span class="en-only">📐 Sheet</span>
+      </button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <nav class="chapter-rail" aria-label="Course chapters">
+    <a class="rail-link" href="../index.html">
+      <span class="ar-only">← فهرس المادة</span>
+      <span class="en-only">← Course Map</span>
+    </a>
+    <a class="rail-link" href="ch06-foundations-process-quality.html">01 · <span class="ar-only">الأساسيات والعمليات</span><span class="en-only">Foundations &amp; Process</span></a>
+    <a class="rail-link" href="ch07-requirements-usecases.html">02 · <span class="ar-only">المتطلبات وحالات الاستخدام</span><span class="en-only">Req &amp; Use Cases</span></a>
+    <a class="rail-link" href="ch08-architecture-principles-domain.html">03 · <span class="ar-only">المعمارية و UML Class</span><span class="en-only">Arch &amp; Domain UML</span></a>
+    <a class="rail-link" href="ch01-object-interaction.html">04 · <bdi dir="ltr">Sequence &amp; Comm ★</bdi></a>
+    <a class="rail-link is-active" href="ch02-object-state-modeling.html">05 · <bdi dir="ltr">State Machines ★</bdi></a>
+    <a class="rail-link" href="ch03-activity-modeling.html">06 · <bdi dir="ltr">Activity &amp; Swimlanes ★</bdi></a>
+    <a class="rail-link" href="ch04-design-patterns-grasp.html">07 · <bdi dir="ltr">GRASP &amp; Patterns ★</bdi></a>
+    <a class="rail-link" href="ch05-software-testing.html">08 · <bdi dir="ltr">Testing &amp; Black-Box ★</bdi></a>
+    <a class="rail-link" href="ch09-security-privacy.html"><span class="ar-only">09 · الأمن والخصوصية ★</span><span class="en-only">09 · Security &amp; Privacy ★</span></a>
+    <a class="rail-link is-exam" href="exam-simulator.html">
+      <span class="ar-only">محاكي الاختبار</span>
+      <span class="en-only">Exam Simulator</span>
+    </a>
+  </nav>
+
+  <main class="swiss-wrap">
+
+    <div class="battle-banner" role="status">
+      <span>⚡ وضع الزبدة شغال — تشوف بس القواعد، المحاكي التفاعلي، والفخاخ. اضغط <kbd>Z</kbd> للتبديل.</span>
+    </div>
+
+    <!-- HERO -->
+    <section class="sheet-hero">
+      <div class="hero-meta-bar">
+        <span>CPCS 351 · CHAPTER 05 · OBJECT STATE MODELING (OSM)</span>
+        <span class="hero-badge">STATES · GUARDS · COMPOSITE · ENTRY/EXIT</span>
+      </div>
+      <div class="hero-body">
+        <div class="sheet-code-box">
+          <span>CH</span>
+          <strong>05</strong>
+        </div>
+        <div>
+          <h1>
+            <span class="ar-only">نمذجة حالات الكائن: مخططات الحالة (<bdi dir="ltr">UML State Machine Diagrams</bdi>)</span>
+            <span class="en-only">Object State Modeling: UML State Machine Diagrams</span>
+          </h1>
+          <p class="hero-lead prose-long">
+            <span class="ar-only">
+              كيف يتغير سلوك <strong>كائن واحد</strong> عبر حياته لما تجيه أحداث خارجية؟ هنا بتتقن كتابة الانتقالات (<bdi dir="ltr">event [guard] / action</bdi>)، المؤقتات (<bdi dir="ltr">after()</bdi>)، الحالات المركبة (<bdi dir="ltr">Composite Substates</bdi>) مع <bdi dir="ltr">entry / do / exit</bdi> في الصراف الآلي وقير السيارة، وتصنيف المعلومات لاستخراج دوال الكلاس.
+            </span>
+            <span class="en-only">
+              How does a single object react to external stimuli across its lifetime? Master states, instantaneous transitions (event [guard] / action), time-outs (after()), composite substates with entry/do/exit actions (Bank ATM, Customer at ATM, Car Transmission), and extracting Design Class Diagram methods from transitions.
+            </span>
+          </p>
+        </div>
+      </div>
+      <div class="hero-specs">
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">نطاق المخطط</span><span class="en-only">Scope</span></div>
+          <div class="spec-val"><span class="ar-only">دورة حياة كائن واحد</span><span class="en-only">Single Object Lifetime</span></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">صيغة الانتقال</span><span class="en-only">Transition Syntax</span></div>
+          <div class="spec-val"><code>event [guard] / act</code></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">المحاكيات</span><span class="en-only">Interactive Labs</span></div>
+          <div class="spec-val"><span class="ar-only">4 آلات حالة + مصنف E/S/G/R</span><span class="en-only">4 Live FSMs + Classifier</span></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">إتقان الفصل</span><span class="en-only">Chapter Mastery</span></div>
+          <div class="mastery-row" style="margin-top:4px;">
+            <div class="mastery-track"><div class="mastery-fill" data-mastery-fill="ch02"></div></div>
+            <span data-mastery-text="ch02">0%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: CORE CONCEPTS + 3-LEVEL LADDER -->
+    <!-- Zero-to-One First-Time Learner Guide (Rule 30 — Hidden in Quick Mode) -->
+    <aside class="first-time-guide" aria-label="First-time learner guide">
+      <div class="first-time-guide-head">
+        <h3 class="first-time-guide-title">
+          <span class="ar-only">🧭 أول مرة تقرأ مخطط الحالة (State Machine)؟ اقرأ هذا أول!</span>
+          <span class="en-only">🧭 First time studying Object State Modeling? Read this first!</span>
+        </h3>
+        <span class="first-time-guide-badge"><span class="ar-only">دليل البداية</span><span class="en-only">Start Here</span></span>
+      </div>
+      <p><span class="ar-only"><strong>تخيل طلبك في هنقرستيشن:</strong> طلبك (كائن واحد بس) يعيش مراحل واضحة: <em>قيد الانتظار ← يتحضر ← مع المندوب ← تم التسليم</em> (أو <em>ملغي</em>). لو تحاول تلغي الطلب بعد ما طلع المندوب يقولك ما تقدر! هذا بالضبط <strong>مخطط الحالة (<bdi dir="ltr">State Machine</bdi>)</strong>: يتابع حياة كائن واحد فقط، وكل سهم انتقال ينكتب <code>event [guard] / action</code> — الحدث وش صار، الشرط الحارس <code>[guard]</code> يقرر مسموح ولا لا، و<code>/ action</code> الفعل اللي يصير لحظة الانتقال.</span><span class="en-only"><strong>Think of one food delivery order:</strong> It lives through clear conditions: <em>Queued → Preparing → Out for Delivery → Delivered</em> (or <em>Cancelled</em>). Cancel before pickup? Allowed. Cancel after dispatch? Blocked! A <strong>State Machine Diagram</strong> zooms in on <strong>one object's</strong> entire lifecycle, labeling arrows as <code>event [guard] / action</code>.</span></p>
+      <div class="rule30-strip">
+        <span class="pill-priority">📌 <span class="ar-only">أولوية قصوى — فاينل</span><span class="en-only">High Priority — Final</span></span>
+        <span class="pill-book">📖 <span class="ar-only">مدعوم بأمثلة المحاضرة السابعة</span><span class="en-only">Enriched with Recorded Lecture Examples</span></span>
+      </div>
+    </aside>
+
+
+    <section class="sec-card" id="sec-concepts">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">01</span>
+          <h2>
+            <span class="ar-only">المفاهيم الأساسية: الحالة، الحدث، الشرط الحارس، والحالات المركبة</span>
+            <span class="en-only">Core Concepts: State, Event, Guard &amp; Composite Substates</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="intuition-panel sub-card" style="border-inline-start:4px solid var(--cobalt); margin-block:12px 16px;">
+        <h3 style="margin-top:0;">
+          <span class="ar-only">الفكرة الأساسية: دورة حياة كائن واحد ورد فعله للأحداث</span>
+          <span class="en-only">Core Architecture Intuition: Single-Object Reactive Lifecycle</span>
+        </h3>
+        <p class="ar-only" style="margin-bottom:0;">
+          <strong><bdi dir="ltr">State</bdi></strong> هو تجريد مسمى لفترة زمنية مستمرة يثبت فيها سلوك الكائن (أغلب الوقت ينتهي بـ <code>-ing</code> مثل <code>waiting</code> أو مدة شرط مثل <code>powered</code>). <strong><bdi dir="ltr">Event</bdi></strong> هو لحظة زمنية أو طلب خارجي يسبب انتقالا فوريا (<strong><bdi dir="ltr">Instantaneous Transition</bdi></strong>). <strong><bdi dir="ltr">Guard Condition</bdi></strong> هو تعبير منطقي بين قوسين <code>[bool]</code> لازم يكون صح عشان يصير الانتقال.
+        </p>
+        <p class="en-only" style="margin-bottom:0;">
+          A <strong>State</strong> is a discrete continuous segment of time where an object's behavior is stable (often <code>-ing</code> verbs like <code>waiting</code> or condition durations like <code>powered</code>). An <strong>Event</strong> is a significant instant in time triggering an <strong>instantaneous Transition</strong>. A <strong>Guard Condition</strong> <code>[boolean]</code> must evaluate true for the transition to fire.
+        </p>
+      </div>
+
+      <table class="swiss-table" style="margin-top:14px;">
+        <thead>
+          <tr>
+            <th><span class="ar-only">العنصر / الرمز</span><span class="en-only">Element / Notation</span></th>
+            <th><span class="ar-only">المعنى والقواعد</span><span class="en-only">Meaning &amp; Rules</span></th>
+            <th><span class="ar-only">مثال من السلايدات</span><span class="en-only">Slide Example</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Start <code>●</code> / End <code>◉</code></strong></td>
+            <td><span class="ar-only">دائرة سوداء مصمتة لبداية الحياة، ودائرة داخل حلقة لنهاية الحياة.</span><span class="en-only">Solid black circle = start state; bullseye = final state.</span></td>
+            <td><code>● → Off</code> · <code>Closed → ◉</code></td>
+          </tr>
+          <tr>
+            <td><strong>Time-out <code>after(...)</code></strong></td>
+            <td><span class="ar-only">انتقال يشتغل لحاله بعد مرور وقت محدد داخل الحالة أو من الخروج من حالة سابقة.</span><span class="en-only">Time-triggered transition after duration elapses.</span></td>
+            <td><code>after(30s)</code> · <code>after(25s since exit from RedLight)</code></td>
+          </tr>
+          <tr>
+            <td><strong><code>entry / do / exit</code></strong></td>
+            <td><span class="ar-only"><code>entry</code> يتنفذ لحظة الدخول، <code>do</code> نشاط مستمر داخل الحالة، <code>exit</code> يتنفذ <strong>دايم</strong> لحظة الخروج مهما كان السبب.</span><span class="en-only"><code>entry</code> runs on enter, <code>do</code> runs while inside, <code>exit</code> ALWAYS runs on leave regardless of trigger.</span></td>
+            <td><code>entry / readCard</code> · <code>do / CheckPIN</code> · <code>exit / ejectCard</code></td>
+          </tr>
+          <tr>
+            <td><strong>Triggerless Transition</strong></td>
+            <td><span class="ar-only">سهم بدون اسم حدث: ينتقل لحاله بمجرد انتهاء العمل داخل الحالة المصدر.</span><span class="en-only">Unlabeled arrow: fires automatically when source state completes.</span></td>
+            <td><code>Self Test → Idle</code> · <code>Serving Customer → Idle</code></td>
+          </tr>
+          <tr>
+            <td><strong>Nested Substates &amp; <code>o-o</code></strong></td>
+            <td><span class="ar-only">حالات فرعية داخل حالة مركبة (مثل تروس السيارة <code>First/Second/Third</code> داخل القيادة، أو الصراف الآلي). الرمز <code>o-o</code> يعني حالة مركبة تفاصيلها مخفية.</span><span class="en-only">Substates inside a composite state (Car gears 1st/2nd/3rd; ATM substates). <code>o-o</code> = hidden decomposition indicator.</span></td>
+            <td><code>Serving Customer { Auth → Select → Tx }</code></td>
+          </tr>
+        </tbody>
+      </table>
+      <figure class="sub-card" style="margin:16px 0 0; padding:14px;">
+        <svg viewBox="0 0 820 250" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; display:block;" font-family="ui-monospace, monospace">
+          <defs>
+            <marker id="f2-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cobalt)"/></marker>
+            <marker id="f2-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vermilion)"/></marker>
+          </defs>
+          <!-- Left: Bank ATM Composite State (S16) -->
+          <rect x="4" y="4" width="430" height="242" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="219" y="23" text-anchor="middle" fill="var(--cobalt)" font-size="11" font-weight="800">COMPOSITE STATE: BANK ATM (SLIDE 16)</text>
+          <circle cx="116" cy="50" r="6" fill="var(--ink)"/>
+          <line x1="122" y1="50" x2="152" y2="50" stroke="var(--ink)" stroke-width="1.8" marker-end="url(#f2-arr)"/>
+          <rect x="154" y="34" width="152" height="32" rx="10" fill="var(--bg-sheet)" stroke="var(--cobalt)" stroke-width="1.8"/>
+          <text x="230" y="54" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="700">Idle</text>
+          <line x1="168" y1="66" x2="168" y2="100" stroke="var(--cobalt)" stroke-width="2" marker-end="url(#f2-arr)"/>
+          <text x="161" y="87" text-anchor="end" fill="var(--cobalt)" font-size="9" font-weight="700">cardInserted</text>
+          <line x1="216" y1="100" x2="216" y2="66" stroke="var(--vermilion)" stroke-width="2" marker-end="url(#f2-err)"/>
+          <text x="221" y="87" fill="var(--vermilion)" font-size="8.8" font-weight="700">cancel</text>
+          <line x1="286" y1="100" x2="286" y2="66" stroke="var(--emerald)" stroke-width="2" marker-end="url(#f2-arr)"/>
+          <text x="292" y="87" fill="var(--emerald)" font-size="8.6" font-weight="700">(completion)</text>
+          <rect x="18" y="102" width="402" height="132" rx="12" fill="var(--bg-sheet)" stroke="var(--emerald)" stroke-width="2"/>
+          <text x="32" y="121" fill="var(--ink)" font-size="11" font-weight="800">Serving Customer</text>
+          <line x1="18" y1="128" x2="420" y2="128" stroke="var(--border-strong)"/>
+          <text x="32" y="144" fill="var(--emerald)" font-size="9.8" font-weight="700">entry / readCard   |   exit / ejectCard (always fires!)</text>
+          <line x1="18" y1="152" x2="420" y2="152" stroke="var(--border)" stroke-dasharray="4 3"/>
+          <circle cx="38" cy="192" r="7" fill="var(--ink)"/>
+          <line x1="45" y1="192" x2="64" y2="192" stroke="var(--ink)" stroke-width="1.8" marker-end="url(#f2-arr)"/>
+          <rect x="66" y="170" width="96" height="44" rx="10" fill="var(--bg-card)" stroke="var(--cobalt)" stroke-width="1.6"/>
+          <text x="114" y="190" text-anchor="middle" fill="var(--ink)" font-size="9.2" font-weight="700">Customer Auth</text>
+          <text x="114" y="205" text-anchor="middle" fill="var(--amber)" font-size="9" font-weight="800">o-o</text>
+          <line x1="162" y1="192" x2="184" y2="192" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#f2-arr)"/>
+          <rect x="186" y="170" width="94" height="44" rx="10" fill="var(--bg-card)" stroke="var(--cobalt)" stroke-width="1.6"/>
+          <text x="233" y="196" text-anchor="middle" fill="var(--ink)" font-size="9.2" font-weight="700">Selecting Tx</text>
+          <line x1="280" y1="192" x2="300" y2="192" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#f2-arr)"/>
+          <rect x="302" y="170" width="72" height="44" rx="10" fill="var(--bg-card)" stroke="var(--cobalt)" stroke-width="1.6"/>
+          <text x="338" y="190" text-anchor="middle" fill="var(--ink)" font-size="9.2" font-weight="700">Transaction</text>
+          <text x="338" y="205" text-anchor="middle" fill="var(--amber)" font-size="9" font-weight="800">o-o</text>
+          <line x1="374" y1="192" x2="391" y2="192" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#f2-arr)"/>
+          <circle cx="403" cy="192" r="9" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
+          <circle cx="403" cy="192" r="5" fill="var(--ink)"/>
+
+          <!-- Right: Car Transmission Nested Substates (S20 — Complete with Downshifts & Neutral↔Drive) -->
+          <rect x="446" y="4" width="370" height="242" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="631" y="22" text-anchor="middle" fill="var(--amber)" font-size="10.8" font-weight="800">NESTED SUBSTATES: CAR TRANSMISSION (SLIDE 20)</text>
+          <circle cx="464" cy="52" r="5.5" fill="var(--ink)"/>
+          <line x1="470" y1="52" x2="484" y2="52" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#f2-arr)"/>
+          <rect x="486" y="36" width="90" height="32" rx="10" fill="var(--bg-sheet)" stroke="var(--border-strong)" stroke-width="1.6"/>
+          <text x="531" y="56" text-anchor="middle" fill="var(--ink)" font-size="10.2" font-weight="700">Neutral</text>
+          <rect x="706" y="36" width="96" height="32" rx="10" fill="var(--bg-sheet)" stroke="var(--vermilion)" stroke-width="1.6"/>
+          <text x="754" y="56" text-anchor="middle" fill="var(--ink)" font-size="10.2" font-weight="700">Reverse</text>
+          <line x1="576" y1="46" x2="704" y2="46" stroke="var(--vermilion)" stroke-width="1.6" marker-end="url(#f2-err)"/>
+          <text x="640" y="41" text-anchor="middle" fill="var(--vermilion)" font-size="8.4" font-weight="700">selectReverse</text>
+          <line x1="704" y1="58" x2="578" y2="58" stroke="var(--cobalt)" stroke-width="1.4" marker-end="url(#f2-arr)"/>
+          <text x="640" y="69" text-anchor="middle" fill="var(--ink-muted)" font-size="8">selectNeutral</text>
+          <!-- Neutral <-> Drive transitions -->
+          <line x1="518" y1="68" x2="518" y2="94" stroke="var(--cobalt)" stroke-width="1.6" marker-end="url(#f2-arr)"/>
+          <text x="512" y="84" text-anchor="end" fill="var(--cobalt)" font-size="8" font-weight="700">selectDrive</text>
+          <line x1="548" y1="94" x2="548" y2="68" stroke="var(--amber)" stroke-width="1.6" marker-end="url(#f2-arr)"/>
+          <text x="554" y="84" fill="var(--amber)" font-size="8" font-weight="700">selectNeutral</text>
+          <!-- Drive Composite Frame -->
+          <rect x="460" y="96" width="344" height="140" rx="10" fill="var(--bg-sheet)" stroke="var(--amber)" stroke-width="1.8"/>
+          <text x="474" y="113" fill="var(--amber)" font-size="10" font-weight="800">Drive (Forward Gears)</text>
+          <circle cx="472" cy="158" r="5" fill="var(--ink)"/>
+          <line x1="477" y1="158" x2="490" y2="158" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#f2-arr)"/>
+          <rect x="492" y="138" width="76" height="40" rx="10" fill="var(--bg-card)" stroke="var(--cobalt)" stroke-width="1.6"/>
+          <text x="530" y="162" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="700">First</text>
+          <rect x="602" y="138" width="76" height="40" rx="10" fill="var(--bg-card)" stroke="var(--cobalt)" stroke-width="1.6"/>
+          <text x="640" y="162" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="700">Second</text>
+          <rect x="712" y="138" width="76" height="40" rx="10" fill="var(--bg-card)" stroke="var(--cobalt)" stroke-width="1.6"/>
+          <text x="750" y="162" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="700">Third</text>
+          <!-- Upshift arrows (top) -->
+          <path d="M 568 148 Q 585 134 600 148" fill="none" stroke="var(--emerald)" stroke-width="1.8" marker-end="url(#f2-arr)"/>
+          <path d="M 678 148 Q 695 134 710 148" fill="none" stroke="var(--emerald)" stroke-width="1.8" marker-end="url(#f2-arr)"/>
+          <text x="640" y="130" text-anchor="middle" fill="var(--emerald)" font-size="8.4" font-weight="700">reach2nd / reach3rd [driveSelected] →</text>
+          <!-- Downshift arrows (bottom) -->
+          <path d="M 602 168 Q 585 184 570 168" fill="none" stroke="var(--vermilion)" stroke-width="1.8" marker-end="url(#f2-err)"/>
+          <path d="M 712 168 Q 695 184 680 168" fill="none" stroke="var(--vermilion)" stroke-width="1.8" marker-end="url(#f2-err)"/>
+          <text x="640" y="206" text-anchor="middle" fill="var(--vermilion)" font-size="8.2" font-weight="700">← dropBelow2nd [driveSelected] / dropBelow3rd</text>
+          <text x="640" y="224" text-anchor="middle" fill="var(--ink-muted)" font-size="8.2">Manual selectFirst / selectSecond bypasses [driveSelected]</text>
+        </svg>
+        <figcaption style="margin-top:8px; font-size:0.84rem; color:var(--ink-muted);">
+          <span class="ar-only">شكل مرجعي من السلايدات (16 و 20): الحالة المركبة <code>Serving Customer</code> بأفعال <code>entry/exit</code> وأيقونة التفكيك <code>o-o</code>، وحالات قير السيارة المتداخلة مع الشرط الحارس <code>[driveSelected]</code>.</span>
+          <span class="en-only">Slide Reference (S16 &amp; S20): Composite <code>Serving Customer</code> state with <code>entry/exit</code> &amp; <code>o-o</code> icons, plus Car Transmission nested gears governed by <code>[driveSelected]</code>.</span>
+        </figcaption>
+      </figure>
+
+      <!-- HIGH-YIELD LECTURE 7 ADDITIONS: Exam Vocabulary Traps + Guard≠State + Transition Table -->
+      <div class="vocab-trap-box">
+        <h4>⚠️ <span class="ar-only">فخاخ مصطلحات تتكرر بالاختبار (تنبّه لها من المحاضرات المسجلة!)</span><span class="en-only">Exam Vocabulary Traps Explicitly Called Out in Recorded Lectures</span></h4>
+        <div class="vocab-trap-grid">
+          <div class="vocab-trap-item">
+            <strong><bdi dir="ltr">Eligibility</bdi></strong> —
+            <span class="ar-only">معناها <strong>الأهلية / استيفاء الشروط</strong> (مصطلح يتكرر كثير في أسئلة الاختبارات وكثير طلاب ما يعرفون معناه!). مثال: في تسجيل المقررات، الحالة المركبة <code>Checking Eligibility</code> تفحص هل الطالب مجتاز المتطلب السابق وما عنده تعارض بالجدول؟</span>
+            <span class="en-only"><strong>Eligibility</strong> = meeting preconditions to proceed (frequent exam stumble!). E.g., Course Registration composite state <code>Checking Eligibility</code> verifies prerequisites and zero schedule conflicts.</span>
+          </div>
+          <div class="vocab-trap-item">
+            <strong><bdi dir="ltr">Loan</bdi></strong> —
+            <span class="ar-only">في مجال أنظمة المكتبة (<bdi dir="ltr">Library Domain</bdi>) مو «قرض بنكي» — معناه <strong>سجل استعارة كتاب</strong> يربط المستعير بنسخة الكتاب وتاريخ الإرجاع!</span>
+            <span class="en-only">In Library domain exam problems, <strong>Loan</strong> means a <strong>book borrowing record</strong> (linking Borrower, Book Copy, due date) — NOT a bank loan!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-card" style="margin-top:14px; border-inline-start:4px solid var(--emerald);">
+        <h3><span class="ar-only">القواعد الأربع الذهبية لرسم مخطط الحالة بدون أخطاء</span><span class="en-only">The 4 Golden Rules from Lecture 7</span></h3>
+        <ul>
+          <li><span class="ar-only"><strong>الشرط الحارس (<bdi dir="ltr">Guard</bdi>) مو حالة (<bdi dir="ltr">State</bdi>):</strong> في المكتبة، <code>Available</code> هي <em>حالة</em> (الكتاب على الرف)، بينما <code>[allowed]</code> هو <em>شرط حارس</em> يمنع استعارة آخر نسخة مرجعية.</span><span class="en-only"><strong>Guard ≠ State:</strong> In a library, <code>Available</code> is a <em>state</em> (on shelf); <code>[allowed]</code> is a <em>guard</em> preventing checkout of the last reference copy.</span></li>
+          <li><span class="ar-only"><strong>اختبار البقاء (الحدث مقابل الحالة):</strong> اسأل نفسك: <em>«هل يصير في لحظة ويخلص، ولا الكائن يقدر يجلس فيه شوي؟»</em> — مثال: كلمة <code>Submitted</code> حدث لحظي في تحكيم الأبحاث، لكنها حالة انتظار في صف طلبات التوصيل!</span><span class="en-only"><strong>Persistence Test (Event vs. State):</strong> Ask: <em>«Is it instantaneous, or can the object sit there?»</em> — <code>Submitted</code> is an instant event in journal review, but a queued state in food delivery!</span></li>
+          <li><span class="ar-only"><strong>تسمية الحالة:</strong> اكتب الحالة كـ <strong>وصف/ظرف</strong> (مثل <code>Preparing</code>، <code>Approved</code>، <code>Waiting</code> — <code>-ing</code> / <code>-ed</code>)، مو فعل أمر زي <code>SendOrder</code>!</span><span class="en-only"><strong>State Naming Convention:</strong> Name states as conditions/adjectives (<code>Preparing</code>, <code>Approved</code>, <code>Awaiting Investigation</code>), NOT action verbs.</span></li>
+          <li><span class="ar-only"><strong>البداية والنهاية:</strong> حالة بداية <strong>واحدة بالضبط (<code>●</code>)</strong>، أما النهاية (<code>◉</code>) فممكن تكون <strong>واحدة، أو أكثر، أو ما في أصلا</strong> للأنظمة المستمرة 24/7 (مثل البوابة الإلكترونية).</span><span class="en-only"><strong>Initial vs. Final:</strong> Strictly <strong>ONE Initial (<code>●</code>)</strong>; <strong>Final (<code>◉</code>)</strong> may be 1, multiple, OR omitted entirely for 24/7 continuous systems (e.g., automated gate).</span></li>
+        </ul>
+        <p style="margin:10px 0 6px;"><strong><span class="ar-only">طريقة الجدول أول (<bdi dir="ltr">State Transition Table First</bdi>) — مثال طلب توصيل / تسجيل مقررات / طوارئ مستشفى:</span><span class="en-only">State Transition Table-First Method (Food Delivery / Course Registration / Hospital Encounter):</span></strong></p>
+        <table>
+          <thead><tr><th><span class="ar-only">الحالة الحالية</span><span class="en-only">Current State</span></th><th><span class="ar-only">الحدث (<bdi dir="ltr">Event</bdi>)</span><span class="en-only">Event</span></th><th><span class="ar-only">الشرط الحارس (<bdi dir="ltr">Guard</bdi>)</span><span class="en-only">Guard</span></th><th><span class="ar-only">الحالة التالية</span><span class="en-only">Next State</span></th></tr></thead>
+          <tbody>
+            <tr><td><code>Placed</code></td><td><code>accept()</code></td><td><code>[kitchenOpen]</code></td><td><code>Preparing</code></td></tr>
+            <tr><td><code>Placed</code></td><td><code>cancel()</code></td><td><code>[beforePickup]</code></td><td><code>Cancelled</code></td></tr>
+            <tr><td><code>Preparing</code></td><td><code>handToCourier()</code></td><td>—</td><td><code>OutForDelivery</code></td></tr>
+            <tr><td><code>CoursePending</code></td><td><code>checkPrereqs()</code></td><td><code>[eligible]</code></td><td><code>Enrolled</code></td></tr>
+            <tr><td><code>Triage</code></td><td><code>orderLab()</code></td><td>—</td><td><code>AwaitingInvestigation</code> <small>(Composite)</small></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+<!-- LIVING UML STATE BUILDER -->
+    <section class="sec-card" id="sec-uml-builder">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">LAB</span>
+          <h2>
+            <span class="ar-only">ارسم مخطط الحالة بيدك (<bdi dir="ltr">Build &amp; Connect State Studio</bdi>)</span>
+            <span class="en-only">Build &amp; Connect State Machine Studio (Library Book)</span>
+          </h2>
+        </div>
+      </div>
+      <div id="uml-builder-ch02"></div>
+    </section>
+
+    <!-- SECTION 2: SIMULATOR 1 — LIVE REACTIVE STATE MACHINE -->
+    <section class="sec-card" id="sec-state-sim">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">02</span>
+          <h2>
+            <span class="ar-only">محاكي 1 · آلة الحالة التفاعلية الحية (4 أمثلة من السلايدات)</span>
+            <span class="en-only">Lab 1 · Live Reactive State Machine Simulator (4 Slide Models)</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="pretrain-card">
+        <div class="pretrain-title">
+          <span class="ar-only">⚡ بطاقة التهيئة السريعة (60 ثانية قبل التفاعل)</span>
+          <span class="en-only">⚡ 60-Second Pre-Training Card</span>
+        </div>
+        <p style="margin:0;" class="ar-only">
+          اختر واحد من الـ 4 أنظمة تحت، واضغط أزرار الأحداث (<bdi dir="ltr">Events</bdi>) عشان تشوف الكرة المضيئة تتحرك بسلاسة على سهم الانتقال وتغيّر الحالة الحية مع تنفيذ أفعال <code>entry / do / exit</code>. في وضع <strong>جرّب بيدك</strong> بنعطيك حالة حالية وحدث، وأنت تتوقع الحالة الجديدة!
+        </p>
+        <p style="margin:0;" class="en-only">
+          Pick any of the 4 slide state machines below and fire events to watch the glowing token animate along transitions and trigger <code>entry / do / exit</code> actions live. Switch to <strong>Run Yourself</strong> to predict the exact next state!
+        </p>
+        <div class="legend-chips">
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--cobalt);"></span><span class="ar-only">الحالة النشطة الحين</span><span class="en-only">Active State</span></span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--amber);"></span><span class="ar-only">انتقال جاري / توكن متحرك</span><span class="en-only">Firing Transition Token</span></span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--emerald);"></span><span class="ar-only">أفعال <code>entry / exit</code></span><span class="en-only">entry / exit Actions</span></span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--vermilion);"></span><span class="ar-only">انتقال خطأ / رفض / إلغاء</span><span class="en-only">Error / Cancel / Reject</span></span>
+        </div>
+      </div>
+
+      <div class="sim-shell" id="sim-state-live">
+        <div class="sim-toolbar">
+          <div class="sim-btn-row">
+            <button type="button" class="btn btn-primary" id="sm-mode-demo" aria-pressed="true"><span class="ar-only">ورّني أول</span><span class="en-only">Watch Demo</span></button>
+            <button type="button" class="btn" id="sm-mode-diy" aria-pressed="false"><span class="ar-only">جرّب بيدك</span><span class="en-only">Run Yourself</span></button>
+          </div>
+          <div class="sim-btn-row" id="sm-model-btns">
+            <button type="button" class="btn btn-primary" data-sm-model="book"><span class="ar-only">كتاب المكتبة</span><span class="en-only">Library Book</span></button>
+            <button type="button" class="btn" data-sm-model="traffic"><span class="ar-only">إشارة المرور</span><span class="en-only">Traffic Light</span></button>
+            <button type="button" class="btn" data-sm-model="atm"><span class="ar-only">الصراف الآلي</span><span class="en-only">Bank ATM</span></button>
+            <button type="button" class="btn" data-sm-model="cust"><span class="ar-only">عميل الصراف</span><span class="en-only">Customer ATM</span></button>
+          </div>
+          <div class="sim-btn-row">
+            <button type="button" class="btn" id="sm-play-btn"><span class="ar-only">▶ تشغيل تلقائي</span><span class="en-only">▶ Auto-Run</span></button>
+            <button type="button" class="btn" id="sm-reset-btn"><span class="ar-only">إعادة</span><span class="en-only">Reset</span></button>
+            <button type="button" class="btn" id="sm-rand-btn">🎲 <span class="ar-only">تحدي عشوائي</span><span class="en-only">Random Drill</span></button>
+          </div>
+        </div>
+
+        <div class="ux-guide-strip" id="sm-ux-banner"></div>
+
+        <div class="sim-stage">
+          <div class="sm-meta-strip" id="sm-meta"></div>
+          <svg id="sm-svg" class="uml-canvas" viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="sm-event-bar" id="sm-events"></div>
+        </div>
+        <div class="sim-log" id="sm-log"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SIMULATOR 2 — CLASSIFIER (SLIDE 18) & CLASS METHOD EXTRACTOR (SLIDE 19) -->
+    <section class="sec-card" id="sec-classify-sim">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">03</span>
+          <h2>
+            <span class="ar-only">محاكي 2 · ورقة تصنيف <bdi dir="ltr">Event / State / Guard / Response</bdi> واستخراج دوال الكلاس</span>
+            <span class="en-only">Lab 2 · Event / State / Guard / Response Classifier &amp; Class Methods</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="pretrain-card">
+        <div class="pretrain-title">
+          <span class="ar-only">⚡ قواعد التصنيف الأربع (الشريحة 18) وتحديث <bdi dir="ltr">Design Class Diagram</bdi> (الشريحة 19)</span>
+          <span class="en-only">⚡ 4 Classification Rules (Slide 18) &amp; Class Method Extraction (Slide 19)</span>
+        </div>
+        <p style="margin:0;" class="ar-only">
+          (<code>E1</code>) شي مهم صار = <strong>Event</strong> · (<code>S2</code>) وضع تشغيل مستمر = <strong>State</strong> · (<code>G1</code>) شرط يحكم معالجة الحدث = <strong>Guard</strong> · (<code>R1</code>) فعل مرتبط بالحدث = <strong>Response</strong>. وبعد ما ترسم مخطط الحالة، كل أسماء الأحداث على الانتقالات تنضاف كـ <strong>دوال (<bdi dir="ltr">Methods</bdi>)</strong> في كلاس الكائن (مثل <code>CruiseControl</code>: <code>onOffButtonPressed()</code>، <code>brakeApplied()</code>).
+        </p>
+        <p style="margin:0;" class="en-only">
+          (<code>E1</code>) Something of interest happened = <strong>Event</strong> · (<code>S2</code>) Mode of operation = <strong>State</strong> · (<code>G1</code>) Condition governing an event = <strong>Guard</strong> · (<code>R1</code>) Act associated with an event = <strong>Response</strong>. Transition labels then become <strong>methods on the subject class</strong> in the Design Class Diagram!
+        </p>
+      </div>
+
+      <div class="sim-shell" id="sim-state-classify">
+        <div class="sim-toolbar">
+          <div class="sim-btn-row">
+            <button type="button" class="btn btn-primary" id="cls-mode-demo" aria-pressed="true"><span class="ar-only">ورّني أول</span><span class="en-only">Watch Demo</span></button>
+            <button type="button" class="btn" id="cls-mode-diy" aria-pressed="false"><span class="ar-only">جرّب بيدك</span><span class="en-only">Run Yourself</span></button>
+            <button type="button" class="btn" id="cls-rand-btn">🎲 <span class="ar-only">أمثلة عشوائية</span><span class="en-only">Shuffle Items</span></button>
+          </div>
+          <div class="sim-btn-row" id="cls-diy-ctrls" hidden>
+            <button type="button" class="btn btn-primary" id="cls-check-btn"><span class="ar-only">تحقق من التصنيف</span><span class="en-only">Check Answers</span></button>
+            <button type="button" class="btn" id="cls-reveal-btn"><span class="ar-only">اكشف الورقة</span><span class="en-only">Reveal Sheet</span></button>
+          </div>
+        </div>
+        <div class="sim-stage">
+          <div class="exam-paper" id="cls-paper"></div>
+        </div>
+        <div class="sim-log" id="cls-log"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: SINGLE-SLIDE TRAPS (#sec-traps) -->
+    <section class="sec-card" id="sec-traps">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num is-trap">04</span>
+          <h2>
+            <span class="ar-only">فخاخ الشريحة الواحدة وحواشي السلايدات (<bdi dir="ltr">#sec-traps</bdi>)</span>
+            <span class="en-only">Single-Slide Traps &amp; Slide Footnotes</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 1 · فعل <code>exit / ejectCard</code> في الصراف الآلي (الشريحة 15–16):</span><span class="en-only">Trap 1 · exit / ejectCard Always Fires (Slides 15–16):</span></strong>
+        <span class="ar-only">فعل <code>exit / ejectCard</code> يتنفذ <strong>مهما كان سبب الخروج</strong> من <code>Serving Customer</code> — سواء خلصت العملية طبيعي، أو العميل ضغط <code>cancel</code>، أو صار <code>failure</code>!</span>
+        <span class="en-only"><code>exit / ejectCard</code> executes on leaving <code>Serving Customer</code> <strong>no matter what caused the exit</strong> — normal completion, <code>cancel</code>, or <code>failure</code>!</span>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 2 · رمز <code>^Authorization Failed</code> ورمز <code>o-o</code>:</span><span class="en-only">Trap 2 · Caret <code>^</code> Signal &amp; <code>o-o</code> Icon:</span></strong>
+        <span class="ar-only">علامة <code>^</code> قبل النص على سهم الانتقال (مثل <code>^Authorization Failed</code> في شريحة 21) تعني <strong>إرسال إشارة (<bdi dir="ltr">Send Signal</bdi>)</strong> لكائن ثاني. أما أيقونة <code>o-o</code> أسفل الحالة فتعني <strong>حالة مركبة تفاصيلها مخفية (<bdi dir="ltr">Hidden Decomposition</bdi>)</strong>.</span>
+        <span class="en-only">A caret <code>^</code> on a transition (<code>^Authorization Failed</code>, Slide 21) denotes <strong>sending a signal</strong>. The <code>o-o</code> icon marks a <strong>composite state with hidden decomposition</strong>.</span>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 3 · الانتقال الذاتي للكتاب (<bdi dir="ltr">Revision Slide 3</bdi>):</span><span class="en-only">Trap 3 · Book Self-Loop Guard (Revision Slide 3):</span></strong>
+        <span class="ar-only">لو المكتبة عندها أكثر من نسخة من الكتاب: حدث <code>borrowed() [not last copy]</code> يخلي الكتاب يلف على نفسه في حالة <code>Borrowable</code>، أما <code>borrowed() [last copy]</code> فهو اللي ينقله إلى <code>Not borrowable</code>!</span>
+        <span class="en-only">With multiple copies, <code>borrowed() [not last copy]</code> self-loops in <code>Borrowable</code>; only <code>borrowed() [last copy]</code> transitions to <code>Not borrowable</code>!</span>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 4 · قير السيارة والمريض بالمستشفى (<bdi dir="ltr">Slides 13 &amp; 20</bdi>):</span><span class="en-only">Trap 4 · Car Transmission &amp; Hospital Patient (Slides 13 &amp; 20):</span></strong>
+        <span class="ar-only">في قير السيارة (شريحة 20)، التبديل الأوتوماتيكي <code>reachSecondSpeed [driveSelected]</code> يشتغل بس لو القير على <code>Drive</code> (شرط حارس!)، لكن لو السائق اختار <code>selectFirst</code> يدويا ينتقل بدون هذا الشرط. وفي مثال المريض (شريحة 13)، بعد خروجه سليم يمر أسبوعين (<code>after(2 weeks)</code>) قبل ما ينتهي كونه مريض (<code>◉</code>).</span>
+        <span class="en-only">In Car Transmission (S20), automatic upshifts require guard <code>[driveSelected]</code>, whereas manual <code>selectFirst/selectSecond</code> bypass it. In the Hospital Patient model (S13), a released healthy patient exits the system after 2 weeks elapse.</span>
+      </div>
+
+      <div class="self-explain">
+        <p style="margin:0 0 8px; font-weight:800;">
+          <span class="ar-only">🤔 سؤال «ليش؟» (اختبر فهمك العميق):</span>
+          <span class="en-only">🤔 Self-Explanation "Why?" Prompt:</span>
+        </p>
+        <p style="margin:0 0 10px;">
+          <span class="ar-only">ليش حطينا <code>exit / ejectCard</code> داخل الحالة المركبة <code>Serving Customer</code> بدل ما نكرر <code>/ ejectCard</code> على كل سهم طالع من كل حالة فرعية؟</span>
+          <span class="en-only">Why place <code>exit / ejectCard</code> on the composite <code>Serving Customer</code> state instead of repeating <code>/ ejectCard</code> on every outgoing arrow?</span>
+        </p>
+        <button type="button" class="btn" data-reveal-target="ch02-why-ans">
+          <span class="ar-only">اعرض الإجابة المنطقية</span>
+          <span class="en-only">Reveal Derivation</span>
+        </button>
+        <div class="self-explain-ans" id="ch02-why-ans" hidden>
+          <span class="ar-only">لأنها تضمن <strong>الأمان وعدم التكرار</strong>: أي خروج من <code>Serving Customer</code> — سواء خلص العميل، ضغط إلغاء، أو تعطل الصراف — يضمن إخراج البطاقة لحاله بدون ما تنسى أي مسار وتبتلع البطاقة!</span>
+          <span class="en-only">It guarantees <strong>safety and DRY modeling</strong>: ANY exit from <code>Serving Customer</code> (completion, cancel, or hardware failure) is guaranteed to eject the customer's card without duplicating arrows from every substate.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: FLASHCARDS & MCQS -->
+    <section class="sec-card" id="sec-practice">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">04</span>
+          <h2>
+            <span class="ar-only">بطاقات المراجعة وأسئلة الاختبار</span>
+            <span class="en-only">Flashcards &amp; Instant-Graded Practice MCQs</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="flashcard-grid" style="margin-bottom:20px;">
+        <div class="flashcard">
+          <div><strong><span class="ar-only">وش الفرق بين Event و State؟</span><span class="en-only">Event vs. State?</span></strong></div>
+          <div class="fc-back"><span class="ar-only"><code>State</code> فترة زمنية مستمرة يثبت فيها السلوك؛ <code>Event</code> لحظة فورية تسبب انتقالا لحالة ثانية.</span><span class="en-only">A State is a continuous segment of time; an Event is a significant instant triggering a transition.</span></div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+        <div class="flashcard">
+          <div><strong><span class="ar-only">وش يعني انتقال بدون اسم حدث (<bdi dir="ltr">Triggerless</bdi>)؟</span><span class="en-only">What is a Triggerless Transition?</span></strong></div>
+          <div class="fc-back"><span class="ar-only">ينتقل لحاله بمجرد اكتمال عمل الحالة المصدر (مثل <code>Self Test → Idle</code> في الصراف).</span><span class="en-only">Fires automatically once the source state completes (e.g., <code>Self Test → Idle</code> in Bank ATM).</span></div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+        <div class="flashcard">
+          <div><strong><span class="ar-only">كيف نحدث <bdi dir="ltr">Design Class Diagram</bdi> من مخطط الحالة؟</span><span class="en-only">How do we update the Class Diagram from a State Diagram?</span></strong></div>
+          <div class="fc-back"><span class="ar-only">نضيف أسماء الأحداث المكتوبة على الانتقالات كـ <strong>دوال (<bdi dir="ltr">Methods</bdi>)</strong> داخل كلاس ذلك الكائن.</span><span class="en-only">Add the transition event labels as methods on the subject class (e.g., <code>CruiseControl</code>).</span></div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+        <div class="flashcard">
+          <div><strong><span class="ar-only">وش معنى الرمز <code>o-o</code> داخل حالة في <bdi dir="ltr">UML</bdi>؟</span><span class="en-only">What does the <code>o-o</code> icon inside a state mean?</span></strong></div>
+          <div class="fc-back"><span class="ar-only">مؤشر التفكيك المخفي (<bdi dir="ltr">Hidden Decomposition Indicator</bdi>): يعني هذي الحالة نفسها مركبة ولها حالات فرعية بمخطط منفصل.</span><span class="en-only">Hidden decomposition indicator: this state is itself a composite state expanded elsewhere.</span></div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">1) في مخطط الصراف الآلي (<bdi dir="ltr">Bank ATM</bdi>)، لو العميل ضغط <code>cancel</code> وهو في حالة <code>Selecting Transaction</code>، وش يصير؟</span><span class="en-only">1) In the Bank ATM State Machine, if the customer presses <code>cancel</code> during <code>Selecting Transaction</code>, what happens?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">ينفذ <code>exit / ejectCard</code> ويرجع لحالة <code>Idle</code></span><span class="en-only">Executes <code>exit / ejectCard</code> and returns to <code>Idle</code></span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">يرجع لـ <code>Idle</code> بدون ما يطلع البطاقة</span><span class="en-only">Returns to <code>Idle</code> without ejecting the card</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">يدخل حالة <code>Out of Service</code></span><span class="en-only">Transitions to <code>Out of Service</code></span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">صح! أي خروج من الحالة المركبة <code>Serving Customer</code> ينفذ <code>exit / ejectCard</code> لحاله ثم ينتقل لـ <code>Idle</code>.</span><span class="en-only">Correct! Leaving <code>Serving Customer</code> via <code>cancel</code> always runs <code>exit / ejectCard</code> before entering <code>Idle</code>.</span></div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">2) في جملة «شغّل المكيف إذا كانت حرارة الغرفة عالية»، عبارة «إذا كانت حرارة الغرفة عالية» تصنّف كـ:</span><span class="en-only">2) In "Turn on AC if room temperature is high", "if room temperature is high" is classified as:</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="0">Event (E1)</button>
+          <button type="button" class="mcq-opt" data-correct="0">State (S2)</button>
+          <button type="button" class="mcq-opt" data-correct="1">Guard Condition (G1)</button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">ممتاز! هذا مثال شريحة 18 بالضبط: الشرط المنطقي اللي يحكم معالجة الحدث هو <code>Guard Condition (G1)</code>.</span><span class="en-only">Spot on! Exact Slide 18 example: a boolean condition governing event processing is a Guard Condition (G1).</span></div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">3) في مخطط عميل الصراف (شريحة 21)، لو أدخل العميل الرقم السري غلط وكان <code>ErrCnt &gt;= Max</code>، لوين ينتقل؟</span><span class="en-only">3) In Customer at ATM (Slide 21), if PIN is incorrect and <code>ErrCnt &gt;= Max</code>, what happens?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">يلف على <code>Authentication</code> ويزيد العداد</span><span class="en-only">Loops back to <code>Authentication</code> and increments ErrCnt</span></button>
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">يرسل إشارة <code>^Authorization Failed</code> وينتقل إلى <code>Rejected</code></span><span class="en-only">Sends <code>^Authorization Failed</code> and transitions to <code>Rejected</code></span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ينتقل إلى <code>WithdrawMoney</code></span><span class="en-only">Transitions to <code>WithdrawMoney</code></span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">صح! إذا <code>ErrCnt &lt; Max</code> يلف ويزيد العداد، أما إذا <code>ErrCnt &gt;= Max</code> يرسل <code>^Authorization Failed</code> ويروح لـ <code>Rejected</code>.</span><span class="en-only">Correct! <code>ErrCnt &lt; Max</code> loops with <code>increaseErrCounter</code>; <code>ErrCnt &gt;= Max</code> sends <code>^Authorization Failed</code> to <code>Rejected</code>.</span></div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">4) كيف نعبّر في <bdi dir="ltr">UML State Diagram</bdi> عن انتقال يحصل لحاله بعد 30 ثانية؟</span><span class="en-only">4) How is a 30-second timeout transition written in a UML State Diagram?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="1"><code>after(30s)</code></button>
+          <button type="button" class="mcq-opt" data-correct="0"><code>[30s]</code></button>
+          <button type="button" class="mcq-opt" data-correct="0"><code>do / 30s</code></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">كفو! مؤقت الانتهاء ينكتب <code>after(30s)</code> مثل مثال إشارة المرور في الشريحة 10.</span><span class="en-only">Correct! Time events use <code>after(30s)</code> as in the Slide 10 Traffic Light diagram.</span></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:18px;">
+        <button type="button" class="btn" data-mark-mastered="ch02">
+          ✓ <span class="ar-only">علّم الفصل 02 كمتقن (100%)</span><span class="en-only">Mark Chapter 02 Mastered (100%)</span>
+        </button>
+        <a class="btn btn-primary" href="ch03-activity-modeling.html">
+          <span class="ar-only">التالي: الفصل 03 · مخططات الأنشطة ←</span>
+          <span class="en-only">Next: Ch 03 · Activity Diagrams →</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>CPCS 351 · Chapter 05 · Object State Modeling</span>
+      <span>100% Offline · Mondrian Studio Workbench</span>
+    </footer>
+  </main>
+
+  <script src="../se-ui.js"></script>
+  <script src="../se-uml-studio.js"></script>
+  <script src="sim-ch02.js"></script>
+</body>
+</html>

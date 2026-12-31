@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar" data-battle="0" data-theme="studio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPCS 351 · 03 — التصميم المعماري ومبادئ التصميم ومخطط الكلاسات</title>
+  <link rel="stylesheet" href="../se-swiss.css" />
+</head>
+<body data-chapter="ch08">
+
+  <!-- Persistent Swiss Topbar -->
+  <header class="topbar">
+    <a class="topbar-brand" href="../index.html">
+      <span class="swiss-mark">SE 351</span>
+      <span class="topbar-title">
+        <span class="ar-only">الفصل 03 · المعمارية ومخطط الكلاسات</span>
+        <span class="en-only">Ch 03 · Architecture &amp; Domain Class UML</span>
+      </span>
+    </a>
+
+    <div class="topbar-controls">
+      <div class="seg-group" role="group" aria-label="Language">
+        <button type="button" class="seg-btn" data-mode="ar" aria-pressed="true">عربي</button>
+        <button type="button" class="seg-btn" data-mode="en" aria-pressed="false">English</button>
+      </div>
+      <button type="button" class="icon-btn quick-toggle-btn" data-quick-toggle aria-pressed="false" title="الزبدة / Quick Mode (Z)">
+        <span class="ar-only">⚡ الزبدة</span><span class="en-only">⚡ Quick</span>
+      </button>
+      <button type="button" class="icon-btn" data-open-cheat aria-label="Open SE Cheat Sheet">
+        <span class="ar-only">📐 القوانين</span>
+        <span class="en-only">📐 Sheet</span>
+      </button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <!-- Chronological Chapter Rail (01 → 08 + Exam) -->
+  <nav class="chapter-rail" aria-label="Course chapters">
+    <a class="rail-link" href="../index.html"><span class="ar-only">← فهرس المادة</span><span class="en-only">← Index</span></a>
+    <a class="rail-link" href="ch06-foundations-process-quality.html">01 · <span class="ar-only">الأساسيات والنماذج</span><span class="en-only">Foundations &amp; Process</span></a>
+    <a class="rail-link" href="ch07-requirements-usecases.html">02 · <span class="ar-only">المتطلبات و <bdi dir="ltr">Use Cases</bdi></span><span class="en-only">Req &amp; Use Cases</span></a>
+    <a class="rail-link is-active" href="ch08-architecture-principles-domain.html">03 · <span class="ar-only">المعمارية و <bdi dir="ltr">Class UML</bdi></span><span class="en-only">Arch &amp; Domain UML</span></a>
+    <a class="rail-link" href="ch01-object-interaction.html">04 · <bdi dir="ltr">Sequence &amp; Comm ★</bdi></a>
+    <a class="rail-link" href="ch02-object-state-modeling.html">05 · <bdi dir="ltr">State Machines ★</bdi></a>
+    <a class="rail-link" href="ch03-activity-modeling.html">06 · <bdi dir="ltr">Activity &amp; Swimlanes ★</bdi></a>
+    <a class="rail-link" href="ch04-design-patterns-grasp.html">07 · <bdi dir="ltr">GRASP &amp; Patterns ★</bdi></a>
+    <a class="rail-link" href="ch05-software-testing.html">08 · <bdi dir="ltr">Testing &amp; Black-Box ★</bdi></a>
+    <a class="rail-link" href="ch09-security-privacy.html"><span class="ar-only">09 · الأمن والخصوصية ★</span><span class="en-only">09 · Security &amp; Privacy ★</span></a>
+    <a class="rail-link is-exam" href="exam-simulator.html"><span class="ar-only">محاكي الاختبار</span><span class="en-only">Exam Sim</span></a>
+  </nav>
+
+  <main class="swiss-wrap">
+
+    <div class="battle-banner" role="status">
+      <span>⚡ وضع الزبدة شغال — الأنماط المعمارية، مبادئ التصميم، وعلاقات مخطط الكلاسات + المحاكي. اضغط <kbd>Z</kbd> للرجوع.</span>
+    </div>
+
+    <!-- Hero Title Block -->
+    <section class="sheet-hero">
+      <div class="hero-meta-bar">
+        <span>CPCS 351 · CHAPTER 03 · TOPICS 7–8 SYNTHESIS</span>
+        <span class="hero-badge is-emerald">107 SLIDES COVERED · COMPREHENSIVE FINAL</span>
+      </div>
+      <div class="hero-body">
+        <div class="sheet-code-box">
+          <span>CH</span>
+          <strong>03</strong>
+        </div>
+        <div>
+          <h1>
+            <span class="ar-only">التصميم المعماري، مبادئ التصميم، ونمذجة المجال (<bdi dir="ltr">UML Class Diagram</bdi>)</span>
+            <span class="en-only">Architectural Styles, Software Design Principles &amp; Domain UML Class Diagrams</span>
+          </h1>
+          <p class="hero-lead prose-long">
+            <span class="ar-only">
+              كيف ننتقل من "وش يريد العميل" (المتطلبات) إلى "كيف نبني الهيكل" (المعمارية ومخطط الكلاسات): نربط أنواع الأنظمة الأربعة بالأنماط المعمارية المناسبة، نضبط مبادئ <bdi dir="ltr">High Cohesion</bdi> و <bdi dir="ltr">Low Coupling</bdi> و <bdi dir="ltr">Information Hiding</bdi>، ونفرق بدقة بين <bdi dir="ltr">Association</bdi> و <bdi dir="ltr">Aggregation</bdi> و <bdi dir="ltr">Composition</bdi> و <bdi dir="ltr">Inheritance</bdi>.
+            </span>
+            <span class="en-only">
+              Bridging Requirements (What) to Architecture &amp; Structure (How): mapping the 4 system types to architectural styles (3-Tier, Event-Driven, Pipe-and-Filter, Client-Server), mastering Cohesion/Coupling/SoC/Information Hiding, and building accurate UML Domain Class Diagrams.
+            </span>
+          </p>
+        </div>
+      </div>
+      <div class="hero-specs">
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">المعمارية</span><span class="en-only">Architecture</span></div>
+          <div class="spec-val"><bdi dir="ltr">Ch 6.1–6.4</bdi> (43)</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">مبادئ التصميم</span><span class="en-only">Principles</span></div>
+          <div class="spec-val"><bdi dir="ltr">Ch 6.5</bdi> (24)</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">مخطط الكلاسات</span><span class="en-only">Domain Class</span></div>
+          <div class="spec-val"><bdi dir="ltr">Ch 5</bdi> (40)</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">المحاكي التفاعلي</span><span class="en-only">Interactive Tool</span></div>
+          <div class="spec-val"><bdi dir="ltr">UML Class + Arch Audit</bdi></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 1: ARCHITECTURAL DESIGN & SYSTEM TYPES
+         ================================================================ -->
+    <!-- Zero-to-One First-Time Learner Guide (Rule 30 — Hidden in Quick Mode) -->
+    <aside class="first-time-guide" aria-label="First-time learner guide">
+      <div class="first-time-guide-head">
+        <h3 class="first-time-guide-title">
+          <span class="ar-only">🧭 أول مرة تقرأ المعمارية، مبادئ التصميم، ومخطط الكلاسات (Class Diagram)؟ اقرأ هذا أول!</span>
+          <span class="en-only">🧭 First time studying Architecture, Design Principles & Class Diagrams? Read this first!</span>
+        </h3>
+        <span class="first-time-guide-badge"><span class="ar-only">دليل البداية</span><span class="en-only">Start Here</span></span>
+      </div>
+      <p><span class="ar-only"><strong>كيف ننقل النظام من «ورق متطلبات» إلى «هيكل برمجي»؟</strong> أول شي نختار <strong>المعمارية (<bdi dir="ltr">Architecture</bdi>)</strong> زي المخطط العام للمبنى (مثل <bdi dir="ltr">3-Tier</bdi> أو <bdi dir="ltr">Pipe-and-Filter</bdi>). بعدها نطبق أهم مبدأين في جودة التصميم: <strong>تماسك عالي (<bdi dir="ltr">High Cohesion</bdi>)</strong> يعني كل موديول يركز على مهمة واحدة مترابطة، و<strong>اقتران منخفض (<bdi dir="ltr">Low Coupling</bdi>)</strong> يعني الموديولات ما تعتمد على تفاصيل بعضها الداخلية. وأخيرا نرسم <strong>مخطط الكلاسات (<bdi dir="ltr">Class Diagram</bdi>)</strong> ونفرق بدقة بين الوراثة (<code>──▷</code>)، التجميع الضعيف (<bdi dir="ltr">Aggregation ◇</bdi>)، والتركيب القوي (<bdi dir="ltr">Composition ◆</bdi>).</span><span class="en-only"><strong>From requirements to software structure:</strong> First pick an <strong>Architecture</strong> (the building blueprint, e.g., 3-Tier or Pipe-and-Filter). Then enforce the golden pair of design principles: <strong>High Cohesion</strong> (each module does one focused job) and <strong>Low Coupling</strong> (modules do not depend on each other’s internals). Finally, model the domain as a <strong>UML Class Diagram</strong> distinguishing Inheritance (<code>──▷</code>), weak Aggregation (<code>◇</code>), and strong Composition (<code>◆</code>).</span></p>
+    </aside>
+
+
+    <section class="sec-card" id="sec-arch">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">01</span>
+          <h2>
+            <span class="ar-only">التصميم المعماري (<bdi dir="ltr">Architectural Design</bdi>) وأنماطه الأساسية</span>
+            <span class="en-only">Software Architecture &amp; System-Type Style Mapping</span>
+          </h2>
+        </div>
+      </div>
+
+      <p class="prose-long">
+        <span class="ar-only">
+          المتطلبات تحدد <strong>وش (<bdi dir="ltr">What</bdi>)</strong> يفعل النظام، أما المعمارية فتحدد <strong>كيف (<bdi dir="ltr">How</bdi>)</strong> نركب المكونات الكبرى وتتواصل مع بعضها. حسب تعريف <bdi dir="ltr">Perry &amp; Wolf</bdi>: المعمارية = <code>{ Elements (What), Form (How), Rationale (Why) }</code>. وفيها دايم موازنات (<bdi dir="ltr">Tradeoffs</bdi>) مثل: الأمان مقابل السرعة، والتكلفة مقابل المتانة.
+        </span>
+        <span class="en-only">
+          Requirements specify WHAT; Architecture specifies HOW high-level components and connectors interact. Perry &amp; Wolf define Software Architecture as { Elements (what), Form (how), Rationale (why) }, balancing tradeoffs like Security vs Speed and Cost vs Robustness.
+        </span>
+      </p>
+
+      <table class="swiss-table">
+        <thead>
+          <tr>
+            <th><span class="ar-only">نوع النظام (<bdi dir="ltr">System Type</bdi>)</span><span class="en-only">System Type</span></th>
+            <th><span class="ar-only">السمة المميزة</span><span class="en-only">Key Characteristic</span></th>
+            <th><span class="ar-only">النمط المعماري المناسب</span><span class="en-only">Mapped Architectural Style</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><bdi dir="ltr">Interactive System</bdi></strong></td>
+            <td><span class="ar-only">تفاعل متسلسل بين المستخدم والنظام عبر شاشات وواجهات</span><span class="en-only">Actor-system interaction with UI, logic, and storage</span></td>
+            <td><bdi dir="ltr"><strong>N-Tier / 3-Tier (Layered)</strong>, <strong>MVC</strong></bdi></td>
+          </tr>
+          <tr>
+            <td><strong><bdi dir="ltr">Event-Driven System</bdi></strong></td>
+            <td><span class="ar-only">سلوك تفاعلي معتمد على الحالة يستقبل أحداثا من أجهزة/بيئة خارجية</span><span class="en-only">Reactive, state-dependent control triggered by external events</span></td>
+            <td><bdi dir="ltr"><strong>Event-Driven Architecture</strong></bdi></td>
+          </tr>
+          <tr>
+            <td><strong><bdi dir="ltr">Transformational System</bdi></strong></td>
+            <td><span class="ar-only">تحويل تدفق مدخلات عبر مراحل معالجة متتالية لإنتاج مخرجات (مثل المترجمات)</span><span class="en-only">Network of data-processing filters transforming inputs to outputs</span></td>
+            <td><bdi dir="ltr"><strong>Pipe-and-Filter</strong>, <strong>Main Program &amp; Subroutine</strong></bdi></td>
+          </tr>
+          <tr>
+            <td><strong><bdi dir="ltr">Database / Persistence</bdi></strong></td>
+            <td><span class="ar-only">تخزين واسترجاع دائم للكائنات والبيانات لخدمة الأنظمة الأخرى</span><span class="en-only">Persistent object storage &amp; retrieval for other subsystems</span></td>
+            <td><bdi dir="ltr"><strong>Client-Server</strong>, <strong>Object-Persistence Framework</strong></bdi></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ================================================================
+         SECTION 2: SOFTWARE DESIGN PRINCIPLES
+         ================================================================ -->
+    <section class="sec-card" id="sec-principles">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">02</span>
+          <h2>
+            <span class="ar-only">مبادئ التصميم البرمجي الأساسية (<bdi dir="ltr">High Cohesion / Low Coupling</bdi>)</span>
+            <span class="en-only">Core Software Design Principles</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="sub-card">
+          <h3><span class="ar-only">المبادئ الأربعة الأشهر في الاختبار</span><span class="en-only">The Big 4 Exam Design Principles</span></h3>
+          <ul>
+            <li><strong><span class="term-tip" data-tip-ar="درجة ترابط وظائف الموديول الواحد حول مهمة واحدة محددة — نبيها عالية!" data-tip-en="How closely related functions inside one module are — aim for HIGH!"><bdi dir="ltr">High Cohesion</bdi></span>:</strong> <span class="ar-only">تجميع الأشياء المترابطة داخل نفس الكلاس وإبعاد غير المترابطة. أعلى وأفضل نوع هو <strong><bdi dir="ltr">Functional Cohesion</bdi></strong> (ثم <bdi dir="ltr">Layer, Communicational, Sequential, Procedural, Temporal, Utility</bdi>).</span><span class="en-only">Keep related things together inside one module. Best type: Functional Cohesion.</span></li>
+            <li><strong><span class="term-tip" data-tip-ar="درجة اعتماد موديول على موديول آخر — نبيها منخفضة!" data-tip-en="Interdependence between separate modules — aim for LOW!"><bdi dir="ltr">Low Coupling</bdi></span>:</strong> <span class="ar-only">تقليل الاعتمادية بين الموديولات عشان تعديل مكان ما يكسر مكان ثاني (أسوأ أنواعها <bdi dir="ltr">Content &amp; Common</bdi> وأفضلها <bdi dir="ltr">Data / Routine Call</bdi>).</span><span class="en-only">Minimize interdependencies across modules (Data coupling is best; Content/Common worst).</span></li>
+            <li><strong><bdi dir="ltr">Separation of Concerns (SoC)</bdi>:</strong> <span class="ar-only">التركيز على جانب واحد في كل مرة (مثال: الواجهة <bdi dir="ltr">GUI</bdi> للعرض فقط، و <bdi dir="ltr">DB</bdi> للتخزين فقط؛ وكل مخطط <bdi dir="ltr">UML</bdi> يركز على زاوية واحدة).</span><span class="en-only">Tackle one aspect in isolation (GUI only displays, DB only stores; each UML diagram shows one view).</span></li>
+            <li><strong><bdi dir="ltr">Information Hiding</bdi>:</strong> <span class="ar-only">إخفاء تفاصيل التنفيذ الداخلي بجعل المتغيرات <code>private</code> مع واجهة ثابتة (مثل <code>first()</code> و <code>next()</code>) لتقليل أثر التغيير.</span><span class="en-only">Shield internal data structures with private members and stable public interfaces.</span></li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h3><span class="ar-only">بقية المبادئ العشرة في السلايدات (لا تخلط بينهم!)</span><span class="en-only">Remaining Core Design Principles (Ch 8)</span></h3>
+          <ul>
+            <li><strong><bdi dir="ltr">Divide &amp; Conquer</bdi> (P1):</strong> <span class="ar-only">تقسيم النظام الكبير لأجزاء صغيرة يسهل توزيعها وفهمها (نظام ← أنظمة فرعية ← حزم ← كلاسات ← دوال).</span><span class="en-only">Split large systems into subsystems → packages → classes → methods so teams work independently.</span></li>
+            <li><strong><bdi dir="ltr">KISS (Keep It Simple &amp; Stupid)</bdi>:</strong> <span class="ar-only">اختر التصميم الأبسط والأوضح دائما؛ في <bdi dir="ltr">OO</bdi> نفضل «كائنات بسيطة» (<bdi dir="ltr">Stupid Objects</bdi>) بدل كائنات متضخمة ومعقدة.</span><span class="en-only">Favor simple, straightforward designs and focused "stupid objects".</span></li>
+            <li><strong><bdi dir="ltr">High Abstraction</bdi> (P4):</strong> <span class="ar-only">ارفع مستوى التجريد لتأجيل التفاصيل غير الضرورية وتقليل التعقيد (التجريد الجيد يحقق <bdi dir="ltr">Information Hiding</bdi>).</span><span class="en-only">Keep abstraction high to hide/defer low-level details and reduce complexity.</span></li>
+            <li><strong><bdi dir="ltr">Increase Reusability (P5) vs Reuse Existing Code (P6)</bdi>:</strong> <span class="ar-only"><strong>P5</strong> تصمم مكونات عامة فيها <bdi dir="ltr">Hooks</bdi> لإعادة استخدامها لاحقا؛ <strong>P6</strong> تعيد استخدام كود وتصاميم موجودة فعلا. <strong>فخ شريحة 20:</strong> النسخ واللصق (<bdi dir="ltr">Cloning</bdi>) <strong>ليس</strong> إعادة استخدام (<bdi dir="ltr">Reuse</bdi>) لأن أي خطأ لازم تصلحه في كل النسخ المنسوخة!</span><span class="en-only"><strong>P5</strong> designs general components with hooks for future reuse; <strong>P6</strong> actively reuses existing designs/code. <strong>Slide 20 Trap:</strong> Copy-paste <strong>Cloning is NOT reuse</strong> — fixing a bug requires editing every clone!</span></li>
+            <li><strong><bdi dir="ltr">Design for Change / Flexibility</bdi> (P7):</strong> <span class="ar-only">توقع تغيرات المستقبل ولا تكتب قيما ثابتة (<bdi dir="ltr">No hard-coding</bdi>) واترك الخيارات مفتوحة للتعديل.</span><span class="en-only">Anticipate future changes, avoid hard-coding, and keep options open.</span></li>
+            <li><strong><bdi dir="ltr">Anticipate Obsolescence</bdi> (P8):</strong> <span class="ar-only">تجنب الإصدارات المبكرة (<bdi dir="ltr">Early releases</bdi>) والمكتبات غير الموثقة أو التابعة لشركة واحدة؛ استخدم معايير مدعومة من عدة جهات.</span><span class="en-only">Avoid early tech releases, undocumented features, and single-vendor lock-in; prefer multi-vendor standards.</span></li>
+            <li><strong><bdi dir="ltr">Design for Portability (P9) &amp; Testability (P10)</bdi>:</strong> <span class="ar-only"><strong>P9</strong>: يعمل على عدة منصات (تجنب مكتبات خاصة بـ Windows فقط). <strong>P10</strong>: تصميم الكود بحيث يمكن اختباره آليا بدون الواجهة الرسومية (<bdi dir="ltr">bypassing GUI</bdi>، مثل وضع <code>main()</code> أو اختبارات وحدة لكل كلاس).</span><span class="en-only"><strong>P9</strong>: Avoid OS-specific APIs (e.g., Windows-only libs). <strong>P10</strong>: Make logic automatable bypassing the GUI (e.g., driver <code>main()</code> / unit tests).</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <table class="swiss-table" style="margin-top:14px;">
+        <thead>
+          <tr>
+            <th><span class="ar-only">المبدآن المتشابهان (لا تخلط بينهم!)</span><span class="en-only">Confused Pair (Do NOT Mix Up!)</span></th>
+            <th><span class="ar-only">الفرق الحاسم في الاختبار</span><span class="en-only">Decisive Exam Distinction</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><bdi dir="ltr">High Cohesion</bdi> vs <bdi dir="ltr">Low Coupling</bdi></strong></td>
+            <td><span class="ar-only"><strong>Cohesion</strong> = <em>داخل</em> الموديول الواحد (7 أنواع: <bdi dir="ltr">Functional, Layer, Communicational, Sequential, Procedural, Temporal, Utility</bdi>). <strong>Coupling</strong> = <em>بين</em> موديولين مختلفين (9 أنواع من الأسوأ للأفضل: <bdi dir="ltr">Content, Common, Control, Stamp, Data, Routine Call, Type Use, Inclusion/Import, External</bdi>).</span><span class="en-only"><strong>Cohesion</strong> = <em>inside</em> one module (7 types: Functional → Utility). <strong>Coupling</strong> = <em>between</em> modules (9 types: Content, Common, Control, Stamp, Data, Routine Call, Type Use, Inclusion/Import, External).</span></td>
+          </tr>
+          <tr>
+            <td><strong><bdi dir="ltr">Information Hiding</bdi> vs <bdi dir="ltr">Separation of Concerns</bdi></strong></td>
+            <td><span class="ar-only"><strong>Information Hiding</strong> يخفي تفاصيل البيانات الداخلية بـ <code>private</code> وواجهة ثابتة لتقليل أثر التغيير. <strong>Separation of Concerns</strong> يفصل المسؤوليات المختلفة عن بعضها (واجهة GUI لوحدها، وقاعدة البيانات لوحدها).</span><span class="en-only"><strong>Information Hiding</strong> shields internal implementation behind private members + stable interface. <strong>Separation of Concerns</strong> isolates distinct aspects/responsibilities (GUI vs DB; Class vs Sequence diagrams).</span></td>
+          </tr>
+          <tr>
+            <td><strong><bdi dir="ltr">Design for Portability</bdi> vs <bdi dir="ltr">Anticipate Obsolescence</bdi></strong></td>
+            <td><span class="ar-only"><strong>Portability (P9)</strong> = تشغيل البرنامج على عدة أنظمة/منصات (لا تعتمد على مكتبة Windows فقط). <strong>Obsolescence (P8)</strong> = الحماية من تقادم التقنية مستقبلا (لا تستخدم تقنية تجريبية أو شركة واحدة غير مضمونة).</span><span class="en-only"><strong>Portability (P9)</strong> = run across multiple platforms (avoid OS-locked libs). <strong>Obsolescence (P8)</strong> = guard against tech dying out (avoid early releases / undocumented single-vendor APIs).</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ================================================================
+         SECTION 3: DOMAIN MODELING & UML CLASS DIAGRAMS
+         ================================================================ -->
+    <section class="sec-card" id="sec-domain">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">03</span>
+          <h2>
+            <span class="ar-only">نمذجة المجال ومخطط الكلاسات (<bdi dir="ltr">UML Class Diagram</bdi>)</span>
+            <span class="en-only">Domain Modeling &amp; UML Class Diagram Relationships</span>
+          </h2>
+        </div>
+      </div>
+
+      <p class="prose-long">
+        <span class="ar-only">
+          مثل قصة العميان الأربعة والفيل (كل واحد يصف الجزء اللي لمسه)، الفريق والعميل يحتاجون <strong>نموذج مجال (<bdi dir="ltr">Domain Model</bdi>)</strong> يوحد الفهم عبر 5 خطوات: (1) جمع معلومات المجال، (2) عصف ذهني (<bdi dir="ltr">Brainstorming</bdi>)، (3) تصنيف النتائج، (4) رسمها كـ <bdi dir="ltr">UML Class Diagram</bdi> <strong>بدون عمليات/دوال</strong>، (5) المراجعة والتفتيش.
+        </span>
+        <span class="en-only">
+          Like the four blind men perceiving an elephant, teams build a Domain Model in 5 steps: Collect domain info → Brainstorm → Classify → Visualize as a UML Class Diagram (WITHOUT operations) → Review.
+        </span>
+      </p>
+
+      <table class="swiss-table">
+        <thead>
+          <tr>
+            <th><span class="ar-only">العلاقة</span><span class="en-only">Relationship</span></th>
+            <th><span class="ar-only">الرمز</span><span class="en-only">Notation</span></th>
+            <th><span class="ar-only">المعنى وقاعدة الاختبار</span><span class="en-only">Meaning &amp; Exam Rule</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><bdi dir="ltr">Association</bdi></strong></td>
+            <td><code>───</code></td>
+            <td><span class="ar-only">علاقة عامة بين كلاسين مع أدوار وتعددية (<bdi dir="ltr">Multiplicity: 1, 0..1, 1..*, *</bdi>) مثل <bdi dir="ltr">Student ─── Course (enroll)</bdi>.</span><span class="en-only">General link with roles &amp; multiplicities (e.g., Student enrolls in Course).</span></td>
+          </tr>
+          <tr>
+            <td><strong><bdi dir="ltr">Inheritance</bdi></strong></td>
+            <td><code>──▷</code></td>
+            <td><span class="ar-only">علاقة "هو نوع من" (<bdi dir="ltr">is-a</bdi>) — المثلث المفرغ يشير دايم للأب (<bdi dir="ltr">Superclass</bdi>)، والابن يرث الصفات والدوال ويدعم <bdi dir="ltr">Polymorphism</bdi>.</span><span class="en-only">"is-a" generalization; hollow triangle points to Superclass; supports Polymorphism.</span></td>
+          </tr>
+          <tr>
+            <td><strong><bdi dir="ltr">Aggregation</bdi></strong></td>
+            <td><code>──◇</code></td>
+            <td><span class="ar-only">علاقة جزء-من-كل <strong>ضعيفة</strong> (<bdi dir="ltr">has-a</bdi>) — المعين المفرغ عند <strong>الكل (<bdi dir="ltr">Whole</bdi>)</strong>؛ لو انحذف الكل يبقى الجزء موجودا (مثل: الفريق ◇── اللاعب).</span><span class="en-only">Weak whole-part ("has-a"); hollow diamond at WHOLE; part survives without whole.</span></td>
+          </tr>
+          <tr>
+            <td><strong><bdi dir="ltr">Composition</bdi></strong></td>
+            <td><code>──◆</code></td>
+            <td><span class="ar-only">علاقة جزء-من-كل <strong>قوية</strong> — المعين الممتلئ الأسود عند <strong>الكل (<bdi dir="ltr">Whole</bdi>)</strong>؛ إذا انحذف الكل يموت الجزء معه (مثل: الكتاب ◆── الفصل، البيت ◆── الغرفة).</span><span class="en-only">Strong lifecycle ownership; filled diamond at WHOLE; if whole is destroyed, part dies too.</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="intuition-panel" style="margin-top:14px;">
+        <span class="ar-only"><strong>قاعدة المعين في <bdi dir="ltr">UML</bdi>:</strong> المعين يكون دايم ملاصق للكل (<bdi dir="ltr">Whole</bdi>): معين مفرغ (<bdi dir="ltr">◇ Aggregation</bdi>) يعني استقلالية دورة حياة الجزء، ومعين ممتلئ (<bdi dir="ltr">◆ Composition</bdi>) يعني ارتباط مصير الجزء بحياة الكل (<bdi dir="ltr">Cascade Delete</bdi>).</span>
+        <span class="en-only"><strong>UML Diamond Rule:</strong> The diamond always touches the Whole: hollow diamond (Aggregation ◇) = independent part lifecycle; filled diamond (Composition ◆) = dependent lifecycle (deleting the whole destroys the part).</span>
+      </div>
+
+      <div class="self-explain">
+        <strong><span class="ar-only">🧠 سؤال فهم ذاتي:</span><span class="en-only">🧠 Self-Explanation Prompt:</span></strong>
+        <span class="ar-only">ليش نسمي العلاقة بين <bdi dir="ltr">Order</bdi> و <bdi dir="ltr">OrderLineItem</bdi> علاقة <bdi dir="ltr">Composition ◆</bdi> وليس <bdi dir="ltr">Aggregation ◇</bdi>؟</span>
+        <span class="en-only">Why is Order ◆── OrderLineItem modeled as Composition rather than Aggregation?</span>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn" data-reveal-target="se-ch08-why"><span class="ar-only">اكشف السبب</span><span class="en-only">Reveal Reasoning</span></button>
+        </div>
+        <div class="self-explain-ans" id="se-ch08-why" hidden>
+          <span class="ar-only">لأن بند الفاتورة (<bdi dir="ltr">OrderLineItem</bdi>) ما له معنى ولا وجود مستقل لو ألغينا الطلب (<bdi dir="ltr">Order</bdi>) نفسه — بعكس المنتج (<bdi dir="ltr">Product</bdi>) اللي يبقى بالمخزن حتى لو انلغى الطلب!</span>
+          <span class="en-only">An OrderLineItem cannot exist meaningfully once its parent Order is deleted — unlike a Product, which continues existing in inventory.</span>
+        </div>
+      </div>
+      <figure class="sub-card" style="margin:16px 0 0; padding:14px;">
+        <svg viewBox="0 0 820 230" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; display:block;" font-family="ui-monospace, monospace">
+          <defs>
+            <marker id="f8-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cobalt)"/></marker>
+          </defs>
+          <!-- Left: Architectural Styles Plate -->
+          <rect x="4" y="4" width="400" height="222" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="204" y="23" text-anchor="middle" fill="var(--cobalt)" font-size="11" font-weight="800">4 CORE ARCHITECTURAL STYLES</text>
+          <!-- 3-Tier -->
+          <rect x="18" y="36" width="176" height="82" rx="4" fill="var(--bg-sheet)" stroke="var(--border)"/>
+          <text x="106" y="51" text-anchor="middle" fill="var(--cobalt)" font-size="9.5" font-weight="800">3-Tier / Layered</text>
+          <rect x="34" y="57" width="144" height="16" rx="2" fill="var(--cobalt-soft)" stroke="var(--cobalt)"/><text x="106" y="68" text-anchor="middle" fill="var(--ink)" font-size="8.2">Presentation (UI)</text>
+          <rect x="34" y="76" width="144" height="16" rx="2" fill="var(--emerald-soft)" stroke="var(--emerald)"/><text x="106" y="87" text-anchor="middle" fill="var(--ink)" font-size="8.2">Business Logic</text>
+          <rect x="34" y="95" width="144" height="16" rx="2" fill="var(--amber-soft)" stroke="var(--amber)"/><text x="106" y="106" text-anchor="middle" fill="var(--ink)" font-size="8.2">Database Layer</text>
+          <!-- Pipe-and-Filter -->
+          <rect x="208" y="36" width="184" height="82" rx="4" fill="var(--bg-sheet)" stroke="var(--border)"/>
+          <text x="300" y="51" text-anchor="middle" fill="var(--emerald)" font-size="9.5" font-weight="800">Pipe-and-Filter</text>
+          <rect x="218" y="68" width="42" height="28" rx="3" fill="var(--emerald-soft)" stroke="var(--emerald)"/><text x="239" y="85" text-anchor="middle" fill="var(--ink)" font-size="8.5">F1</text>
+          <line x1="260" y1="82" x2="278" y2="82" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#f8-arr)"/>
+          <rect x="280" y="68" width="42" height="28" rx="3" fill="var(--emerald-soft)" stroke="var(--emerald)"/><text x="301" y="85" text-anchor="middle" fill="var(--ink)" font-size="8.5">F2</text>
+          <line x1="322" y1="82" x2="340" y2="82" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#f8-arr)"/>
+          <rect x="342" y="68" width="42" height="28" rx="3" fill="var(--emerald-soft)" stroke="var(--emerald)"/><text x="363" y="85" text-anchor="middle" fill="var(--ink)" font-size="8.5">F3</text>
+          <!-- Client-Server -->
+          <rect x="18" y="128" width="176" height="84" rx="4" fill="var(--bg-sheet)" stroke="var(--border)"/>
+          <text x="106" y="143" text-anchor="middle" fill="var(--amber)" font-size="9.5" font-weight="800">Client-Server</text>
+          <rect x="28" y="158" width="54" height="32" rx="3" fill="var(--amber-soft)" stroke="var(--amber)"/><text x="55" y="177" text-anchor="middle" fill="var(--ink)" font-size="8.5">Client</text>
+          <line x1="82" y1="174" x2="128" y2="174" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#f8-arr)"/>
+          <rect x="130" y="158" width="54" height="32" rx="3" fill="var(--cobalt-soft)" stroke="var(--cobalt)"/><text x="157" y="177" text-anchor="middle" fill="var(--ink)" font-size="8.5">Server</text>
+          <!-- Event-Driven -->
+          <rect x="208" y="128" width="184" height="84" rx="4" fill="var(--bg-sheet)" stroke="var(--border)"/>
+          <text x="300" y="143" text-anchor="middle" fill="var(--vermilion)" font-size="9.5" font-weight="800">Event-Driven</text>
+          <rect x="216" y="152" width="44" height="22" rx="3" fill="var(--bg-card)" stroke="var(--vermilion)"/><text x="238" y="166" text-anchor="middle" fill="var(--ink)" font-size="7.8">Pub</text>
+          <line x1="260" y1="163" x2="274" y2="163" stroke="var(--cobalt)" stroke-width="1.5" marker-end="url(#f8-arr)"/>
+          <rect x="276" y="152" width="48" height="22" rx="10" fill="var(--vermilion-soft)" stroke="var(--vermilion)"/><text x="300" y="166" text-anchor="middle" fill="var(--vermilion)" font-size="7.8" font-weight="700">Bus</text>
+          <line x1="324" y1="160" x2="340" y2="156" stroke="var(--cobalt)" stroke-width="1.4" marker-end="url(#f8-arr)"/>
+          <line x1="324" y1="166" x2="340" y2="180" stroke="var(--cobalt)" stroke-width="1.4" marker-end="url(#f8-arr)"/>
+          <rect x="342" y="146" width="42" height="18" rx="3" fill="var(--emerald-soft)" stroke="var(--emerald)"/><text x="363" y="158" text-anchor="middle" fill="var(--ink)" font-size="7.5">Sub1</text>
+          <rect x="342" y="172" width="42" height="18" rx="3" fill="var(--emerald-soft)" stroke="var(--emerald)"/><text x="363" y="184" text-anchor="middle" fill="var(--ink)" font-size="7.5">Sub2</text>
+
+          <!-- Right: UML Class Relationships Cheat Plate (Real Compartmented Class Boxes!) -->
+          <rect x="416" y="4" width="400" height="222" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="616" y="22" text-anchor="middle" fill="var(--vermilion)" font-size="10.8" font-weight="800">UML 2.5 CLASS RELATIONSHIPS (WITH COMPARTMENTS)</text>
+          <!-- Row 1: Inheritance -->
+          <rect x="428" y="34" width="78" height="36" rx="2" fill="var(--bg-sheet)" stroke="var(--emerald)" stroke-width="1.5"/>
+          <line x1="428" y1="50" x2="506" y2="50" stroke="var(--emerald)"/><text x="467" y="45" text-anchor="middle" fill="var(--ink)" font-size="8.8" font-weight="800">User</text><text x="434" y="63" fill="var(--ink-muted)" font-size="7.6">-uid:Str</text>
+          <polygon points="508,52 522,45 522,59" fill="var(--bg-sheet)" stroke="var(--emerald)" stroke-width="1.8"/>
+          <line x1="522" y1="52" x2="606" y2="52" stroke="var(--emerald)" stroke-width="2"/>
+          <text x="564" y="45" text-anchor="middle" fill="var(--emerald)" font-size="8.2" font-weight="800">Inheritance</text>
+          <rect x="608" y="34" width="84" height="36" rx="2" fill="var(--bg-sheet)" stroke="var(--emerald)" stroke-width="1.5"/>
+          <line x1="608" y1="50" x2="692" y2="50" stroke="var(--emerald)"/><text x="650" y="45" text-anchor="middle" fill="var(--ink)" font-size="8.8" font-weight="800">StaffUser</text><text x="614" y="63" fill="var(--ink-muted)" font-size="7.6">-dept:Str</text>
+          <text x="702" y="55" fill="var(--emerald)" font-size="8.5" font-weight="700">is-a (N/A)</text>
+
+          <!-- Row 2: Composition -->
+          <rect x="428" y="80" width="78" height="36" rx="2" fill="var(--bg-sheet)" stroke="var(--vermilion)" stroke-width="1.5"/>
+          <line x1="428" y1="96" x2="506" y2="96" stroke="var(--vermilion)"/><text x="467" y="91" text-anchor="middle" fill="var(--ink)" font-size="8.8" font-weight="800">Book</text><text x="434" y="109" fill="var(--ink-muted)" font-size="7.6">-isbn:Str</text>
+          <polygon points="508,98 520,91 532,98 520,105" fill="var(--vermilion)" stroke="var(--vermilion)" stroke-width="1.6"/>
+          <line x1="532" y1="98" x2="606" y2="98" stroke="var(--vermilion)" stroke-width="2"/>
+          <text x="536" y="91" fill="var(--vermilion)" font-size="8" font-weight="800">1</text>
+          <text x="602" y="91" text-anchor="end" fill="var(--vermilion)" font-size="8" font-weight="800">1..*</text>
+          <rect x="608" y="80" width="84" height="36" rx="2" fill="var(--bg-sheet)" stroke="var(--vermilion)" stroke-width="1.5"/>
+          <line x1="608" y1="96" x2="692" y2="96" stroke="var(--vermilion)"/><text x="650" y="91" text-anchor="middle" fill="var(--ink)" font-size="8.8" font-weight="800">Chapter</text><text x="614" y="109" fill="var(--ink-muted)" font-size="7.6">-num:int</text>
+          <text x="702" y="101" fill="var(--vermilion)" font-size="8.4" font-weight="700">Composition ◆</text>
+
+          <!-- Row 3: Aggregation -->
+          <rect x="428" y="126" width="78" height="36" rx="2" fill="var(--bg-sheet)" stroke="var(--amber)" stroke-width="1.5"/>
+          <line x1="428" y1="142" x2="506" y2="142" stroke="var(--amber)"/><text x="467" y="137" text-anchor="middle" fill="var(--ink)" font-size="8.8" font-weight="800">Team</text><text x="434" y="155" fill="var(--ink-muted)" font-size="7.6">-name:Str</text>
+          <polygon points="508,144 520,137 532,144 520,151" fill="var(--bg-sheet)" stroke="var(--amber)" stroke-width="1.8"/>
+          <line x1="532" y1="144" x2="606" y2="144" stroke="var(--amber)" stroke-width="2"/>
+          <text x="536" y="137" fill="var(--amber)" font-size="8" font-weight="800">1</text>
+          <text x="602" y="137" text-anchor="end" fill="var(--amber)" font-size="8" font-weight="800">0..*</text>
+          <rect x="608" y="126" width="84" height="36" rx="2" fill="var(--bg-sheet)" stroke="var(--amber)" stroke-width="1.5"/>
+          <line x1="608" y1="142" x2="692" y2="142" stroke="var(--amber)"/><text x="650" y="137" text-anchor="middle" fill="var(--ink)" font-size="8.8" font-weight="800">Player</text><text x="614" y="155" fill="var(--ink-muted)" font-size="7.6">-pos:Str</text>
+          <text x="702" y="147" fill="var(--amber)" font-size="8.4" font-weight="700">Aggregation ◇</text>
+
+          <!-- Row 4: Association -->
+          <rect x="428" y="174" width="78" height="36" rx="2" fill="var(--bg-sheet)" stroke="var(--cobalt)" stroke-width="1.5"/>
+          <line x1="428" y1="190" x2="506" y2="190" stroke="var(--cobalt)"/><text x="467" y="185" text-anchor="middle" fill="var(--ink)" font-size="8.8" font-weight="800">Student</text><text x="434" y="203" fill="var(--ink-muted)" font-size="7.6">-gpa:dbl</text>
+          <line x1="506" y1="192" x2="608" y2="192" stroke="var(--cobalt)" stroke-width="2"/>
+          <text x="512" y="185" fill="var(--cobalt)" font-size="8" font-weight="800">0..*</text>
+          <text x="602" y="185" text-anchor="end" fill="var(--cobalt)" font-size="8" font-weight="800">0..*</text>
+          <rect x="608" y="174" width="84" height="36" rx="2" fill="var(--bg-sheet)" stroke="var(--cobalt)" stroke-width="1.5"/>
+          <line x1="608" y1="190" x2="692" y2="190" stroke="var(--cobalt)"/><text x="650" y="185" text-anchor="middle" fill="var(--ink)" font-size="8.8" font-weight="800">Course</text><text x="614" y="203" fill="var(--ink-muted)" font-size="7.6">-code:Str</text>
+          <text x="702" y="195" fill="var(--cobalt)" font-size="8.4" font-weight="700">Association</text>
+        </svg>
+        <figcaption style="margin-top:8px; font-size:0.84rem; color:var(--ink-muted);">
+          <span class="ar-only">لوحة الأنماط المعمارية الأربعة + مرجع علاقات <bdi dir="ltr">UML Class</bdi> (الوراثة <code>◁──</code>، التركيب الممتلئ <code>◆──</code>، التجميع المفرغ <code>◇──</code>، والارتباط مع التعددية).</span>
+          <span class="en-only">Visual reference for the 4 core architectural styles and UML Class Diagram relationships (Inheritance, Composition ◆, Aggregation ◇, Association + Multiplicity).</span>
+        </figcaption>
+      </figure>
+
+      <!-- LECTURES 4 & 5 HIGH-YIELD: Class vs Attribute, Object vs Instance, 2 Inheritance Tests, Hair vs Heart, Coupling Ladder -->
+      <div class="sub-card" style="margin-top:16px; border-inline-start:4px solid var(--cobalt);">
+        <div class="rule30-strip" style="margin-top:0; margin-bottom:8px;">
+          <span class="pill-priority">📌 <span class="ar-only">أسئلة مضمونة من المحاضرتين 4 و 5</span><span class="en-only">High Yield — Recorded Lectures 4 &amp; 5</span></span>
+        </div>
+        <h3><span class="ar-only">قواعد حسم <bdi dir="ltr">Domain Class Diagrams</bdi> في الاختبار</span><span class="en-only">Domain Class Diagram Decision Rules</span></h3>
+        <div class="grid-2">
+          <ul>
+            <li><span class="ar-only"><strong>كلاس ولا خاصية (<bdi dir="ltr">Class vs. Attribute</bdi>)؟</strong> اختبرها بسؤال عملي: لو قيمة تُكتب من الكيبورد كـ نص/رقم مفرد (مثل <code>name</code> أو <code>seatCount</code>) ← <strong>خاصية</strong>. لو لها بيانات وسلوك مستقل وتنشئها بـ <code>new</code> في الذاكرة ← <strong>كلاس</strong>! (ونفس القاعدة تفرق بين <code>Object</code> المفاهيمي و <code>Instance</code> بالرام وقت التشغيل).</span><span class="en-only"><strong>Class vs. Attribute:</strong> Single value typed at keyboard (<code>name</code>, <code>numSeats</code>) → <strong>Attribute</strong>. Independent data/lifecycle built via <code>new</code> → <strong>Class</strong>. (Also distinguishes conceptual <strong>Object</strong> from runtime RAM <strong>Instance</strong>.)</span></li>
+            <li><span class="ar-only"><strong>اختبارا الوراثة الإلزاميان:</strong> (1) اختبار <code>is-a</code> بالاتجاه الصحيح (السيارة مركبة ✓، المركبة سيارة ✗). (2) اختبار <strong>المطابقة (<bdi dir="ltr">Conformance</bdi>)</strong>: لازم كل صفات ودوال الأب تنطبق صح على الابن!</span><span class="en-only"><strong>2 Mandatory Inheritance Tests:</strong> (1) Directional <code>is-a</code> test, AND (2) <strong>Conformance test</strong> — every parent property/method must validly apply to the child.</span></li>
+            <li><span class="ar-only"><strong>ترقية العلاقة لكلاس:</strong> لو العلاقة نفسها تحمل بيانات (مثل تاريخ بدء صداقة <code>Friendship</code> أو حالة تسليم <code>SnapDelivery</code>)، رقّيها إلى <strong>كلاس مستقل</strong>!</span><span class="en-only"><strong>Promoting Relationships to Classes:</strong> If a link carries its own data (e.g., <code>Friendship</code> since-date, <code>SnapDelivery</code> status), promote it to a class!</span></li>
+          </ul>
+          <ul>
+            <li><span class="ar-only"><strong>الشعر (<bdi dir="ltr">Aggregation ◇</bdi>) مقابل القلب (<bdi dir="ltr">Composition ◆</bdi>):</strong> قصّ الشعر يعيش لحاله = تجميع ضعيف (<code>◇</code>). شيل القلب يموت الكائن = تركيب قوي (<code>◆</code>). سلم الترابط (<bdi dir="ltr">Coupling</bdi>): <code>Association &lt; Aggregation &lt; Composition</code>.</span><span class="en-only"><strong>Hair (◇) vs. Heart (◆):</strong> Cut hair survives alone (Aggregation <code>◇</code>); remove the heart and the whole dies (Composition <code>◆</code>). Coupling ladder: <code>Association &lt; Aggregation &lt; Composition</code>.</span></li>
+            <li><span class="ar-only"><strong>الكلاس المجرد والتعداد (<bdi dir="ltr">Abstract &amp; Enum</bdi>):</strong> الكلاس المجرد اسمه <em>مائل (italic)</em>، والقيم الثابتة نضعها في <code>«enumeration»</code> (مثل <code>OrderStatus</code>، <code>UserState</code>). الأسماء دايم <strong>مفردة</strong>، وفضّل عرض <strong>دوال الخدمة (<bdi dir="ltr">Service Methods</bdi>)</strong> فقط بدون Getters/Setters/Constructors.</span><span class="en-only"><strong>Abstract &amp; Enum:</strong> Abstract class names are <em>italicized</em>; fixed sets use <code>«enumeration»</code> (<code>OrderStatus</code>, <code>MediaType</code>). Use <strong>singular nouns</strong> and prefer <strong>Service Methods only</strong> (omit boilerplate getters/setters).</span></li>
+            <li><span class="ar-only"><strong>فحص نطق التعددية (<bdi dir="ltr">Multiplicity</bdi>):</strong> اقرأ العلاقة بصوت عالي بالاتجاهين! مثال: <code>Order 1 ── 0..1 Payment</code> (الطلب الواحد ممكن يكون غير مدفوع بعد <code>0</code> أو مدفوع مرة <code>1</code>).</span><span class="en-only"><strong>Multiplicity Verbalization:</strong> Read BOTH directions aloud! E.g., <code>Order 1 ── 0..1 Payment</code> (an order may have 0 or 1 payment).</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+<!-- LIVING UML DOMAIN CLASS BUILDER -->
+    <section class="sec-card" id="sec-uml-builder">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">LAB</span>
+          <h2>
+            <span class="ar-only">ارسم مخطط الكلاسات بيدك (<bdi dir="ltr">Build &amp; Connect Class Studio</bdi>)</span>
+            <span class="en-only">Build &amp; Connect Domain Class Studio (Library Model)</span>
+          </h2>
+        </div>
+      </div>
+      <div id="uml-builder-ch08"></div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 4: INTERACTIVE SIMULATOR (SIM-CH08)
+         ================================================================ -->
+    <section class="sec-card" id="sec-sim">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">04</span>
+          <h2>
+            <span class="ar-only">محاكي علاقات مخطط الكلاسات (<bdi dir="ltr">UML Class</bdi>) ومراجع المعمارية</span>
+            <span class="en-only">Interactive UML Class Relationship &amp; Architecture Auditor</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="pretrain-card">
+        <div class="pretrain-title"><span class="ar-only">⏱️ بطاقة التهيئة السريعة (60 ثانية قبل المحاكي)</span><span class="en-only">⏱️ 60-Second Pre-Training Card</span></div>
+        <p style="margin:0;">
+          <span class="ar-only">في كل سيناريو عندك كلاسين (<bdi dir="ltr">Left</bdi> و <bdi dir="ltr">Right</bdi>) وسؤال تصميم معماري. في <strong>ورني أول</strong> تشوف الرمز الصحيح للرابط والتعددية؛ وفي <strong>جرب بيدك</strong> تختار نوع علاقة <bdi dir="ltr">UML</bdi>، التعددية، والنمط المعماري أو المبدأ — واللوحة ترسم السهم على طول!</span>
+          <span class="en-only">Each round presents two domain classes plus an architecture/principle scenario. Watch Demo steps through the UML connector and multiplicity; Run Yourself lets you pick the relationship, multiplicity, and architectural style with live SVG drawing.</span>
+        </p>
+        <div class="legend-chips">
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--cobalt);"></span><code>───</code> Association</span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--emerald);"></span><code>──▷</code> Inheritance</span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--amber);"></span><code>◇──</code> Aggregation</span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--vermilion);"></span><code>◆──</code> Composition</span>
+        </div>
+      </div>
+
+      <div class="sim-shell" id="ch08-sim">
+        <div class="sim-toolbar">
+          <div class="sim-btn-row">
+            <button type="button" class="btn btn-primary" id="ch08-mode-demo" aria-pressed="true"><span class="ar-only">👁️ ورني أول</span><span class="en-only">👁️ Watch Demo</span></button>
+            <button type="button" class="btn" id="ch08-mode-diy" aria-pressed="false"><span class="ar-only">✍️ جرب بيدك</span><span class="en-only">✍️ Run Yourself</span></button>
+            <button type="button" class="btn" id="ch08-random"><span class="ar-only">🎲 مثال عشوائي</span><span class="en-only">🎲 Random</span></button>
+          </div>
+          <div class="sim-btn-row" id="ch08-demo-controls">
+            <button type="button" class="btn" id="ch08-prev"><span class="ar-only">السابق</span><span class="en-only">Prev</span></button>
+            <span id="ch08-step-badge" style="font-family:var(--font-mono);font-size:0.84rem;">1 / 2</span>
+            <button type="button" class="btn btn-primary" id="ch08-next"><span class="ar-only">الخطوة التالية</span><span class="en-only">Next Step</span></button>
+          </div>
+        </div>
+
+        <div class="sim-stage">
+          <div id="ch08-scenario-box" class="sub-card" style="margin-bottom:14px;"></div>
+          <svg id="ch08-svg" class="uml-canvas interactive-svg" viewBox="0 0 820 240" role="img" aria-label="UML Class Diagram Canvas"></svg>
+
+          <div id="ch08-diy-panel" class="exam-paper" hidden>
+            <div class="exam-paper-head">
+              <span><span class="ar-only">ورقة بناء مخطط الكلاسات ومراجعة التصميم</span><span class="en-only">UML Class &amp; Design Audit Worksheet</span></span>
+              <span id="ch08-diy-score" style="font-family:var(--font-mono);"></span>
+            </div>
+            <div class="grid-3">
+              <div>
+                <label for="ch08-ans-rel" style="display:block;font-weight:700;margin-bottom:6px;"><span class="ar-only">1. علاقة UML (المعين/المثلث على اليسار):</span><span class="en-only">1. UML Relationship (Whole/Parent on Left):</span></label>
+                <select id="ch08-ans-rel" style="width:100%;">
+                  <option value="">-- اختر / Select --</option>
+                  <option value="association">Association (───)</option>
+                  <option value="inheritance">Inheritance (◁──)</option>
+                  <option value="aggregation">Aggregation (◇──)</option>
+                  <option value="composition">Composition (◆──)</option>
+                </select>
+              </div>
+              <div>
+                <label for="ch08-ans-mult" style="display:block;font-weight:700;margin-bottom:6px;"><span class="ar-only">2. التعددية (<bdi dir="ltr">Left : Right</bdi>):</span><span class="en-only">2. Multiplicity (Left : Right):</span></label>
+                <select id="ch08-ans-mult" style="width:100%;">
+                  <option value="">-- اختر / Select --</option>
+                  <option value="1 : 1..*">1 : 1..*</option>
+                  <option value="0..* : 0..*">0..* : 0..*</option>
+                  <option value="1 : 0..*">1 : 0..*</option>
+                  <option value="N/A (is-a)">N/A (Inheritance is-a)</option>
+                </select>
+              </div>
+              <div>
+                <label for="ch08-ans-arch" style="display:block;font-weight:700;margin-bottom:6px;"><span class="ar-only">3. النمط المعماري / المبدأ:</span><span class="en-only">3. Architectural Style / Principle:</span></label>
+                <select id="ch08-ans-arch" style="width:100%;">
+                  <option value="">-- اختر / Select --</option>
+                  <option value="Pipe-and-Filter">Pipe-and-Filter</option>
+                  <option value="3-Tier">3-Tier / Layered</option>
+                  <option value="Event-Driven">Event-Driven</option>
+                  <option value="Information Hiding">Information Hiding</option>
+                </select>
+              </div>
+            </div>
+            <div class="sim-btn-row" style="margin-top:12px;">
+              <button type="button" class="btn btn-primary" id="ch08-check"><span class="ar-only">تحقق وارسم العلاقة</span><span class="en-only">Check &amp; Render</span></button>
+              <button type="button" class="btn" id="ch08-reveal"><span class="ar-only">اكشف الحل</span><span class="en-only">Reveal</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-log" id="ch08-log"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 5: SINGLE-SLIDE TRAPS (#sec-traps, Rule 23)
+         ================================================================ -->
+    <section class="sec-card" id="sec-traps">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num is-trap">TRAPS</span>
+          <h2><span class="ar-only">فخاخ الشريحة الواحدة وحواشي السلايدات</span><span class="en-only">Single-Slide Traps &amp; Exam Footnotes</span></h2>
+        </div>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 1 — <bdi dir="ltr">Domain Model</bdi> لا يحتوي على دوال (<bdi dir="ltr">Operations</bdi>):</span><span class="en-only">Trap 1 — Domain Model Omits Operations:</span></strong>
+        <span class="ar-only">السلايد 11 من فصل 5 ينص صراحة: نموذج المجال يمثل بـ <bdi dir="ltr">UML Class Diagram</bdi> <strong>بدون إظهار العمليات (<bdi dir="ltr">without showing the operations</bdi>)</strong>؛ العمليات نضيفها لاحقا في الـ <bdi dir="ltr">Design Class Diagram</bdi>.</span>
+        <span class="en-only">Slide 11 states explicitly: Domain models are UML Class Diagrams WITHOUT operations (operations are added later in Design Class Diagrams).</span>
+      </div>
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 2 — لا تجمع العصف الذهني والرسم في نفس اللحظة:</span><span class="en-only">Trap 2 — Never Brainstorm and Draw Simultaneously:</span></strong>
+        <span class="ar-only">السلايد 12 يحذر: العصف الذهني وتصنيف المفاهيم يصير أولا على السبورة، ثم يتولى عضو أو عضوان تحويلها إلى <bdi dir="ltr">UML Class Diagram</bdi>.</span>
+        <span class="en-only">Slide 12 warns: Do not brainstorm and draw UML simultaneously — classify concepts first, then convert to UML.</span>
+      </div>
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 3 — كلاس يجمع وظائف غير مترابطة = <bdi dir="ltr">Low Cohesion</bdi> (وليس <bdi dir="ltr">Coupling</bdi>):</span><span class="en-only">Trap 3 — Unrelated Methods Inside One Class = Low Cohesion:</span></strong>
+        <span class="ar-only"><bdi dir="ltr">Cohesion</bdi> يقيس الترابط <strong>داخل</strong> الموديول الواحد، أما <bdi dir="ltr">Coupling</bdi> فيقيس الاعتمادية <strong>بين</strong> موديولين مختلفين!</span>
+        <span class="en-only">Cohesion is intra-module relatedness; Coupling is inter-module dependency.</span>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 6: FLASHCARDS & PRACTICE MCQS (Rule 13)
+         ================================================================ -->
+    <section class="sec-card" id="sec-practice">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">05</span>
+          <h2><span class="ar-only">بطاقات المراجعة وأسئلة الاختبار</span><span class="en-only">Flashcards &amp; Practice Questions</span></h2>
+        </div>
+        <button type="button" class="btn" data-mark-mastered="ch08">
+          <span class="ar-only">✓ تم إتقان الفصل 08</span>
+          <span class="en-only">✓ Mark Ch 08 Mastered</span>
+        </button>
+      </div>
+
+      <div class="flashcard-grid" style="margin-bottom:20px;">
+        <div class="flashcard">
+          <div class="fc-front"><strong><bdi dir="ltr">Aggregation ◇</bdi> vs <bdi dir="ltr">Composition ◆</bdi></strong><div class="fc-hint"><span class="ar-only">اضغط للقلب</span><span class="en-only">Click to flip</span></div></div>
+          <div class="fc-back"><span class="ar-only">المعين دايم عند الكل. مفرغ (◇) = الجزء يعيش لحاله؛ ممتلئ (◆) = الجزء يموت مع الكل.</span><span class="en-only">Diamond at Whole. Hollow (◇) = independent part; Filled (◆) = part dies with whole.</span></div>
+        </div>
+        <div class="flashcard">
+          <div class="fc-front"><strong><span class="ar-only">معادلة <bdi dir="ltr">Perry &amp; Wolf</bdi> للمعمارية</span><span class="en-only">Perry &amp; Wolf Architecture Formula</span></strong><div class="fc-hint"><span class="ar-only">اضغط للقلب</span><span class="en-only">Click to flip</span></div></div>
+          <div class="fc-back"><span class="ar-only">{ Elements (What), Form (How), Rationale (Why) }.</span><span class="en-only">{ Elements (what), Form (how), Rationale (why) }.</span></div>
+        </div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">س1: نظام معالجة صور يمرر الصورة عبر سلسلة فلاتر مستقلة (تصغير ← إزالة ضوضاء ← حفظ). أنسب نمط معماري؟</span><span class="en-only">Q1: An image pipeline passes data through sequential filters (Resize → Denoise → Export). Best architectural style?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">أ) <bdi dir="ltr">Pipe-and-Filter</bdi> (نظام تحويلي <bdi dir="ltr">Transformational</bdi>)</span><span class="en-only">A) Pipe-and-Filter (Transformational)</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ب) <bdi dir="ltr">Event-Driven</bdi></span><span class="en-only">B) Event-Driven</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ج) <bdi dir="ltr">Desk Checking</bdi></span><span class="en-only">C) Desk Checking</span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">صح! الأنظمة التحويلية (<bdi dir="ltr">Transformational</bdi>) تناسبها معمارية <bdi dir="ltr">Pipe-and-Filter</bdi>.</span><span class="en-only">Correct! Transformational input-to-output pipelines map directly to Pipe-and-Filter.</span></div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">س2: جعل حقول الكلاس <code>private</code> وتوفير واجهة ثابتة (مثل <code>first()</code> و <code>next()</code>) يطبق مبدأ:</span><span class="en-only">Q2: Making class fields private and exposing a stable interface (e.g., first(), next()) applies:</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">أ) <bdi dir="ltr">High Coupling</bdi></span><span class="en-only">A) High Coupling</span></button>
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">ب) إخفاء المعلومات (<bdi dir="ltr">Information Hiding</bdi>)</span><span class="en-only">B) Information Hiding</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ج) <bdi dir="ltr">Waterfall</bdi></span><span class="en-only">C) Waterfall</span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">صح! إخفاء المعلومات يحمي بقية النظام من تغير هياكل البيانات الداخلية.</span><span class="en-only">Correct! Information Hiding shields clients from internal data-structure changes.</span></div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">س3: أي علاقة <bdi dir="ltr">UML</bdi> تمثل أن "الفصل (<bdi dir="ltr">Chapter</bdi>) لا يمكن أن يوجد بدون الكتاب (<bdi dir="ltr">Book</bdi>)"؟</span><span class="en-only">Q3: Which UML relationship models that a Chapter cannot exist without its Book?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">أ) <bdi dir="ltr">Aggregation</bdi> (معين مفرغ ◇)</span><span class="en-only">A) Aggregation (hollow diamond ◇)</span></button>
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">ب) <bdi dir="ltr">Composition</bdi> (معين ممتلئ ◆ عند <bdi dir="ltr">Book</bdi>)</span><span class="en-only">B) Composition (filled diamond ◆ at Book)</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ج) <bdi dir="ltr">Inheritance</bdi> (مثلث مفرغ ▷)</span><span class="en-only">C) Inheritance (hollow triangle ▷)</span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">صح! ارتباط دورة الحياة القوي يعني <bdi dir="ltr">Composition</bdi> مع معين ممتلئ أسود ملاصق للكل (<bdi dir="ltr">Book</bdi>).</span><span class="en-only">Correct! Strong lifecycle ownership = Composition with a filled diamond attached to Book.</span></div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>CPCS 351 · Chapter 03 · Topics 7–8 Synthesis</span>
+      <span><a href="ch01-object-interaction.html"><span class="ar-only">الفصل التالي: 04 · مخططات التسلسل والتواصل (محور الفاينل ★) ←</span><span class="en-only">Next: Ch 04 Sequence &amp; Communication (Final Core ★) →</span></a></span>
+    </footer>
+  </main>
+
+  <script src="../se-ui.js"></script>
+  <script src="../se-uml-studio.js"></script>
+  <script src="sim-ch08.js"></script>
+</body>
+</html>

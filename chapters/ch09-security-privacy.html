@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar" data-battle="0" data-theme="studio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPCS 351 · 09 — الأمن والخصوصية (Security &amp; Privacy)</title>
+  <link rel="stylesheet" href="../se-swiss.css" />
+</head>
+<body data-chapter="ch09">
+
+  <header class="topbar">
+    <a class="topbar-brand" href="../index.html">
+      <span class="swiss-mark">SE 351</span>
+      <span class="topbar-title">
+        <span class="ar-only">الفصل 09 · الأمن والخصوصية (<bdi dir="ltr">Security &amp; Privacy</bdi>)</span>
+        <span class="en-only">Ch 09 · Security &amp; Privacy</span>
+      </span>
+    </a>
+    <div class="topbar-controls">
+      <div class="seg-group" role="group" aria-label="Language">
+        <button type="button" class="seg-btn" data-mode="ar" aria-pressed="true">عربي</button>
+        <button type="button" class="seg-btn" data-mode="en" aria-pressed="false">English</button>
+      </div>
+      <button type="button" class="icon-btn quick-toggle-btn" data-quick-toggle aria-pressed="false" title="الزبدة / Quick Mode (Z)">
+        <span class="ar-only">⚡ الزبدة</span><span class="en-only">⚡ Quick</span>
+      </button>
+      <button type="button" class="icon-btn" data-open-cheat aria-label="Open SE Cheat Sheet">
+        <span class="ar-only">📐 القوانين</span>
+        <span class="en-only">📐 Cheat Sheet</span>
+      </button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme"></button>
+    </div>
+  </header>
+
+  <nav class="chapter-rail" aria-label="Course chapters">
+    <a class="rail-link" href="../index.html"><span class="ar-only">← فهرس المادة</span><span class="en-only">← Hub</span></a>
+    <a class="rail-link" href="ch06-foundations-process-quality.html"><span class="ar-only">01 · الأساسيات والنماذج</span><span class="en-only">01 · Foundations</span></a>
+    <a class="rail-link" href="ch07-requirements-usecases.html"><span class="ar-only">02 · المتطلبات وحالات الاستخدام</span><span class="en-only">02 · Req &amp; Use Cases</span></a>
+    <a class="rail-link" href="ch08-architecture-principles-domain.html"><span class="ar-only">03 · المعمارية و <bdi dir="ltr">Class</bdi></span><span class="en-only">03 · Arch &amp; Class</span></a>
+    <a class="rail-link" href="ch01-object-interaction.html"><span class="ar-only">04 ★ <bdi dir="ltr">Sequence &amp; Comm</bdi></span><span class="en-only">04 ★ Sequence</span></a>
+    <a class="rail-link" href="ch02-object-state-modeling.html"><span class="ar-only">05 ★ <bdi dir="ltr">State Machines</bdi></span><span class="en-only">05 ★ State</span></a>
+    <a class="rail-link" href="ch03-activity-modeling.html"><span class="ar-only">06 ★ <bdi dir="ltr">Activity &amp; Swimlanes</bdi></span><span class="en-only">06 ★ Activity</span></a>
+    <a class="rail-link" href="ch04-design-patterns-grasp.html"><span class="ar-only">07 ★ <bdi dir="ltr">GRASP &amp; GoF</bdi></span><span class="en-only">07 ★ Patterns</span></a>
+    <a class="rail-link" href="ch05-software-testing.html"><span class="ar-only">08 ★ الاختبار <bdi dir="ltr">Testing</bdi></span><span class="en-only">08 ★ Testing</span></a>
+    <a class="rail-link is-active" href="ch09-security-privacy.html"><span class="ar-only">09 ★ الأمن والخصوصية</span><span class="en-only">09 ★ Security</span></a>
+    <a class="rail-link" href="exam-simulator.html"><span class="ar-only">محاكي الاختبار</span><span class="en-only">Exam Sim</span></a>
+  </nav>
+
+  <main class="swiss-wrap">
+    <div class="battle-banner">
+      <span><span class="ar-only">⚡ وضع الزبدة مفعل — ملخص القوانين والمقارنات والمحاكي فقط.</span><span class="en-only">⚡ Quick Mode active — crisp rules, comparisons, and simulator only.</span></span>
+      <span style="font-family:var(--font-mono);">Z</span>
+    </div>
+
+    <section class="sheet-hero">
+      <div class="hero-meta-bar">
+        <span>CPCS 351 · CHAPTER 09 · TOPIC 13 · SECURITY &amp; PRIVACY</span>
+        <span class="hero-badge">CIA · IAA · SECURE DESIGN · MALWARE</span>
+      </div>
+      <div class="hero-body">
+        <div>
+          <h1>
+            <span class="ar-only">الأمن والخصوصية في هندسة البرمجيات (<bdi dir="ltr">Security &amp; Privacy</bdi>)</span>
+            <span class="en-only">Software Security &amp; Privacy (Topic 13)</span>
+          </h1>
+          <p class="hero-lead prose-long">
+            <span class="ar-only">كيف نفرق بين الخصوصية وأمن المعلومات؟ مثلث <bdi dir="ltr">CIA</bdi>، مصادر التهديدات الأربعة، التمييز بين <bdi dir="ltr">Threat / Vulnerability / Attack</bdi>، سلسلة <bdi dir="ltr">IAA</bdi>، سياسة كلمات المرور، ثغرات البرمجيات، مبادئ التصميم الآمن الخمسة، وأنواع البرمجيات الخبيثة.</span>
+            <span class="en-only">Privacy vs. Information Security, the CIA triad, threat sources &amp; consequences, Threat/Vulnerability/Attack, IAA access controls, password policy, software security bugs, 5 secure design principles, and malware categories.</span>
+          </p>
+        </div>
+        <div class="sheet-code-box">
+          <span>CH</span>
+          <strong>09</strong>
+        </div>
+      </div>
+      <div class="hero-specs">
+        <div class="spec-cell"><div class="spec-label"><span class="ar-only">المثلث الأمني</span><span class="en-only">Core Triad</span></div><div class="spec-val"><span>CIA (Conf · Integ · Avail)</span></div></div>
+        <div class="spec-cell"><div class="spec-label"><span class="ar-only">أمن المستخدم</span><span class="en-only">User Security</span></div><div class="spec-val"><span>IAA + Least Privilege</span></div></div>
+        <div class="spec-cell"><div class="spec-label"><span class="ar-only">التصميم الآمن</span><span class="en-only">Secure Design</span></div><div class="spec-val"><span>5 Core Principles</span></div></div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">إتقان الفصل</span><span class="en-only">Mastery</span></div>
+          <div class="mastery-row" style="margin-top:4px;">
+            <div class="mastery-track"><div class="mastery-fill" data-mastery-fill="ch09"></div></div>
+            <span data-mastery-text="ch09">0%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Zero-to-One First-Time Learner Guide (Rule 29 — Hidden in Quick Mode) -->
+    <aside class="first-time-guide" aria-label="First-time learner guide">
+      <div class="first-time-guide-head">
+        <h3 class="first-time-guide-title">
+          <span class="ar-only">🧭 أول مرة تقرأ الأمن والخصوصية (<bdi dir="ltr">Topic 13</bdi>)؟ اقرأ هذا أول!</span>
+          <span class="en-only">🧭 First time studying Security &amp; Privacy (Topic 13)? Read this first!</span>
+        </h3>
+        <span class="first-time-guide-badge"><span class="ar-only">دليل البداية</span><span class="en-only">Start Here</span></span>
+      </div>
+      <p>
+        <span class="ar-only"><strong>وش الفرق الذهبي بين الخصوصية (<bdi dir="ltr">Privacy</bdi>) وأمن المعلومات (<bdi dir="ltr">Information Security</bdi>)؟</strong> الخصوصية تسأل: <em>«هل أصلا من حقنا نجمع هالبيانات الشخصية وكيف نستخدمها بموافقة الشخص؟»</em> (مثل تطبيق مستشفى يطلب صورك وجهات اتصالك بس عشان يحجز موعد — هذي مشكلة <strong>خصوصية</strong>!). أما أمن المعلومات فيسأل: <em>«كيف نحمي البيانات والأنظمة من السرقة أو التعديل أو التعطيل؟»</em> وهذا يغطيه مثلث <strong><bdi dir="ltr">CIA</bdi></strong> (السرية، السلامة، والتوافر).</span>
+        <span class="en-only"><strong>The Golden Distinction:</strong> <strong>Privacy</strong> asks <em>«Should we even collect, retain, or share this personal data?»</em> (e.g., an appointment app asking for contacts and photos is a Privacy issue!). <strong>Information Security</strong> asks <em>«How do we protect systems and data from unauthorized access, tampering, or downtime?»</em> — governed by the <strong>CIA Triad</strong>.</span>
+      </p>
+      <div class="rule30-strip">
+        <span class="pill-priority">📌 <span class="ar-only">أولوية عالية — فاينل (CIA / Privacy / IAA)</span><span class="en-only">High Priority — Final (CIA / Privacy / IAA)</span></span>
+      </div>
+    </aside>
+
+    <!-- SECTION 1: PRIVACY, CIA TRIAD, THREATS & CONSEQUENCES -->
+    <section class="sec-card" id="sec-cia">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">01</span>
+          <h2>
+            <span class="ar-only">الخصوصية (<bdi dir="ltr">Privacy</bdi>)، مثلث <bdi dir="ltr">CIA</bdi>، ومصادر التهديدات</span>
+            <span class="en-only">Privacy Practices, CIA Triad &amp; Threat Landscape</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="sub-card">
+          <h3><span class="ar-only">ممارسات الخصوصية الثلاث (<bdi dir="ltr">3 Privacy Practices</bdi>)</span><span class="en-only">The 3 Privacy Practices</span></h3>
+          <ul>
+            <li><strong><bdi dir="ltr">Data Minimization</bdi>:</strong> <span class="ar-only">اجمع أقل قدر ممكن من البيانات الشخصية المطلوبة فقط للخدمة.</span><span class="en-only">Collect only the minimum personal data strictly needed for the task.</span></li>
+            <li><strong><bdi dir="ltr">Anonymization</bdi>:</strong> <span class="ar-only">إزالة أو تشفير الهوية بحيث ما ينربط السجل بشخص محدد عند التحليل.</span><span class="en-only">Remove/mask identifying details so records cannot be traced to an individual.</span></li>
+            <li><strong><bdi dir="ltr">User Consent</bdi>:</strong> <span class="ar-only">موافقة صريحة وواضحة من المستخدم قبل جمع أو مشاركة بياناته.</span><span class="en-only">Explicit, informed user agreement before collecting or sharing personal data.</span></li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h3><span class="ar-only">مثلث أمن المعلومات (<bdi dir="ltr">CIA Triad</bdi>)</span><span class="en-only">Information Security — The CIA Triad</span></h3>
+          <ul>
+            <li><strong><bdi dir="ltr">Confidentiality</bdi> (السرية):</strong> <span class="ar-only">منع الاطلاع غير المصرح به على البيانات الحساسة (فقط المخولين يشوفونها).</span><span class="en-only">Prevent unauthorized access or disclosure of sensitive information.</span></li>
+            <li><strong><bdi dir="ltr">Integrity</bdi> (السلامة):</strong> <span class="ar-only">حماية البيانات من التعديل أو الإضافة أو الحذف غير المصرح به.</span><span class="en-only">Protect data from unauthorized modification, addition, or deletion.</span></li>
+            <li><strong><bdi dir="ltr">Availability</bdi> (التوافر):</strong> <span class="ar-only">ضمان بقاء النظام والخدمة شغالة ومتاحة وقت الحاجة (عكس هجوم <bdi dir="ltr">DoS</bdi>).</span><span class="en-only">Ensure systems and data remain operational and accessible when needed (vs. DoS).</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="sub-card">
+          <h3><span class="ar-only">مصادر التهديدات الستة (<bdi dir="ltr">6 Threat Sources</bdi>)</span><span class="en-only">6 Sources of Threats</span></h3>
+          <ol style="margin:0; padding-inline-start:20px;">
+            <li><strong><bdi dir="ltr">Hackers</bdi>:</strong> <span class="ar-only">محاولات بشرية متعمدة للسرقة أو التخريب.</span><span class="en-only">Deliberate human attempts to steal, damage, or misuse data.</span></li>
+            <li><strong><bdi dir="ltr">Viruses &amp; Malware</bdi>:</strong> <span class="ar-only">برمجيات خبيثة مصممة لإلحاق الضرر أو اختراق النظام.</span><span class="en-only">Malicious software designed to damage or breach systems.</span></li>
+            <li><strong><bdi dir="ltr">Poorly Designed Systems</bdi>:</strong> <span class="ar-only">نقاط ضعف ناتجة عن تصميم أو برمجة غير آمنة.</span><span class="en-only">Weaknesses caused by insecure design or coding.</span></li>
+            <li><strong><bdi dir="ltr">Insiders (Employees)</bdi>:</strong> <span class="ar-only">موظفون عندهم صلاحية شرعية يسيئون استخدامها بقصد أو بدون قصد.</span><span class="en-only">Authorized insiders misusing legitimate access (intentional or accidental).</span></li>
+            <li><strong><bdi dir="ltr">Human Ignorance</bdi>:</strong> <span class="ar-only">قلة الوعي الأمني والأخطاء البشرية.</span><span class="en-only">Lack of security awareness and human mistakes.</span></li>
+            <li><strong><bdi dir="ltr">Disasters &amp; Incidents</bdi>:</strong> <span class="ar-only">كوارث طبيعية أو حوادث تعطل الأنظمة.</span><span class="en-only">Disasters and physical incidents disrupting services.</span></li>
+          </ol>
+        </div>
+        <div class="sub-card">
+          <h3><span class="ar-only">عواقب الهجمات الأربع (<bdi dir="ltr">4 Risk Categories</bdi>)</span><span class="en-only">4 Consequences of Security Attacks</span></h3>
+          <ul>
+            <li><strong><bdi dir="ltr">Information Risks</bdi>:</strong> <span class="ar-only">تسريب بيانات سرية، أو تعديل/حذف/إضافة غير مصرح بها.</span><span class="en-only">Unauthorized disclosure, modification, addition, or deletion of data.</span></li>
+            <li><strong><bdi dir="ltr">Operational Risks</bdi>:</strong> <span class="ar-only">توقف النظام (<bdi dir="ltr">DoS</bdi>) أو تشغيله بشكل خاطئ.</span><span class="en-only">System outage (Denial of Service) or incorrect operation.</span></li>
+            <li><strong><bdi dir="ltr">Personal Risks</bdi>:</strong> <span class="ar-only">سرقة الهوية، خسارة مالية، كشف بيانات صحية أو وظيفية، ضرر نفسي/جسدي.</span><span class="en-only">Identity theft, financial loss, health/employment exposure, personal harm.</span></li>
+            <li><strong><bdi dir="ltr">Organizational Risks</bdi>:</strong> <span class="ar-only">خسائر مالية وتشويه سمعة المؤسسة.</span><span class="en-only">Financial losses and reputational/organizational damage.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <figure class="sub-card" style="margin:16px 0 0; padding:14px;">
+        <svg viewBox="0 0 820 206" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; display:block;" font-family="ui-monospace, monospace">
+          <defs>
+            <marker id="f9-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cobalt)"/></marker>
+          </defs>
+          <!-- Left: CIA Triad -->
+          <rect x="4" y="4" width="254" height="198" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="131" y="23" text-anchor="middle" fill="var(--cobalt)" font-size="10.8" font-weight="800">CIA TRIAD</text>
+          <polygon points="131,42 54,162 208,162" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="2"/>
+          <rect x="73" y="34" width="116" height="24" rx="4" fill="var(--bg-sheet)" stroke="var(--cobalt)" stroke-width="1.6"/>
+          <text x="131" y="50" text-anchor="middle" fill="var(--ink)" font-size="9.2" font-weight="800">Confidentiality</text>
+          <rect x="16" y="152" width="102" height="24" rx="4" fill="var(--bg-sheet)" stroke="var(--emerald)" stroke-width="1.6"/>
+          <text x="67" y="168" text-anchor="middle" fill="var(--ink)" font-size="9.2" font-weight="800">Integrity</text>
+          <rect x="142" y="152" width="104" height="24" rx="4" fill="var(--bg-sheet)" stroke="var(--amber)" stroke-width="1.6"/>
+          <text x="194" y="168" text-anchor="middle" fill="var(--ink)" font-size="9.2" font-weight="800">Availability</text>
+          <text x="131" y="192" text-anchor="middle" fill="var(--ink-muted)" font-size="8.2">Secrecy · Accuracy · Uptime</text>
+
+          <!-- Center: Threat -> Vulnerability -> Attack & IAA -->
+          <rect x="270" y="4" width="276" height="198" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="408" y="23" text-anchor="middle" fill="var(--vermilion)" font-size="10.5" font-weight="800">TERMINOLOGY &amp; IAA PIPELINE</text>
+          <rect x="284" y="38" width="74" height="32" rx="4" fill="var(--bg-sheet)" stroke="var(--amber)" stroke-width="1.5"/>
+          <text x="321" y="58" text-anchor="middle" fill="var(--ink)" font-size="8.8" font-weight="800">Threat</text>
+          <line x1="358" y1="54" x2="371" y2="54" stroke="var(--cobalt)" stroke-width="1.6" marker-end="url(#f9-arr)"/>
+          <rect x="373" y="38" width="84" height="32" rx="4" fill="var(--bg-sheet)" stroke="var(--vermilion)" stroke-width="1.5"/>
+          <text x="415" y="58" text-anchor="middle" fill="var(--ink)" font-size="8.2" font-weight="800">Vulnerability</text>
+          <line x1="457" y1="54" x2="470" y2="54" stroke="var(--cobalt)" stroke-width="1.6" marker-end="url(#f9-arr)"/>
+          <rect x="472" y="38" width="62" height="32" rx="4" fill="var(--vermilion-soft)" stroke="var(--vermilion)" stroke-width="1.6"/>
+          <text x="503" y="58" text-anchor="middle" fill="var(--vermilion)" font-size="8.8" font-weight="800">Attack</text>
+          <line x1="284" y1="90" x2="532" y2="90" stroke="var(--border)" stroke-dasharray="4 3"/>
+          <text x="408" y="109" text-anchor="middle" fill="var(--emerald)" font-size="9.6" font-weight="800">USER SECURITY (IAA)</text>
+          <rect x="282" y="120" width="78" height="44" rx="4" fill="var(--bg-sheet)" stroke="var(--cobalt)" stroke-width="1.5"/>
+          <text x="321" y="139" text-anchor="middle" fill="var(--ink)" font-size="8.2" font-weight="800">1. Identify</text>
+          <text x="321" y="154" text-anchor="middle" fill="var(--ink-muted)" font-size="7.4">Claim ID</text>
+          <line x1="360" y1="142" x2="371" y2="142" stroke="var(--cobalt)" stroke-width="1.6" marker-end="url(#f9-arr)"/>
+          <rect x="373" y="120" width="78" height="44" rx="4" fill="var(--bg-sheet)" stroke="var(--emerald)" stroke-width="1.5"/>
+          <text x="412" y="139" text-anchor="middle" fill="var(--ink)" font-size="8.2" font-weight="800">2. AuthN</text>
+          <text x="412" y="154" text-anchor="middle" fill="var(--ink-muted)" font-size="7.4">Prove it</text>
+          <line x1="451" y1="142" x2="462" y2="142" stroke="var(--cobalt)" stroke-width="1.6" marker-end="url(#f9-arr)"/>
+          <rect x="464" y="120" width="72" height="44" rx="4" fill="var(--bg-sheet)" stroke="var(--amber)" stroke-width="1.5"/>
+          <text x="500" y="139" text-anchor="middle" fill="var(--ink)" font-size="8.2" font-weight="800">3. AuthZ</text>
+          <text x="500" y="154" text-anchor="middle" fill="var(--ink-muted)" font-size="7.4">Allow what?</text>
+          <text x="408" y="186" text-anchor="middle" fill="var(--ink-muted)" font-size="8.2">Enforce Least Privilege on every role</text>
+
+          <!-- Right: 5 Secure Design Principles & Malware -->
+          <rect x="558" y="4" width="258" height="198" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="687" y="23" text-anchor="middle" fill="var(--amber)" font-size="10.2" font-weight="800">5 SECURE DESIGN PRINCIPLES</text>
+          <text x="572" y="46" fill="var(--ink)" font-size="8.8" font-weight="700">1. Economy of Mechanism (Simple)</text>
+          <text x="572" y="66" fill="var(--ink)" font-size="8.8" font-weight="700">2. Fail-Safe Defaults (Deny first)</text>
+          <text x="572" y="86" fill="var(--ink)" font-size="8.8" font-weight="700">3. Complete Mediation (Check ALL)</text>
+          <text x="572" y="106" fill="var(--ink)" font-size="8.8" font-weight="700">4. Open Design (No obscurity)</text>
+          <text x="572" y="126" fill="var(--ink)" font-size="8.8" font-weight="700">5. Separation / Least Privilege</text>
+          <line x1="572" y1="142" x2="802" y2="142" stroke="var(--border)" stroke-dasharray="4 3"/>
+          <text x="687" y="162" text-anchor="middle" fill="var(--vermilion)" font-size="9.5" font-weight="800">4 NAMED MALWARE TYPES</text>
+          <text x="687" y="182" text-anchor="middle" fill="var(--ink)" font-size="9" font-weight="700">Virus · Worm · Trojan · Spyware</text>
+        </svg>
+        <figcaption style="margin-top:8px; font-size:0.84rem; color:var(--ink-muted);">
+          <span class="ar-only">خريطة الفصل 09 (<bdi dir="ltr">Topic 13</bdi>): مثلث <bdi dir="ltr">CIA</bdi>، سلسلة التهديد والهجوم و <bdi dir="ltr">IAA</bdi>، مبادئ التصميم الآمن الخمسة، وأنواع البرمجيات الخبيثة الأربعة.</span>
+          <span class="en-only">Topic 13 Reference Plate: CIA Triad, Threat→Vulnerability→Attack, IAA Pipeline, 5 Secure Design Principles, and 4 Malware categories.</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- SECTION 2: USER SECURITY, SOFTWARE BUGS, SECURE DESIGN & MALWARE -->
+    <section class="sec-card" id="sec-design">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">02</span>
+          <h2>
+            <span class="ar-only">أمن المستخدم (<bdi dir="ltr">IAA</bdi>)، ثغرات الكود، مبادئ التصميم الآمن، والبرمجيات الخبيثة</span>
+            <span class="en-only">User Security (IAA), Software Bugs, Secure Design &amp; Malware</span>
+          </h2>
+        </div>
+      </div>
+
+      <table class="swiss-table">
+        <thead>
+          <tr>
+            <th><span class="ar-only">المصطلح</span><span class="en-only">Term</span></th>
+            <th><span class="ar-only">المعنى الدقيق (لا تخلط بينهم!)</span><span class="en-only">Exact Definition (Do NOT Mix Up!)</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong><bdi dir="ltr">Threat vs Vulnerability vs Attack</bdi></strong></td><td><span class="ar-only"><strong><bdi dir="ltr">Threat</bdi></strong> = سيناريو خطر محتمل؛ <strong><bdi dir="ltr">Vulnerability</bdi></strong> = ثغرة/ضعف قابل للاستغلال؛ <strong><bdi dir="ltr">Attack</bdi></strong> = محاولة فعلية لاختراق النظام واستغلال الثغرة.</span><span class="en-only"><strong>Threat</strong> = potential harmful scenario; <strong>Vulnerability</strong> = exploitable weakness; <strong>Attack</strong> = actual attempt to breach security.</span></td></tr>
+          <tr><td><strong><bdi dir="ltr">IAA (Identification / AuthN / AuthZ)</bdi></strong></td><td><span class="ar-only"><strong><bdi dir="ltr">Identification</bdi></strong> = من تدعي أنك (اسم المستخدم)؛ <strong><bdi dir="ltr">Authentication</bdi></strong> = إثبات هويتك (كلمة مرور / <bdi dir="ltr">OTP</bdi>)؛ <strong><bdi dir="ltr">Authorization</bdi></strong> = وش الصلاحيات المسموحة لك (بتطبيق مبدأ <strong><bdi dir="ltr">Least Privilege</bdi></strong>).</span><span class="en-only"><strong>Identification</strong> = who you claim to be; <strong>Authentication</strong> = proving identity; <strong>Authorization</strong> = what resources you may access (enforcing <strong>Least Privilege</strong>).</span></td></tr>
+          <tr><td><strong><bdi dir="ltr">Password Policy</bdi></strong></td><td><span class="ar-only">تجمع بين: الطول الكافي، تنوع الأحرف (كبيرة/صغيرة/أرقام/رموز)، وتجنب الكلمات القاموسية أو الأنماط السهلة أو المعلومات الشخصية المتوقعة.</span><span class="en-only">Combines sufficient length, character-class complexity, and avoiding meaningful dictionary words, patterns, or guessable personal info.</span></td></tr>
+          <tr><td><strong><bdi dir="ltr">Software Security Bugs</bdi></strong></td><td><span class="ar-only">تنشأ من افتراضات خاطئة، ضعف التحقق من المدخلات، <strong><bdi dir="ltr">Buffer / Integer Overflow</bdi></strong>، سباق التوقيت <strong><bdi dir="ltr">TOC/TOU</bdi></strong> (الوقت بين الفحص والاستخدام)، خطأ الإعدادات، تسجيل بيانات حساسة في <bdi dir="ltr">Logs</bdi>، أحادية النظام (<bdi dir="ltr">Monoculture</bdi>)، والصلاحيات الزائدة.</span><span class="en-only">Invalid assumptions, weak input validation, <strong>Buffer/Integer Overflow</strong>, <strong>TOC/TOU</strong> race conditions, misconfiguration, sensitive logs, <strong>Monoculture</strong>, and excess privileges.</span></td></tr>
+          <tr><td><strong><bdi dir="ltr">5 Secure Design Principles</bdi></strong></td><td><span class="ar-only">(1) <strong><bdi dir="ltr">Economy of Mechanism</bdi></strong> (البساطة تقلل الثغرات)، (2) <strong><bdi dir="ltr">Fail-Safe Default</bdi></strong> (الرفض افتراضيا حتى يثبت الإذن)، (3) <strong><bdi dir="ltr">Complete Mediation</bdi></strong> (افحص الصلاحية في <em>كل</em> طلب مو أول مرة بس!)، (4) <strong><bdi dir="ltr">Open Design</bdi></strong> (الأمان لا يعتمد على سرية التصميم)، (5) <strong><bdi dir="ltr">Separation / Least Privilege</bdi></strong> (أقل صلاحية ممكنة وفصل المهام).</span><span class="en-only">(1) <strong>Economy of Mechanism</strong> (keep simple), (2) <strong>Fail-Safe Default</strong> (deny by default), (3) <strong>Complete Mediation</strong> (check EVERY access, not just once), (4) <strong>Open Design</strong> (don't rely on secrecy of design), (5) <strong>Separation / Least Privilege</strong>.</span></td></tr>
+          <tr><td><strong><bdi dir="ltr">Malware</bdi></strong></td><td><span class="ar-only">برمجيات مصممة عمدا لإلحاق الضرر بالنظام أو سرقة بيانات حساسة (كود له آثار جانبية غير مرغوبة متعمدة). الأنواع الأربعة المذكورة بالمنهج: <strong><bdi dir="ltr">Virus, Worm, Trojan, Spyware</bdi></strong>.</span><span class="en-only">Software intentionally designed to damage systems or steal sensitive data (code with intentional undesirable side effects). 4 named types: <strong>Virus, Worm, Trojan, Spyware</strong>.</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE SECURITY INCIDENT CLASSIFIER (SIM-CH09) -->
+    <section class="sec-card" id="sec-sim">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">03</span>
+          <h2>
+            <span class="ar-only">محاكي تصنيف الحوادث الأمنية (<bdi dir="ltr">Security &amp; Privacy Incident Lab</bdi>)</span>
+            <span class="en-only">Interactive Security &amp; Privacy Incident Classifier</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="pretrain-card">
+        <div class="pretrain-title"><span class="ar-only">⏱️ بطاقة التهيئة السريعة (60 ثانية قبل المحاكي)</span><span class="en-only">⏱️ 60-Second Pre-Training Card</span></div>
+        <p style="margin:0;">
+          <span class="ar-only">في كل جولة يظهر لك سيناريو حقيقي (مثل نظام مستشفى ذكي). في <strong>ورّني أول</strong> نشرح خطوة بخطوة: أي خاصية تأثرت (خصوصية أم <bdi dir="ltr">CIA</bdi>) وأي مبدأ أو مفهوم يفسر المشكلة. وفي <strong>جرّب بيدك</strong> تصنف الحادث بنفسك مع تصحيح فوري!</span>
+          <span class="en-only">Each round presents a realistic security/privacy incident. Watch Demo walks through which property is violated and which Topic 13 principle fixes it; Run Yourself lets you classify each incident with instant grading.</span>
+        </p>
+      </div>
+
+      <div class="sim-shell" id="ch09-sim">
+        <div class="sim-toolbar">
+          <div class="sim-btn-row">
+            <button type="button" class="btn btn-primary" id="ch09-mode-demo" aria-pressed="true"><span class="ar-only">👁️ ورّني أول</span><span class="en-only">👁️ Watch Demo</span></button>
+            <button type="button" class="btn" id="ch09-mode-diy" aria-pressed="false"><span class="ar-only">✍️ جرّب بيدك</span><span class="en-only">✍️ Run Yourself</span></button>
+            <button type="button" class="btn" id="ch09-random"><span class="ar-only">🎲 حادث عشوائي</span><span class="en-only">🎲 Random</span></button>
+          </div>
+          <div class="sim-btn-row" id="ch09-demo-ctrls">
+            <button type="button" class="btn" id="ch09-prev"><span class="ar-only">السابق</span><span class="en-only">Prev</span></button>
+            <span id="ch09-badge" style="font-family:var(--font-mono);font-size:0.84rem;">1 / 6</span>
+            <button type="button" class="btn btn-primary" id="ch09-next"><span class="ar-only">التالي</span><span class="en-only">Next</span></button>
+          </div>
+        </div>
+        <div class="sim-stage">
+          <div id="ch09-scenario" class="sub-card" style="margin-bottom:12px;"></div>
+          <div id="ch09-diy-panel" class="exam-paper" hidden>
+            <div class="grid-2">
+              <div>
+                <label for="ch09-sel-cat" style="display:block;font-weight:700;margin-bottom:6px;"><span class="ar-only">1. المجال المتأثر:</span><span class="en-only">1. Affected Domain:</span></label>
+                <select id="ch09-sel-cat" style="width:100%;">
+                  <option value="">-- اختر / Select --</option>
+                  <option value="Privacy">Privacy (Data Minimization / Consent)</option>
+                  <option value="Confidentiality">CIA — Confidentiality</option>
+                  <option value="Integrity">CIA — Integrity</option>
+                  <option value="Availability">CIA — Availability (DoS)</option>
+                </select>
+              </div>
+              <div>
+                <label for="ch09-sel-ctrl" style="display:block;font-weight:700;margin-bottom:6px;"><span class="ar-only">2. المبدأ / التحكم الصحيح:</span><span class="en-only">2. Matching Principle / Control:</span></label>
+                <select id="ch09-sel-ctrl" style="width:100%;">
+                  <option value="">-- اختر / Select --</option>
+                  <option value="Data Minimization">Data Minimization</option>
+                  <option value="Complete Mediation">Complete Mediation</option>
+                  <option value="Least Privilege">Authorization / Least Privilege</option>
+                  <option value="Fail-Safe Default">Fail-Safe Default</option>
+                  <option value="Input Validation">Input Validation / Integrity Check</option>
+                  <option value="Redundancy / DoS Defense">Availability / DoS Resilience</option>
+                </select>
+              </div>
+            </div>
+            <div class="sim-btn-row" style="margin-top:12px;">
+              <button type="button" class="btn btn-primary" id="ch09-check"><span class="ar-only">تحقق من إجابتي</span><span class="en-only">Check Answer</span></button>
+              <button type="button" class="btn" id="ch09-reveal"><span class="ar-only">اكشف الحل</span><span class="en-only">Reveal</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="sim-log" id="ch09-log"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: SINGLE-SLIDE TRAPS (#sec-traps) -->
+    <section class="sec-card" id="sec-traps">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num is-trap">TRAPS</span>
+          <h2><span class="ar-only">فخاخ الشريحة الواحدة (<bdi dir="ltr">#sec-traps</bdi>)</span><span class="en-only">Single-Slide Traps &amp; Exam Footnotes</span></h2>
+        </div>
+      </div>
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 1 — <bdi dir="ltr">Complete Mediation</bdi> مقابل <bdi dir="ltr">Fail-Safe Default</bdi>:</span><span class="en-only">Trap 1 — Complete Mediation vs. Fail-Safe Default:</span></strong>
+        <span class="ar-only">إذا النظام فحص الصلاحية أول مرة بس ثم وثق بكل الطلبات اللاحقة بدون فحص ← هذا ينتهك <strong><bdi dir="ltr">Complete Mediation</bdi></strong>! أما إذا النظام يسمح بالدخول افتراضيا عند أي خطأ ← هذا ينتهك <strong><bdi dir="ltr">Fail-Safe Default</bdi></strong>!</span>
+        <span class="en-only">Checking access only once and trusting subsequent requests violates <strong>Complete Mediation</strong>; allowing access by default when permissions are unclear violates <strong>Fail-Safe Default</strong>!</span>
+      </div>
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 2 — <bdi dir="ltr">Authentication</bdi> مقابل <bdi dir="ltr">Authorization</bdi>:</span><span class="en-only">Trap 2 — Authentication vs. Authorization:</span></strong>
+        <span class="ar-only">موظف سجل دخوله بكلمة مرور صحيحة (<bdi dir="ltr">Authentication</bdi> ناجح) لكنه فتح سجل مريض ما له علاقة بقسمه ← هذي مشكلة <strong><bdi dir="ltr">Authorization / Least Privilege</bdi></strong> (مو <bdi dir="ltr">Authentication</bdi>!).</span>
+        <span class="en-only">An employee logging in with valid credentials (Authentication succeeded) who opens an unrelated patient's file is an <strong>Authorization / Least Privilege</strong> failure!</span>
+      </div>
+
+      <div class="self-explain">
+        <strong><span class="ar-only">🧠 سؤال فهم ذاتي:</span><span class="en-only">🧠 Self-Explanation Prompt:</span></strong>
+        <span class="ar-only">ليش نعتبر مبدأ <bdi dir="ltr">Open Design</bdi> أقوى من إخفاء الكود/الخوارزمية (<bdi dir="ltr">Security by Obscurity</bdi>)؟</span>
+        <span class="en-only">Why is Open Design stronger than relying on keeping the design/algorithm secret?</span>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn" data-reveal-target="se-ch09-why"><span class="ar-only">اكشف السبب</span><span class="en-only">Reveal Reasoning</span></button>
+        </div>
+        <div class="self-explain-ans" id="se-ch09-why" hidden>
+          <span class="ar-only">لأن المهاجم لو اكتشف التصميم السري بينهار الأمان بالكامل؛ بينما في <bdi dir="ltr">Open Design</bdi> يظل النظام آمنا حتى لو التصميم معروف للجميع لأن الحماية تعتمد على سرية المفاتيح/الاعتمادات مو إخفاء الطريقة!</span>
+          <span class="en-only">If security relies on hiding the design, one leak breaks everything; Open Design ensures the system stays secure even when the design is public because protection rests on secret keys/credentials and peer-reviewed controls.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: FLASHCARDS & MCQS -->
+    <section class="sec-card" id="sec-practice">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">04</span>
+          <h2><span class="ar-only">بطاقات المراجعة وأسئلة الاختبار</span><span class="en-only">Flashcards &amp; Practice Questions</span></h2>
+        </div>
+        <button type="button" class="btn" data-mark-mastered="ch09">
+          <span class="ar-only">✓ تم إتقان الفصل 09</span>
+          <span class="en-only">✓ Mark Ch 09 Mastered</span>
+        </button>
+      </div>
+
+      <div class="flashcard-grid" style="margin-bottom:18px;">
+        <div class="flashcard">
+          <div class="fc-front"><strong><span class="ar-only">الفرق بين <bdi dir="ltr">Privacy</bdi> و <bdi dir="ltr">Information Security</bdi></span><span class="en-only">Privacy vs. Information Security</span></strong><div class="fc-hint"><span class="ar-only">اضغط للقلب</span><span class="en-only">Click to flip</span></div></div>
+          <div class="fc-back"><span class="ar-only">الخصوصية: التحكم الانتقائي في جمع ومشاركة البيانات الشخصية. أمن المعلومات: حماية الأصول الرقمية والبيانات والأنظمة (CIA).</span><span class="en-only">Privacy: selective control over collecting/revealing personal data. Info Security: safeguarding digital assets, confidential data &amp; systems (CIA).</span></div>
+        </div>
+        <div class="flashcard">
+          <div class="fc-front"><strong><span class="ar-only">مبدأ <bdi dir="ltr">Complete Mediation</bdi></span><span class="en-only">Complete Mediation Principle</span></strong><div class="fc-hint"><span class="ar-only">اضغط للقلب</span><span class="en-only">Click to flip</span></div></div>
+          <div class="fc-back"><span class="ar-only">التحقق من الصلاحية عند كل وصول لكل كائن بدون استثناء، وليس مرة واحدة فقط عند الدخول.</span><span class="en-only">Check authorization on EVERY access to EVERY object, never trusting a single earlier check.</span></div>
+        </div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">س1: الخصوصية (<bdi dir="ltr">Privacy</bdi>) تشير لقدرة الأفراد على الكشف الانتقائي عن معلوماتهم الشخصية، بينما الأمن (<bdi dir="ltr">Security</bdi>) يركز على حماية:</span><span class="en-only">Q1: Privacy refers to selectively revealing personal information, while Security involves safeguarding:</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">أ) الأصول الرقمية والبيانات الحساسة والأنظمة البرمجية من الوصول غير المصرح به والتهديدات</span><span class="en-only">A) Digital assets, confidential data, and software systems from unauthorized access &amp; threats</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ب) جمع أكبر كمية بيانات ممكنة من المستخدمين</span><span class="en-only">B) Collecting maximum personal data from users</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ج) واجهة المستخدم الرسومية فقط</span><span class="en-only">C) Only the graphical user interface</span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">صح! أمن المعلومات يحمي البيانات والأنظمة وفق مثلث <bdi dir="ltr">CIA</bdi> (السرية، السلامة، والتوافر).</span><span class="en-only">Correct! Information Security protects data, digital assets, and systems under the CIA triad.</span></div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">س2: نظام يفحص صلاحية المستخدم مرة واحدة عند تسجيل الدخول ثم يسمح بكل الطلبات اللاحقة بدون إعادة فحص. أي مبدأ تصميم آمن تم انتهاكه؟</span><span class="en-only">Q2: A system checks permissions once at login, then trusts every subsequent request without re-checking. Which principle is violated?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">أ) <bdi dir="ltr">Open Design</bdi></span><span class="en-only">A) Open Design</span></button>
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">ب) <bdi dir="ltr">Complete Mediation</bdi></span><span class="en-only">B) Complete Mediation</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ج) <bdi dir="ltr">Economy of Mechanism</bdi></span><span class="en-only">C) Economy of Mechanism</span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">صح! <bdi dir="ltr">Complete Mediation</bdi> يشترط فحص الصلاحية عند كل وصول لكل كائن.</span><span class="en-only">Correct! Complete Mediation requires checking every access to every object.</span></div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>CPCS 351 · Chapter 09 · Topic 13 Security &amp; Privacy</span>
+      <span><a href="exam-simulator.html"><span class="ar-only">التالي: محاكي الاختبار الشامل ←</span><span class="en-only">Next: Comprehensive Exam Simulator →</span></a></span>
+    </footer>
+  </main>
+
+  <script src="../se-ui.js"></script>
+  <script src="sim-ch09.js"></script>
+</body>
+</html>

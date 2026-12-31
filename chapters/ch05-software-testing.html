@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar" data-battle="0" data-theme="studio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPCS 351 · 08 — اختبار البرمجيات وتقنيات الصندوق الأسود</title>
+  <link rel="stylesheet" href="../se-swiss.css" />
+  <style>
+    .bb-math-box {
+      background: var(--bg-inset); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 10px 14px; margin: 12px 0; direction: ltr; overflow-x: auto;
+    }
+    .bb-math-box math { margin: 6px 0; font-size: 1rem; }
+    .bb-diy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+    .bb-diy-cell {
+      background: var(--bg-sheet); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .bb-diy-cell label { font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-muted); }
+    .dt-table th, .dt-table td { text-align: center; font-family: var(--font-mono); font-size: 0.86rem; }
+    .dt-table td.dt-lbl, .dt-table th.dt-lbl { text-align: start; font-family: var(--font-sans); font-weight: 700; }
+    .dt-t { color: var(--emerald-ink); font-weight: 800; }
+    .dt-f { color: var(--vermilion-ink); font-weight: 800; }
+  </style>
+</head>
+<body data-chapter="ch05">
+
+  <header class="topbar">
+    <a class="topbar-brand" href="../index.html">
+      <span class="swiss-mark">SE 351</span>
+      <span class="topbar-title">
+        <span class="ar-only">الفصل 08 · اختبار البرمجيات والصندوق الأسود</span>
+        <span class="en-only">Ch 08 · Software Testing &amp; Black-Box</span>
+      </span>
+    </a>
+    <div class="topbar-controls">
+      <div class="seg-group" role="group" aria-label="Language">
+        <button type="button" class="seg-btn" data-mode="ar" aria-pressed="true">عربي</button>
+        <button type="button" class="seg-btn" data-mode="en" aria-pressed="false">English</button>
+      </div>
+      <button type="button" class="icon-btn quick-toggle-btn" data-quick-toggle aria-pressed="false" title="الزبدة / Quick Mode (Z)">
+        <span class="ar-only">⚡ الزبدة</span><span class="en-only">⚡ Quick</span>
+      </button>
+      <button type="button" class="icon-btn" data-open-cheat aria-label="Open SE Cheat Sheet">
+        <span class="ar-only">📐 القوانين</span>
+        <span class="en-only">📐 Sheet</span>
+      </button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <nav class="chapter-rail" aria-label="Course chapters">
+    <a class="rail-link" href="../index.html"><span class="ar-only">فهرس المادة</span><span class="en-only">Course Map</span></a>
+    <a class="rail-link" href="ch06-foundations-process-quality.html">01 · <span class="ar-only">الأساسيات</span><span class="en-only">Foundations</span></a>
+    <a class="rail-link" href="ch07-requirements-usecases.html">02 · <bdi dir="ltr">Use Cases</bdi></a>
+    <a class="rail-link" href="ch08-architecture-principles-domain.html">03 · <bdi dir="ltr">Arch &amp; Domain</bdi></a>
+    <a class="rail-link" href="ch01-object-interaction.html">04 · <bdi dir="ltr">Sequence ★</bdi></a>
+    <a class="rail-link" href="ch02-object-state-modeling.html">05 · <bdi dir="ltr">State ★</bdi></a>
+    <a class="rail-link" href="ch03-activity-modeling.html">06 · <bdi dir="ltr">Activity ★</bdi></a>
+    <a class="rail-link" href="ch04-design-patterns-grasp.html">07 · <bdi dir="ltr">GRASP ★</bdi></a>
+    <a class="rail-link is-active" href="ch05-software-testing.html">08 · <bdi dir="ltr">Testing ★</bdi></a>
+    <a class="rail-link" href="ch09-security-privacy.html"><span class="ar-only">09 · الأمن والخصوصية ★</span><span class="en-only">09 · Security &amp; Privacy ★</span></a>
+    <a class="rail-link is-exam" href="exam-simulator.html"><span class="ar-only">محاكي الاختبار</span><span class="en-only">Exam Sim</span></a>
+  </nav>
+
+  <main class="swiss-wrap">
+    <div class="battle-banner" role="status">
+      <span>⚡ وضع الزبدة شغال — تشوف بس المقارنات، ورقة حل الصندوق الأسود، والقوانين بدون حشو. اضغط <kbd>Z</kbd> للتبديل.</span>
+    </div>
+
+    <!-- Hero Title Block -->
+    <section class="sheet-hero">
+      <div class="hero-meta-bar">
+        <span>CPCS 351 · CHAPTER 08 · SOFTWARE TESTING &amp; BLACK-BOX TECHNIQUES</span>
+        <span class="hero-badge is-vermilion">34 SLIDES · EP · BVA · DECISION TABLES</span>
+      </div>
+      <div class="hero-body">
+        <div class="sheet-code-box">
+          <span>CH</span>
+          <strong>08</strong>
+        </div>
+        <div>
+          <h1>
+            <span class="ar-only">اختبار البرمجيات وتقنيات الصندوق الأسود بالورقة والقلم</span>
+            <span class="en-only">Software Testing &amp; Black-Box Test Design</span>
+          </h1>
+          <p class="hero-lead prose-long">
+            <span class="ar-only">
+              الاختبار مو معناه بس «شغّل البرنامج وشوف يشتغل ولا لا»! هنا نفرّق بدقة بين <strong>الاختبار والتنقيح (<bdi dir="ltr">Testing vs Debugging</bdi>)</strong>، الصندوق الأسود والأبيض والرمادي، الاختبارات الوظيفية وغير الوظيفية (<bdi dir="ltr">Load vs Stress</bdi>)، ونتدرب على ورقة الاختبار التفاعلية لتقنيات <strong><bdi dir="ltr">Equivalence Partitioning</bdi></strong> و <strong><bdi dir="ltr">Boundary Value Analysis</bdi></strong> و <strong><bdi dir="ltr">Decision Tables</bdi></strong>!
+            </span>
+            <span class="en-only">
+              Master Testing vs Debugging, Manual vs Automation, Black/White/Grey-Box methods, Functional vs Non-Functional testing (Performance, Load vs Stress, Security, Portability), and practice pen-and-paper Equivalence Partitioning (EP), Boundary Value Analysis (BVA), and Decision Table Testing!
+            </span>
+          </p>
+        </div>
+      </div>
+      <div class="hero-specs">
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">تقنيات الصندوق الأسود</span><span class="en-only">Black-Box Techniques</span></div>
+          <div class="spec-val"><bdi dir="ltr">EP · BVA · Decision Table</bdi></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">قانون BVA</span><span class="en-only">BVA Formula</span></div>
+          <div class="spec-val"><bdi dir="ltr">4n + 1 / 6n + 1</bdi></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">قانون جدول القرارات</span><span class="en-only">Decision Rules</span></div>
+          <div class="spec-val"><bdi dir="ltr">2ⁿ combinations</bdi></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">إتقان الفصل</span><span class="en-only">Chapter Mastery</span></div>
+          <div class="mastery-row" style="margin-top:4px;">
+            <div class="mastery-track"><div class="mastery-fill" data-mastery-fill="ch05"></div></div>
+            <span data-mastery-text="ch05">0%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 01: PURPOSE, ROLES, TESTING VS DEBUGGING, MANUAL VS AUTO
+         ================================================================ -->
+    <!-- Zero-to-One First-Time Learner Guide (Rule 30 — Hidden in Quick Mode) -->
+    <aside class="first-time-guide" aria-label="First-time learner guide">
+      <div class="first-time-guide-head">
+        <h3 class="first-time-guide-title">
+          <span class="ar-only">🧭 أول مرة تقرأ اختبار البرمجيات (EP / BVA / Decision Tables)؟ اقرأ هذا أول!</span>
+          <span class="en-only">🧭 First time studying Software Testing? Read this first!</span>
+        </h3>
+        <span class="first-time-guide-badge"><span class="ar-only">دليل البداية</span><span class="en-only">Start Here</span></span>
+      </div>
+      <p><span class="ar-only"><strong>قاعدة ذهبية قبل ما تبدأ:</strong> مستحيل تختبر كل المدخلات الممكنة في العالم، عشان كذا <strong>الاختبار (<bdi dir="ltr">Testing</bdi>)</strong> يهدف لشيئين: يثبت إن البرنامج يحقق المتطلبات، ويكتشف الأخطاء (بينما <strong>تصحيح الأخطاء <bdi dir="ltr">Debugging</bdi></strong> هو تحديد مكان الخطأ وإصلاحه). في <strong>اختبار الصندوق الأسود (<bdi dir="ltr">Black-Box</bdi>)</strong> ما نطالع في الكود الداخلي؛ نستخدم 3 تقنيات ذكية تختصر آلاف القيم لعدد قليل جدا: <strong><bdi dir="ltr">EP</bdi></strong> (قيمة وحدة من كل فئة)، <strong><bdi dir="ltr">BVA</bdi></strong> (القيم على الحواف بالضبط لأن أغلب الأخطاء عند <code>&lt;</code> و <code>&lt;=</code>)، و<strong>جدول القرارات (<bdi dir="ltr">Decision Table</bdi>)</strong> لتغطية كل تركيبات الشروط (<math><msup><mn>2</mn><mi>n</mi></msup></math>).</span><span class="en-only"><strong>Golden Rule First:</strong> Exhaustive testing is impossible. <strong>Testing</strong> verifies requirements and finds defects (whereas <strong>Debugging</strong> locates and fixes them). In <strong>Black-Box Testing</strong>, you ignore internal code and use 3 smart techniques to shrink thousands of inputs into a tiny high-yield test suite: <strong>EP</strong> (1 representative per class), <strong>BVA</strong> (exact boundary edges where off-by-one bugs hide), and <strong>Decision Tables</strong> (<math><msup><mn>2</mn><mi>n</mi></msup></math> condition combinations).</span></p>
+      <div class="rule30-strip">
+        <span class="pill-priority">📌 <span class="ar-only">أولوية قصوى — سؤال مضمون (EP / BVA / Decision Tables)</span><span class="en-only">Top Priority — Guaranteed Exam Problem (EP / BVA / Decision Tables)</span></span>
+      </div>
+    </aside>
+
+
+    <section class="sec-card" id="sec-basics">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">01</span>
+          <h2>
+            <span class="ar-only">أهداف الاختبار، من يختبر، والفرق بين <bdi dir="ltr">Testing</bdi> و <bdi dir="ltr">Debugging</bdi></span>
+            <span class="en-only">Testing Purpose, Roles, Testing vs Debugging &amp; Types</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="sub-card">
+          <h3><span class="ar-only">هدفا الاختبار الأساسيان (Slide 5)</span><span class="en-only">Two Core Purposes of Testing (Slide 5)</span></h3>
+          <ol style="margin:0; padding-inline-start:20px; font-size:0.9rem;">
+            <li><span class="ar-only"><strong>إثبات مطابقة المتطلبات:</strong> التحقق أن البرنامج يحقق المتطلبات الوظيفية (<bdi dir="ltr">Functional</bdi>) وغير الوظيفية (<bdi dir="ltr">Non-Functional</bdi>).</span><span class="en-only"><strong>Demonstrate requirements satisfaction:</strong> verify both Functional and Non-Functional requirements.</span></li>
+            <li style="margin-top:6px;"><span class="ar-only"><strong>كشف الأخطاء والسلوك غير المرغوب:</strong> أخطاء دلالية (<bdi dir="ltr">Semantic</bdi>)، منطقية (<bdi dir="ltr">Logical</bdi>)، حسابية (<bdi dir="ltr">Computation</bdi>)، أو سلوك غير مذكور بالمتطلبات قد يستغل أمنيا.</span><span class="en-only"><strong>Detect errors &amp; undesired behavior:</strong> semantic, logical, computation errors, or unstated behaviors that can compromise security/effectiveness.</span></li>
+          </ol>
+        </div>
+        <div class="sub-card">
+          <h3><span class="ar-only">من يقوم بالاختبار؟ (4 أدوار — Slide 7)</span><span class="en-only">Who Does Testing? (4 Roles — Slide 7)</span></h3>
+          <ul style="margin:0; padding-inline-start:18px; font-size:0.9rem;">
+            <li><strong><bdi dir="ltr">Software Tester</bdi></strong> (<span class="ar-only">فريق الجودة والاختبار</span><span class="en-only">QA/Test team</span>)</li>
+            <li><strong><bdi dir="ltr">Software Developer</bdi></strong> (<span class="ar-only">ينفذ <bdi dir="ltr">Unit Testing</bdi></span><span class="en-only">conducts Unit Testing</span>)</li>
+            <li><strong><bdi dir="ltr">Project Lead / Manager</bdi></strong></li>
+            <li><strong><bdi dir="ltr">End User</bdi></strong> (<span class="ar-only">اختبار القبول <bdi dir="ltr">Acceptance</bdi></span><span class="en-only">Acceptance testing</span>)</li>
+          </ul>
+        </div>
+      </div>
+
+      <table class="swiss-table">
+        <thead>
+          <tr>
+            <th><span class="ar-only">وجه المقارنة</span><span class="en-only">Aspect</span></th>
+            <th><span class="ar-only">الاختبار (<bdi dir="ltr">Testing</bdi>)</span><span class="en-only">Testing</span></th>
+            <th><span class="ar-only">التنقيح (<bdi dir="ltr">Debugging</bdi>)</span><span class="en-only">Debugging</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><span class="ar-only">الهدف</span><span class="en-only">Goal</span></strong></td>
+            <td><span class="ar-only"><strong>اكتشاف</strong> الخطأ/العيب (<bdi dir="ltr">Identification</bdi>) <strong>بدون إصلاحه</strong></span><span class="en-only"><strong>Identify</strong> bugs/defects <strong>without fixing</strong> them</span></td>
+            <td><span class="ar-only">تحديد السبب، <strong>عزله، وإصلاحه</strong> (<bdi dir="ltr">Identify, Isolate &amp; Fix</bdi>)</span><span class="en-only">Identify, <strong>isolate, and fix</strong> the bug</span></td>
+          </tr>
+          <tr>
+            <td><strong><span class="ar-only">من ينفذه؟</span><span class="en-only">Performed By</span></strong></td>
+            <td><span class="ar-only">مختصو ضمان الجودة (<bdi dir="ltr">QA / Testers</bdi>)</span><span class="en-only">QA / Testing professionals</span></td>
+            <td><span class="ar-only">المطورون اللي كتبوا الكود (<bdi dir="ltr">Developers</bdi>)</span><span class="en-only">Developers who wrote the code</span></td>
+          </tr>
+          <tr>
+            <td><strong><span class="ar-only">المرحلة والنوع</span><span class="en-only">Phase &amp; Scope</span></strong></td>
+            <td><span class="ar-only">مرحلة الاختبار (<bdi dir="ltr">Testing Phase</bdi>) — أغلب الوقت <bdi dir="ltr">Black-Box</bdi> أو غيره</span><span class="en-only">Testing phase</span></td>
+            <td><span class="ar-only">جزء من <strong><bdi dir="ltr">White-Box</bdi> / <bdi dir="ltr">Unit Testing</bdi></strong> أثناء التطوير أو إصلاح الأخطاء المبلّغ عنها</span><span class="en-only">Part of <strong>White-Box / Unit Testing</strong> during development or bug fixing</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="sub-card">
+          <h4><span class="ar-only">الاختبار اليدوي (<bdi dir="ltr">Manual Testing</bdi>)</span><span class="en-only">Manual Testing</span></h4>
+          <p style="margin:0; font-size:0.88rem;">
+            <span class="ar-only">بدون أدوات أو سكربتات — المختبر يتقمص دور المستخدم النهائي ويستخدم <bdi dir="ltr">Test Plan / Test Cases</bdi>، ويشمل أيضا <strong>الاختبار الاستكشافي (<bdi dir="ltr">Exploratory Testing</bdi>)</strong>.</span>
+            <span class="en-only">No scripts or tools — tester acts as end user with test plans/cases; includes <strong>Exploratory Testing</strong>.</span>
+          </p>
+        </div>
+        <div class="sub-card">
+          <h4><span class="ar-only">الاختبار المؤتمت (<bdi dir="ltr">Automation Testing</bdi>)</span><span class="en-only">Automation Testing</span></h4>
+          <p style="margin:0; font-size:0.88rem;">
+            <span class="ar-only">كتابة سكربتات وبرمجيات لإعادة تشغيل سيناريوهات الاختبار اليدوي <strong>بسرعة وتكرار</strong> (<bdi dir="ltr">Quickly &amp; Repeatedly</bdi>).</span>
+            <span class="en-only">Writing scripts/software to re-run manual test scenarios <strong>quickly and repeatedly</strong>.</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="intuition-panel" style="margin-top:14px;">
+        <p style="margin:0;"><span class="ar-only"><strong>الفكرة الأساسية:</strong> <strong><bdi dir="ltr">Black-Box</bdi></strong> يختبر المدخلات والمخرجات بدون رؤية الكود (باستخدام <bdi dir="ltr">EP, BVA, Decision Tables</bdi>). <strong><bdi dir="ltr">White-Box (Glass/Open-Box)</bdi></strong> يفحص المنطق الداخلي وبنية الكود. <strong><bdi dir="ltr">Grey-Box</bdi></strong> يجمع معرفة محدودة بالبنية الداخلية مع اختبار السلوك الخارجي ("كل ما عرفت أكثر كان أفضل").</span><span class="en-only"><strong>Core Intuition:</strong> <strong>Black-Box</strong> tests inputs/outputs without code access (EP, BVA, Decision Tables). <strong>White-Box (Glass/Open-Box)</strong> inspects internal code logic &amp; structure. <strong>Grey-Box</strong> combines limited internal knowledge with external testing ("the more you know, the better").</span></p>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 02: METHODS, FUNCTIONAL VS NON-FUNCTIONAL, DOCS
+         ================================================================ -->
+    <section class="sec-card" id="sec-methods">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">02</span>
+          <h2>
+            <span class="ar-only">طرق الاختبار (<bdi dir="ltr">Black/White/Grey</bdi>) والوظيفي مقابل غير الوظيفي</span>
+            <span class="en-only">Testing Methods &amp; Functional vs Non-Functional Types</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="sub-card">
+          <h4><bdi dir="ltr">1. Black-Box Testing</bdi></h4>
+          <p style="margin:0; font-size:0.88rem;"><span class="ar-only">بدون معرفة بالكود أو المعمارية الداخلية. يركز على المدخلات والمخرجات والمواصفات.</span><span class="en-only">Zero knowledge of internal code/architecture; tests UI inputs vs expected outputs.</span></p>
+        </div>
+        <div class="sub-card">
+          <h4><bdi dir="ltr">2. White-Box (Glass / Open)</bdi></h4>
+          <p style="margin:0; font-size:0.88rem;"><span class="ar-only">فحص تفصيلي للمنطق الداخلي وبنية الكود — يحتاج وصول كامل للسورس كود.</span><span class="en-only">Detailed investigation of internal code logic &amp; structure; requires source code knowledge.</span></p>
+        </div>
+        <div class="sub-card">
+          <h4><bdi dir="ltr">3. Grey-Box Testing</bdi></h4>
+          <p style="margin:0; font-size:0.88rem;"><span class="ar-only">معرفة محدودة ببنية النظام الداخلية — قاعدتها: <em>كل ما عرفت أكثر كل ما كان اختبارك أفضل</em>.</span><span class="en-only">Limited internal knowledge — motto: <em>the more you know, the better</em>.</span></p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="sub-card">
+          <h3><span class="ar-only">الاختبار الوظيفي (<bdi dir="ltr">Functional Testing</bdi> — 5 خطوات)</span><span class="en-only">Functional Testing (5 Steps — Slide 14)</span></h3>
+          <ol style="margin:0; padding-inline-start:20px; font-size:0.88rem;">
+            <li><span class="ar-only">تحديد الوظائف المطلوبة من البرنامج.</span><span class="en-only">Determine intended functionality.</span></li>
+            <li><span class="ar-only">إنشاء بيانات الاختبار (<bdi dir="ltr">Test Data</bdi>) حسب المواصفات.</span><span class="en-only">Create test data from specs.</span></li>
+            <li><span class="ar-only">تحديد المخرجات المتوقعة (<bdi dir="ltr">Expected Output</bdi>).</span><span class="en-only">Determine expected output.</span></li>
+            <li><span class="ar-only">كتابة سيناريوهات الاختبار وتنفيذ حالات الاختبار.</span><span class="en-only">Write test scenarios &amp; execute test cases.</span></li>
+            <li><span class="ar-only">مقارنة النتائج الفعلية مع المتوقعة (<bdi dir="ltr">Actual vs Expected</bdi>).</span><span class="en-only">Compare actual vs expected results.</span></li>
+          </ol>
+        </div>
+
+        <div class="sub-card">
+          <h3><span class="ar-only">الاختبار غير الوظيفي (<bdi dir="ltr">Non-Functional</bdi>) والوثائق</span><span class="en-only">Non-Functional Types &amp; Documentation</span></h3>
+          <ul style="margin:0; padding-inline-start:18px; font-size:0.88rem;">
+            <li><strong><bdi dir="ltr">Performance</bdi>:</strong> <span class="ar-only">كشف الاختناقات (<bdi dir="ltr">Speed, Capacity, Stability, Scalability</bdi>)؛ أسباب البطء: تأخير الشبكة، معالجة العميل، معاملات قاعدة البيانات، موازنة الحمل، وعرض البيانات.</span><span class="en-only">Finds bottlenecks (Speed, Capacity, Stability, Scalability).</span></li>
+            <li><strong><bdi dir="ltr">Load vs Stress</bdi>:</strong> <span class="ar-only"><strong><bdi dir="ltr">Load</bdi></strong> يختبر الحمل العادي والذروة (<bdi dir="ltr">Normal &amp; Peak</bdi>) لمعرفة السعة القصوى؛ <strong><bdi dir="ltr">Stress</bdi></strong> يتجاوز الحد الطبيعي أو يسحب الموارد (<bdi dir="ltr">Abnormal Conditions</bdi>)!</span><span class="en-only"><strong>Load</strong> = normal &amp; peak load; <strong>Stress</strong> = beyond limit / removing resources (abnormal conditions)!</span></li>
+            <li><strong><bdi dir="ltr">Security</bdi>:</strong> <span class="ar-only">السرية، السلامة، المصادقة، الإتاحة، الصلاحيات، عدم الإنكار + فحص ثغرات (<bdi dir="ltr">SQLi, XSS, Buffer Overflow, Directory Traversal</bdi>).</span><span class="en-only">CIA + Auth/AuthZ/Non-repudiation + SQLi, XSS, Buffer Overflow, Directory Traversal.</span></li>
+            <li><strong><bdi dir="ltr">Portability &amp; Docs</bdi>:</strong> <span class="ar-only">نقل البرنامج بين المنصات + 4 وثائق: <code>Test Plan</code>، <code>Test Scenario</code>، <code>Test Case</code>، <code>Traceability Matrix</code>.</span><span class="en-only">Cross-platform portability + 4 docs: <code>Test Plan</code>, <code>Test Scenario</code>, <code>Test Case</code>, <code>Traceability Matrix</code>.</span></li>
+          </ul>
+        </div>
+      </div>
+      <figure class="sub-card" style="margin:16px 0 0; padding:14px;">
+        <svg viewBox="0 0 820 250" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; display:block;" font-family="ui-monospace, monospace">
+          <rect x="4" y="4" width="812" height="242" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="410" y="23" text-anchor="middle" fill="var(--cobalt)" font-size="11.5" font-weight="800">BLACK-BOX DESIGN TECHNIQUES VISUAL PLATE (SLIDES 22–33)</text>
+          <!-- Top: Equivalence Partitioning (Age 18..80 except 60..65) -->
+          <text x="20" y="46" fill="var(--ink)" font-size="10.2" font-weight="800">1) Equivalence Partitioning (EP) — Valid vs Invalid Partitions (Age 18–80, excl. 60–65)</text>
+          <rect x="20" y="54" width="130" height="32" rx="4" fill="var(--vermilion-soft)" stroke="var(--vermilion)" stroke-width="1.5"/>
+          <text x="85" y="74" text-anchor="middle" fill="var(--vermilion)" font-size="9.5" font-weight="700">Invalid (&lt;18) e.g. 10</text>
+          <rect x="158" y="54" width="174" height="32" rx="4" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.5"/>
+          <text x="245" y="74" text-anchor="middle" fill="var(--emerald)" font-size="9.5" font-weight="700">Valid (18–59) e.g. 35</text>
+          <rect x="340" y="54" width="136" height="32" rx="4" fill="var(--vermilion-soft)" stroke="var(--vermilion)" stroke-width="1.5"/>
+          <text x="408" y="74" text-anchor="middle" fill="var(--vermilion)" font-size="9.5" font-weight="700">Invalid (60–65) e.g. 62</text>
+          <rect x="484" y="54" width="160" height="32" rx="4" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.5"/>
+          <text x="564" y="74" text-anchor="middle" fill="var(--emerald)" font-size="9.5" font-weight="700">Valid (66–80) e.g. 72</text>
+          <rect x="652" y="54" width="146" height="32" rx="4" fill="var(--vermilion-soft)" stroke="var(--vermilion)" stroke-width="1.5"/>
+          <text x="725" y="74" text-anchor="middle" fill="var(--vermilion)" font-size="9.5" font-weight="700">Invalid (&gt;80) e.g. 90</text>
+
+          <!-- Bottom Left: BVA Ruler (4n+1 / 6n+1) -->
+          <rect x="20" y="102" width="446" height="132" rx="5" fill="var(--bg-sheet)" stroke="var(--border)" stroke-width="1.4"/>
+          <text x="243" y="122" text-anchor="middle" fill="var(--amber)" font-size="10.5" font-weight="800">2) Boundary Value Analysis (BVA) Ruler — 4n+1 / Robust 6n+1</text>
+          <line x1="42" y1="168" x2="444" y2="168" stroke="var(--border-strong)" stroke-width="2"/>
+          <line x1="112" y1="146" x2="112" y2="190" stroke="var(--cobalt)" stroke-width="2.2"/>
+          <line x1="374" y1="146" x2="374" y2="190" stroke="var(--cobalt)" stroke-width="2.2"/>
+          <circle cx="72" cy="168" r="6" fill="var(--vermilion)"/><text x="72" y="154" text-anchor="middle" fill="var(--vermilion)" font-size="8.8" font-weight="700">min-1</text>
+          <circle cx="112" cy="168" r="6" fill="var(--cobalt)"/><text x="112" y="206" text-anchor="middle" fill="var(--cobalt)" font-size="9" font-weight="800">min</text>
+          <circle cx="152" cy="168" r="6" fill="var(--emerald)"/><text x="152" y="154" text-anchor="middle" fill="var(--emerald)" font-size="8.8" font-weight="700">min+1</text>
+          <circle cx="243" cy="168" r="6" fill="var(--amber)"/><text x="243" y="154" text-anchor="middle" fill="var(--amber)" font-size="8.8" font-weight="700">nominal</text>
+          <circle cx="334" cy="168" r="6" fill="var(--emerald)"/><text x="334" y="154" text-anchor="middle" fill="var(--emerald)" font-size="8.8" font-weight="700">max-1</text>
+          <circle cx="374" cy="168" r="6" fill="var(--cobalt)"/><text x="374" y="206" text-anchor="middle" fill="var(--cobalt)" font-size="9" font-weight="800">max</text>
+          <circle cx="414" cy="168" r="6" fill="var(--vermilion)"/><text x="414" y="154" text-anchor="middle" fill="var(--vermilion)" font-size="8.8" font-weight="700">max+1</text>
+          <text x="243" y="224" text-anchor="middle" fill="var(--ink-muted)" font-size="8.8">Float step 0.1 [0.2..0.8] → 0.1, 0.2, 0.3, 0.5, 0.7, 0.8, 0.9</text>
+
+          <!-- Bottom Right: Decision Table (2^n) -->
+          <rect x="478" y="102" width="320" height="132" rx="5" fill="var(--bg-sheet)" stroke="var(--border)" stroke-width="1.4"/>
+          <text x="638" y="122" text-anchor="middle" fill="var(--emerald)" font-size="10.5" font-weight="800">3) Decision Table (Rules = 2ⁿ = 2² = 4)</text>
+          <rect x="492" y="132" width="292" height="90" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.2"/>
+          <line x1="492" y1="154" x2="784" y2="154" stroke="var(--border-strong)"/>
+          <line x1="492" y1="176" x2="784" y2="176" stroke="var(--border)"/>
+          <line x1="492" y1="198" x2="784" y2="198" stroke="var(--border-strong)" stroke-width="1.6"/>
+          <line x1="616" y1="132" x2="616" y2="222" stroke="var(--border-strong)"/>
+          <text x="554" y="147" text-anchor="middle" fill="var(--ink)" font-size="9" font-weight="800">Conditions / Rules</text>
+          <text x="638" y="147" text-anchor="middle" fill="var(--cobalt)" font-size="9" font-weight="800">R1</text>
+          <text x="680" y="147" text-anchor="middle" fill="var(--cobalt)" font-size="9" font-weight="800">R2</text>
+          <text x="722" y="147" text-anchor="middle" fill="var(--cobalt)" font-size="9" font-weight="800">R3</text>
+          <text x="764" y="147" text-anchor="middle" fill="var(--cobalt)" font-size="9" font-weight="800">R4</text>
+          <text x="500" y="169" fill="var(--ink)" font-size="8.8">C1: Valid User</text>
+          <text x="638" y="169" text-anchor="middle" fill="var(--emerald)" font-size="9" font-weight="700">T</text>
+          <text x="680" y="169" text-anchor="middle" fill="var(--emerald)" font-size="9" font-weight="700">T</text>
+          <text x="722" y="169" text-anchor="middle" fill="var(--vermilion)" font-size="9" font-weight="700">F</text>
+          <text x="764" y="169" text-anchor="middle" fill="var(--vermilion)" font-size="9" font-weight="700">F</text>
+          <text x="500" y="191" fill="var(--ink)" font-size="8.8">C2: Valid PIN</text>
+          <text x="638" y="191" text-anchor="middle" fill="var(--emerald)" font-size="9" font-weight="700">T</text>
+          <text x="680" y="191" text-anchor="middle" fill="var(--vermilion)" font-size="9" font-weight="700">F</text>
+          <text x="722" y="191" text-anchor="middle" fill="var(--emerald)" font-size="9" font-weight="700">T</text>
+          <text x="764" y="191" text-anchor="middle" fill="var(--vermilion)" font-size="9" font-weight="700">F</text>
+          <text x="500" y="214" fill="var(--cobalt)" font-size="8.8" font-weight="700">Action: Login?</text>
+          <text x="638" y="214" text-anchor="middle" fill="var(--emerald)" font-size="9" font-weight="800">OK</text>
+          <text x="680" y="214" text-anchor="middle" fill="var(--vermilion)" font-size="9" font-weight="800">ERR</text>
+          <text x="722" y="214" text-anchor="middle" fill="var(--vermilion)" font-size="9" font-weight="800">ERR</text>
+          <text x="764" y="214" text-anchor="middle" fill="var(--vermilion)" font-size="9" font-weight="800">ERR</text>
+        </svg>
+        <figcaption style="margin-top:8px; font-size:0.84rem; color:var(--ink-muted);">
+          <span class="ar-only">لوحة تقنيات الصندوق الأسود من السلايدات (22–33): تقسيم التكافؤ (<code>EP</code>)، مسطرة القيم الحدية (<code>BVA 4n+1 / 6n+1</code>)، وجدول القرارات (<code>2ⁿ</code>).</span>
+          <span class="en-only">Black-Box Visual Plate (Slides 22–33): Equivalence Partitioning (EP), Boundary Value Analysis (BVA) ruler, and 2ⁿ Decision Table grid.</span>
+        </figcaption>
+      </figure>
+
+      <div class="grid-2" style="margin-top:16px;">
+        <div class="sub-card">
+          <h3><span class="ar-only">دورة حياة الاختبار (<bdi dir="ltr">STLC — 6 Phases</bdi>) ودورة العيب</span><span class="en-only">Software Testing Life Cycle (STLC) &amp; Defect Lifecycle</span></h3>
+          <ol style="margin:0 0 10px; padding-inline-start:20px;">
+            <li><strong><bdi dir="ltr">Requirement Analysis</bdi></strong> — <span class="ar-only">تحليل المتطلبات القابلة للاختبار</span><span class="en-only">Identify testable requirements</span></li>
+            <li><strong><bdi dir="ltr">Test Planning</bdi></strong> — <span class="ar-only">تحديد النطاق والجهد والجدول (<bdi dir="ltr">Test Plan</bdi>)</span><span class="en-only">Define scope, strategy, schedule</span></li>
+            <li><strong><bdi dir="ltr">Test Case Development</bdi></strong> — <span class="ar-only">كتابة حالات وبيانات الاختبار (<bdi dir="ltr">EP/BVA</bdi>)</span><span class="en-only">Author test cases &amp; data</span></li>
+            <li><strong><bdi dir="ltr">Test Environment Setup</bdi></strong> — <span class="ar-only">تجهيز بيئة التشغيل والاختبار</span><span class="en-only">Prepare hardware/software environment</span></li>
+            <li><strong><bdi dir="ltr">Test Execution</bdi></strong> — <span class="ar-only">تنفيذ الاختبارات وتسجيل العيوب (<bdi dir="ltr">Bug Reports</bdi>)</span><span class="en-only">Run tests &amp; log defects</span></li>
+            <li><strong><bdi dir="ltr">Test Cycle Closure</bdi></strong> — <span class="ar-only">إغلاق الاختبار وتقرير الجودة النهائي</span><span class="en-only">Summary report &amp; sign-off</span></li>
+          </ol>
+          <p style="margin:0; font-size:0.86rem;"><strong><bdi dir="ltr">Defect Lifecycle</bdi>:</strong> <code>New → Assigned → Open → Fixed → Retest → Verified → Closed</code> <span class="ar-only">(أو <code>Reopened</code> إذا فشل إعادة الاختبار)</span><span class="en-only">(or <code>Reopened</code> if retest fails)</span>.</p>
+        </div>
+        <div class="sub-card">
+          <h3><span class="ar-only">4 ثنائيات لا تخلط بينها بالاختبار (<bdi dir="ltr">Topic 12</bdi>)</span><span class="en-only">4 Confused Testing Pairs (Do NOT Mix Up!)</span></h3>
+          <ul>
+            <li><strong><bdi dir="ltr">QA vs QC</bdi>:</strong> <span class="ar-only"><strong><bdi dir="ltr">QA</bdi></strong> وقائي يركز على <em>العملية</em> (منع العيوب)؛ <strong><bdi dir="ltr">QC</bdi></strong> اكتشافي يركز على <em>المنتج</em> (فحص واختبار العيوب).</span><span class="en-only"><strong>QA</strong> is proactive &amp; process-focused (prevent defects); <strong>QC</strong> is reactive &amp; product-focused (detect defects).</span></li>
+            <li><strong><bdi dir="ltr">Re-testing vs Regression</bdi>:</strong> <span class="ar-only"><strong><bdi dir="ltr">Re-testing</bdi></strong> يعيد اختبار العيب المحدد اللي تصلح؛ <strong><bdi dir="ltr">Regression</bdi></strong> يتأكد إن التصليح ما كسر ميزات ثانية كانت شغالة!</span><span class="en-only"><strong>Re-testing</strong> verifies the specific bug fix; <strong>Regression</strong> ensures the fix didn't break untouched features!</span></li>
+            <li><strong><bdi dir="ltr">Severity vs Priority</bdi>:</strong> <span class="ar-only"><strong><bdi dir="ltr">Severity</bdi></strong> شدة الأثر التقني على النظام (يحددها المختبر)؛ <strong><bdi dir="ltr">Priority</bdi></strong> استعجال التصليح تجاريا (يحددها مدير المنتج/العمل).</span><span class="en-only"><strong>Severity</strong> = technical impact on system; <strong>Priority</strong> = business urgency to fix.</span></li>
+            <li><strong><bdi dir="ltr">Error → Defect → Failure</bdi>:</strong> <span class="ar-only"><strong><bdi dir="ltr">Error</bdi></strong> خطأ بشري من المبرمج ← يسبب <strong><bdi dir="ltr">Defect/Bug</bdi></strong> داخل الكود ← يظهر كـ <strong><bdi dir="ltr">Failure</bdi></strong> وقت التشغيل!</span><span class="en-only"><strong>Error</strong> (human mistake) → introduces <strong>Defect/Bug</strong> in code → causes <strong>Failure</strong> at runtime!</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 03: PEN-AND-PAPER .exam-paper BLACK-BOX WORKSHEET
+         ================================================================ -->
+    <section class="sec-card" id="sec-blackbox">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">03</span>
+          <h2>
+            <span class="ar-only">ورقة الحل اليدوي (<bdi dir="ltr">.exam-paper</bdi>): تقنيات <bdi dir="ltr">EP</bdi> و <bdi dir="ltr">BVA</bdi> و <bdi dir="ltr">Decision Tables</bdi></span>
+            <span class="en-only">Pen-and-Paper Black-Box Worksheet: EP, BVA &amp; Decision Tables</span>
+          </h2>
+        </div>
+      </div>
+
+      <!-- 60-Second Pre-Training Card (Rule 11) -->
+      <div class="pretrain-card">
+        <p class="pretrain-title">
+          <span class="ar-only">بطاقة التهيئة السريعة (60 ثانية) — كيف تقرأ ورقة الاختبار تحت</span>
+          <span class="en-only">60-Second Pre-Training Card — Reading the Black-Box Worksheet</span>
+        </p>
+        <p style="margin:0; font-size:0.9rem;">
+          <span class="ar-only">اختر التقنية (<strong><bdi dir="ltr">EP</bdi></strong> لتقسيم النطاق لفئات واختيار ممثل واحد لكل فئة، <strong><bdi dir="ltr">BVA</bdi></strong> لاختبار طرفي كل حد، أو <strong><bdi dir="ltr">Decision Table</bdi></strong> لتغطية كل <bdi dir="ltr">2ⁿ</bdi> تركيبة شروط)، وشوف خطوات الحل <strong>القانون ← التعويض ← النتيجة</strong> ثم اختبر نفسك في وضع «جرّب بيدك»!</span>
+          <span class="en-only">Switch between <strong>EP</strong> (split domain into valid/invalid classes, pick 1 representative each), <strong>BVA</strong> (test both sides of every boundary), and <strong>Decision Table</strong> (enumerate all 2ⁿ condition combinations). Every tool renders native MathML Formula → Substitution → Result plus a DIY grading mode!</span>
+        </p>
+        <div class="legend-chips">
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--emerald);"></span> <span class="ar-only">فئة صالحة (Valid) / قيمة حدية صالحة</span><span class="en-only">Valid Partition / Valid Boundary</span></span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--vermilion);"></span> <span class="ar-only">فئة غير صالحة (Invalid) / خارج الحد</span><span class="en-only">Invalid Partition / Out-of-Bounds</span></span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--cobalt);"></span> <span class="ar-only">قيمة اختبار مختارة / قاعدة قرار</span><span class="en-only">Selected Test Value / Decision Rule</span></span>
+        </div>
+      </div>
+
+      <div class="sim-shell" id="bb-sim">
+        <div class="sim-toolbar">
+          <div class="sim-btn-row">
+            <button type="button" class="btn btn-primary" data-bb-tool="ep" aria-pressed="true">1. <bdi dir="ltr">EP</bdi></button>
+            <button type="button" class="btn" data-bb-tool="bva" aria-pressed="false">2. <bdi dir="ltr">BVA</bdi></button>
+            <button type="button" class="btn" data-bb-tool="dt" aria-pressed="false">3. <bdi dir="ltr">Decision Table</bdi></button>
+          </div>
+          <div class="sim-btn-row">
+            <button type="button" class="btn btn-primary" id="bb-mode-demo" aria-pressed="true">
+              <span class="ar-only">ورّني أول</span><span class="en-only">Watch Demo</span>
+            </button>
+            <button type="button" class="btn" id="bb-mode-diy" aria-pressed="false">
+              <span class="ar-only">جرّب بيدك</span><span class="en-only">Run Yourself</span>
+            </button>
+            <button type="button" class="btn" id="bb-preset-next">
+              <span class="ar-only">مثال السلايد التالي</span><span class="en-only">Next Slide Preset</span>
+            </button>
+            <button type="button" class="btn" id="bb-rand">
+              🎲 <span class="ar-only">مثال عشوائي</span><span class="en-only">Random</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sim-stage">
+          <div class="exam-paper" id="bb-paper"></div>
+        </div>
+
+        <div class="sim-log" id="bb-log"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 04: SINGLE-SLIDE TRAPS (#sec-traps, Rule 23)
+         ================================================================ -->
+    <section class="sec-card" id="sec-traps">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num is-trap">04</span>
+          <h2>
+            <span class="ar-only">فخاخ الشريحة الواحدة وحواشي السلايدات</span>
+            <span class="en-only">Single-Slide Traps &amp; Exam Footnotes</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 1 — <bdi dir="ltr">BVA</bdi> للأعداد العشرية (Slide 29):</span><span class="en-only">Trap 1 — Floating-Point BVA Step Size (Slide 29):</span></strong>
+        <p style="margin:6px 0 0;">
+          <span class="ar-only">لو النطاق عشري بخانة واحدة مثل <code>0.2</code> إلى <code>0.8</code>، قيمة <code>min − step</code> هي <strong><code>0.1</code></strong> (مو <code>-0.8</code>!) و <code>max + step</code> هي <strong><code>0.9</code></strong>! دايم راقب دقة الخانة العشرية (<bdi dir="ltr">One decimal place → ±0.1</bdi>).</span>
+          <span class="en-only">For floating-point inputs with 1 decimal place (<code>0.2 to 0.8</code>), the adjacent boundary values are <strong><code>0.1, 0.2, 0.8, 0.9</code></strong> (step = <code>0.1</code>, NOT <code>1</code>)!</span>
+        </p>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 2 — فئة مستثناة داخل النطاق في <bdi dir="ltr">EP</bdi> (Slide 25):</span><span class="en-only">Trap 2 — Excluded Gap Inside Valid Range in EP (Slide 25):</span></strong>
+        <p style="margin:6px 0 0;">
+          <span class="ar-only">في مثال العمر <code>18 to 80 EXCEPT 60 to 65</code>، عدد الفئات يصير <strong>5 فئات</strong> (مو 3!): غير صالح <code>≤ 17</code>، صالح <code>18..59</code>، غير صالح <code>60..65</code>، صالح <code>66..80</code>، غير صالح <code>≥ 81</code>.</span>
+          <span class="en-only">For Age <code>18 to 80 EXCEPT 60 to 65</code>, there are <strong>5 partitions</strong> (not 3!): Invalid <code>≤ 17</code>, Valid <code>18..59</code>, Invalid <code>60..65</code>, Valid <code>66..80</code>, Invalid <code>≥ 81</code>.</span>
+        </p>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 3 — <bdi dir="ltr">Load Testing</bdi> مقابل <bdi dir="ltr">Stress Testing</bdi> (Slide 17):</span><span class="en-only">Trap 3 — Load Testing vs Stress Testing (Slide 17):</span></strong>
+        <p style="margin:6px 0 0;">
+          <span class="ar-only"><strong><bdi dir="ltr">Load Testing</bdi></strong> يختبر النظام عند الحمل العادي وحمل الذروة المتوقع؛ أما <strong><bdi dir="ltr">Stress Testing</bdi></strong> فيضغط النظام <strong>فوق الحد الأقصى الفعلي</strong> أو يسحب منه الموارد (ظروف غير طبيعية) عشان نشوف كيف ينهار أو يتعافى!</span>
+          <span class="en-only"><strong>Load Testing</strong> tests under normal and peak load to find max capacity; <strong>Stress Testing</strong> pushes <em>beyond</em> the actual limit or removes resources (abnormal conditions).</span>
+        </p>
+      </div>
+
+      <div class="self-explain">
+        <strong><span class="ar-only">🧠 سؤال «ليش؟» (اشتق القاعدة بنفسك):</span><span class="en-only">🧠 "Why?" Self-Explanation Prompt:</span></strong>
+        <p style="margin:6px 0 10px;">
+          <span class="ar-only">ليش نستخدم <bdi dir="ltr">BVA</bdi> مع <bdi dir="ltr">EP</bdi> بدل ما نكتفي بـ <bdi dir="ltr">EP</bdi> لحالها؟</span>
+          <span class="en-only">Why do testers pair Boundary Value Analysis (BVA) with Equivalence Partitioning (EP) instead of using EP alone?</span>
+        </p>
+        <button type="button" class="btn" data-reveal-target="why-ch05-ans">
+          <span class="ar-only">اكشف التفسير</span><span class="en-only">Reveal Explanation</span>
+        </button>
+        <div class="self-explain-ans" id="why-ch05-ans" hidden>
+          <span class="ar-only">لأن المبرمجين أغلب الوقت يغلطون عند الحدود (مثلا يكتب <code>&lt; 31</code> بدل <code>&lt;= 31</code> — خطأ <bdi dir="ltr">Off-by-One</bdi>)! لو اختبرت بس قيمة وسط الفئة في <bdi dir="ltr">EP</bdi> مثل <code>15</code>، راح تنجح ويمر الخطأ بدون ما تكتشفه؛ لكن <bdi dir="ltr">BVA</bdi> تصيد الخطأ على طول لأنها تفحص <code>0, 1, 31, 32</code>!</span>
+          <span class="en-only">Because programmers frequently make off-by-one errors at boundaries (e.g., writing <code>&lt; 31</code> instead of <code>&lt;= 31</code>). Testing only a middle EP value like <code>15</code> misses it, whereas BVA tests both sides of every boundary (<code>0, 1, 31, 32</code>) and catches it immediately!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 05: FLASHCARDS & QUICK CHECK MCQs (Rule 13: After Teaching!)
+         ================================================================ -->
+    <section class="sec-card" id="sec-practice">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">04</span>
+          <h2>
+            <span class="ar-only">بطاقات المراجعة واختبر فهمك</span>
+            <span class="en-only">Flashcards &amp; Quick Check MCQs</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="flashcard-grid" style="margin-bottom:20px;">
+        <div class="flashcard">
+          <div>
+            <strong><span class="ar-only">Testing مقابل Debugging؟</span><span class="en-only">Testing vs Debugging?</span></strong>
+            <div class="fc-back">
+              <span class="ar-only"><bdi dir="ltr">Testing</bdi>: كشف الخطأ بدون إصلاحه (QA). <bdi dir="ltr">Debugging</bdi>: عزل وإصلاح الخطأ (المطور — جزء من White-Box/Unit).</span>
+              <span class="en-only">Testing: identify bugs without fixing (QA). Debugging: isolate &amp; fix bugs (Developer — White-Box/Unit).</span>
+            </div>
+          </div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+
+        <div class="flashcard">
+          <div>
+            <strong><span class="ar-only">كم فئة في العمر 18..80 ما عدا 60..65؟</span><span class="en-only">Partitions for Age 18..80 except 60..65?</span></strong>
+            <div class="fc-back">
+              <span class="ar-only"><strong>5 فئات</strong>: 3 غير صالحة (<code>≤17</code>، <code>60..65</code>، <code>≥81</code>) + 2 صالحة (<code>18..59</code>، <code>66..80</code>).</span>
+              <span class="en-only"><strong>5 partitions</strong>: 3 Invalid (<code>≤17</code>, <code>60..65</code>, <code>≥81</code>) + 2 Valid (<code>18..59</code>, <code>66..80</code>).</span>
+            </div>
+          </div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+
+        <div class="flashcard">
+          <div>
+            <strong><span class="ar-only">عدد قواعد Decision Table لـ 3 شروط T/F؟</span><span class="en-only">Decision Table rules for 3 T/F conditions?</span></strong>
+            <div class="fc-back">
+              <span class="ar-only"><bdi dir="ltr">2³ = 8</bdi> تركيبات (قواعد).</span>
+              <span class="en-only"><bdi dir="ltr">2³ = 8</bdi> combinations (rules).</span>
+            </div>
+          </div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+      </div>
+
+      <!-- MCQ 1 -->
+      <div class="mcq-card">
+        <p class="mcq-q">
+          <span class="ar-only">1) أي نوع من الاختبارات يتعمد تجاوز الحد الأقصى للحمل أو سحب موارد من النظام لقياس سلوكه تحت ظروف غير طبيعية؟</span>
+          <span class="en-only">1) Which testing type pushes load beyond the actual limit or removes resources to observe abnormal behavior?</span>
+        </p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt"><bdi dir="ltr">Load Testing</bdi></button>
+          <button type="button" class="mcq-opt" data-correct="1"><bdi dir="ltr">Stress Testing</bdi></button>
+          <button type="button" class="mcq-opt"><bdi dir="ltr">Portability Testing</bdi></button>
+        </div>
+        <div class="mcq-exp" hidden>
+          <span class="ar-only">صح! <bdi dir="ltr">Stress Testing</bdi> يختبر الظروف غير الطبيعية وتجاوز الحد الأقصى، بينما <bdi dir="ltr">Load Testing</bdi> يختبر الحمل العادي والذروة.</span>
+          <span class="en-only">Correct! Stress Testing applies abnormal conditions beyond the limit, whereas Load Testing checks normal and peak load.</span>
+        </div>
+      </div>
+
+      <!-- MCQ 2 -->
+      <div class="mcq-card">
+        <p class="mcq-q">
+          <span class="ar-only">2) في <bdi dir="ltr">BVA</bdi> لحقل يقبل أعداد عشرية بخانة واحدة من <code>0.2</code> إلى <code>0.8</code>، وش قيم الحدود الأربع (تحت وفوق كل حد)؟</span>
+          <span class="en-only">2) For BVA on a 1-decimal-place field accepting <code>0.2</code> to <code>0.8</code>, what are the 4 boundary test values?</span>
+        </p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt"><bdi dir="ltr">0, 0.2, 0.8, 1.0</bdi></button>
+          <button type="button" class="mcq-opt" data-correct="1"><bdi dir="ltr">0.1, 0.2, 0.8, 0.9</bdi></button>
+          <button type="button" class="mcq-opt"><bdi dir="ltr">0.19, 0.2, 0.8, 0.81</bdi></button>
+        </div>
+        <div class="mcq-exp" hidden>
+          <span class="ar-only">ممتاز! بما أن الدقة خانة عشرية واحدة (Slide 29)، فالخطوة <code>0.1</code> ← <code>0.1, 0.2</code> للحد السفلي و <code>0.8, 0.9</code> للحد العلوي.</span>
+          <span class="en-only">Spot on! With 1 decimal place (Slide 29), the step is <code>0.1</code> → <code>0.1, 0.2</code> (lower) and <code>0.8, 0.9</code> (upper).</span>
+        </div>
+      </div>
+
+      <!-- MCQ 3 -->
+      <div class="mcq-card">
+        <p class="mcq-q">
+          <span class="ar-only">3) عندك جدول قرارات (<bdi dir="ltr">Decision Table</bdi>) فيه 4 شروط ثنائية (<bdi dir="ltr">True/False</bdi>). كم عدد القواعد (التركيبات) الكلي؟</span>
+          <span class="en-only">3) A Decision Table has 4 binary (True/False) conditions. How many total rule combinations exist?</span>
+        </p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt"><bdi dir="ltr">8</bdi></button>
+          <button type="button" class="mcq-opt" data-correct="1"><bdi dir="ltr">16</bdi></button>
+          <button type="button" class="mcq-opt"><bdi dir="ltr">17</bdi></button>
+        </div>
+        <div class="mcq-exp" hidden>
+          <span class="ar-only">صح! القانون <bdi dir="ltr">2ⁿ = 2⁴ = 16</bdi> قاعدة.</span>
+          <span class="en-only">Correct! Formula: 2ⁿ = 2⁴ = 16 combinations.</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>CPCS 351 · Chapter 08 · Software Testing &amp; Black-Box Design</span>
+      <a href="exam-simulator.html"><span class="ar-only">جرّب محاكي الاختبار الشامل ←</span><span class="en-only">Launch Exam Simulator →</span></a>
+    </footer>
+  </main>
+
+  <script src="../se-ui.js"></script>
+  <script src="sim-ch05.js"></script>
+</body>
+</html>

@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar" data-battle="0" data-theme="studio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPCS 351 · 01 — الأساسيات، الجودة، ونماذج التطوير</title>
+  <link rel="stylesheet" href="../se-swiss.css" />
+</head>
+<body data-chapter="ch06">
+
+  <!-- Persistent Swiss Topbar -->
+  <header class="topbar">
+    <a class="topbar-brand" href="../index.html">
+      <span class="swiss-mark">SE 351</span>
+      <span class="topbar-title">
+        <span class="ar-only">الفصل 01 · الأساسيات والجودة ونماذج التطوير</span>
+        <span class="en-only">Ch 01 · Foundations, Quality &amp; Process</span>
+      </span>
+    </a>
+
+    <div class="topbar-controls">
+      <div class="seg-group" role="group" aria-label="Language">
+        <button type="button" class="seg-btn" data-mode="ar" aria-pressed="true">عربي</button>
+        <button type="button" class="seg-btn" data-mode="en" aria-pressed="false">English</button>
+      </div>
+      <button type="button" class="icon-btn quick-toggle-btn" data-quick-toggle aria-pressed="false" title="الزبدة / Quick Mode (Z)">
+        <span class="ar-only">⚡ الزبدة</span><span class="en-only">⚡ Quick</span>
+      </button>
+      <button type="button" class="icon-btn" data-open-cheat aria-label="Open SE Cheat Sheet">
+        <span class="ar-only">📐 القوانين</span>
+        <span class="en-only">📐 Sheet</span>
+      </button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <!-- Chronological Chapter Rail (01 → 08 + Exam) -->
+  <nav class="chapter-rail" aria-label="Course chapters">
+    <a class="rail-link" href="../index.html"><span class="ar-only">← فهرس المادة</span><span class="en-only">← Index</span></a>
+    <a class="rail-link is-active" href="ch06-foundations-process-quality.html">01 · <span class="ar-only">الأساسيات والنماذج</span><span class="en-only">Foundations &amp; Process</span></a>
+    <a class="rail-link" href="ch07-requirements-usecases.html">02 · <span class="ar-only">المتطلبات و <bdi dir="ltr">Use Cases</bdi></span><span class="en-only">Req &amp; Use Cases</span></a>
+    <a class="rail-link" href="ch08-architecture-principles-domain.html">03 · <span class="ar-only">المعمارية و <bdi dir="ltr">Class UML</bdi></span><span class="en-only">Arch &amp; Domain UML</span></a>
+    <a class="rail-link" href="ch01-object-interaction.html">04 · <bdi dir="ltr">Sequence &amp; Comm ★</bdi></a>
+    <a class="rail-link" href="ch02-object-state-modeling.html">05 · <bdi dir="ltr">State Machines ★</bdi></a>
+    <a class="rail-link" href="ch03-activity-modeling.html">06 · <bdi dir="ltr">Activity &amp; Swimlanes ★</bdi></a>
+    <a class="rail-link" href="ch04-design-patterns-grasp.html">07 · <bdi dir="ltr">GRASP &amp; Patterns ★</bdi></a>
+    <a class="rail-link" href="ch05-software-testing.html">08 · <bdi dir="ltr">Testing &amp; Black-Box ★</bdi></a>
+    <a class="rail-link" href="ch09-security-privacy.html"><span class="ar-only">09 · الأمن والخصوصية ★</span><span class="en-only">09 · Security &amp; Privacy ★</span></a>
+    <a class="rail-link is-exam" href="exam-simulator.html"><span class="ar-only">محاكي الاختبار</span><span class="en-only">Exam Sim</span></a>
+  </nav>
+
+  <main class="swiss-wrap">
+
+    <div class="battle-banner" role="status">
+      <span>⚡ وضع الزبدة شغال — الخلاصة الامتحانية والمحاكي بس بدون حشو. اضغط <kbd>Z</kbd> للرجوع.</span>
+    </div>
+
+    <!-- Hero Title Block -->
+    <section class="sheet-hero">
+      <div class="hero-meta-bar">
+        <span>CPCS 351 · CHAPTER 01 · TOPICS 1–4 SYNTHESIS</span>
+        <span class="hero-badge is-emerald">100 SLIDES COVERED · COMPREHENSIVE FINAL</span>
+      </div>
+      <div class="hero-body">
+        <div class="sheet-code-box">
+          <span>CH</span>
+          <strong>01</strong>
+        </div>
+        <div>
+          <h1>
+            <span class="ar-only">الأساسيات، جودة البرمجيات (<bdi dir="ltr">SQA</bdi>)، هندسة النظم، ونماذج التطوير</span>
+            <span class="en-only">SE Foundations, Software Quality (SQA), System Engineering &amp; Process Models</span>
+          </h1>
+          <p class="hero-lead prose-long">
+            <span class="ar-only">
+              مراجعة مركزة تغنيك عن 100 شريحة من أول أربع أسابيع: ليش نحتاج هندسة البرمجيات (<bdi dir="ltr">PQCT</bdi>)، الفرق القاتل بين <bdi dir="ltr">Verification</bdi> و <bdi dir="ltr">Validation</bdi>، كيف هندسة النظم تقسم النظام لهاردوير وسوفتوير وبشر، ومتى تختار <bdi dir="ltr">Waterfall</bdi> أو <bdi dir="ltr">Prototyping</bdi> أو <bdi dir="ltr">Spiral</bdi> أو <bdi dir="ltr">Agile</bdi>.
+            </span>
+            <span class="en-only">
+              High-yield synthesis covering 100 slides from Topics 1–4: Software nature &amp; PQCT, Software Quality Assurance (Verification vs Validation, static reviews, cost of failure), System Engineering (ABHS), and Process Models (Waterfall, Prototyping, Evolutionary, Spiral, Agile).
+            </span>
+          </p>
+        </div>
+      </div>
+      <div class="hero-specs">
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">الموضوع 1</span><span class="en-only">Topic 1</span></div>
+          <div class="spec-val"><bdi dir="ltr">SE &amp; PQCT</bdi> (15)</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">الموضوع 2</span><span class="en-only">Topic 2</span></div>
+          <div class="spec-val"><bdi dir="ltr">SQA &amp; V&amp;V</bdi> (30)</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">الموضوع 3</span><span class="en-only">Topic 3</span></div>
+          <div class="spec-val"><bdi dir="ltr">System Eng</bdi> (31)</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">الموضوع 4</span><span class="en-only">Topic 4</span></div>
+          <div class="spec-val"><bdi dir="ltr">SDLC Models</bdi> (24)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 1: NATURE OF SOFTWARE & PQCT
+         ================================================================ -->
+    <!-- Zero-to-One First-Time Learner Guide (Rule 30 — Hidden in Quick Mode) -->
+    <aside class="first-time-guide" aria-label="First-time learner guide">
+      <div class="first-time-guide-head">
+        <h3 class="first-time-guide-title">
+          <span class="ar-only">🧭 أول مرة تقرأ أساسيات هندسة البرمجيات، الجودة، والنماذج الخمسة؟ اقرأ هذا أول!</span>
+          <span class="en-only">🧭 First time studying SE Foundations, Quality & Process Models? Read this first!</span>
+        </h3>
+        <span class="first-time-guide-badge"><span class="ar-only">دليل البداية</span><span class="en-only">Start Here</span></span>
+      </div>
+      <p><span class="ar-only"><strong>تخيل الفرق بين بناء كوخ وبناء برج:</strong> الكوخ ما يحتاج مهندس معماري — يكفي شخصين وخشب. البرج يحتاج خطة، فحص جودة، وتقسيم شغل بين فرق؛ نفس الشي في البرمجيات: <strong>البرمجة</strong> تكتب كود يشتغل اليوم، أما <strong>هندسة البرمجيات</strong> تبني نظام ضخم يعيش سنين ويحقق 4 أهداف (<bdi dir="ltr">PQCT</bdi>: الإنتاجية، الجودة، التكلفة، والوقت). وفي هذا الفصل تفرق بين <strong>المشاكل المحددة والمعقدة</strong>، تفهم ليش <strong>صفات الجودة هي نفسها <bdi dir="ltr">NFRs</bdi></strong>، وتقارن <strong>نماذج التطوير</strong> (شلال، V-Model، حلزوني، تكراري، وأجايل) بدون حفظ أعمى.</span><span class="en-only"><strong>Building a shed vs. a skyscraper:</strong> A shed just needs planks; a skyscraper needs blueprints, inspections, and coordinated teams. Programming writes code that runs today; <strong>Software Engineering</strong> builds long-lived systems hitting <strong>PQCT</strong> (Productivity, Quality, Cost, Time-to-market). Here you'll see why <strong>Quality Attributes = NFRs</strong>, why SE deals with <strong>Wicked Problems</strong>, and how to justify process models (Waterfall, V-Model, Spiral, Agile) by project conditions rather than slogans.</span></p>
+      <div class="rule30-strip">
+        <span class="pill-priority">📌 <span class="ar-only">أولوية عالية — أساس الاختبار</span><span class="en-only">High Priority — Exam Foundation</span></span>
+        <span class="pill-awareness">⚠️ <span class="ar-only">مقاييس الجودة و Component/SysML/SCM للفهم العام فقط (مو للحفظ)</span><span class="en-only">Quality Metrics &amp; Component/SysML/SCM = Awareness Only</span></span>
+      </div>
+    </aside>
+
+
+    <section class="sec-card" id="sec-foundations">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">01</span>
+          <h2>
+            <span class="ar-only">طبيعة البرمجيات وأهداف هندسة البرمجيات (<bdi dir="ltr">PQCT</bdi>)</span>
+            <span class="en-only">Nature of Software &amp; Software Engineering Goals (PQCT)</span>
+          </h2>
+        </div>
+      </div>
+
+      <p class="prose-long">
+        <span class="ar-only">
+          البرنامج مو مثل السيارة اللي تصنعها بمصنع وتتآكل قطعها مع الوقت؛ البرمجيات غير ملموسة، تكلفتها كلها في <strong>التطوير</strong> مو النسخ، وما "تبلى" بالاستخدام — لكنها <strong>تتدهور</strong> لما نعدل تصميمها بشكل عشوائي ويزيد تعقيدها. عشان كذا نحتاج هندسة برمجيات تضبط شغل الفرق الكبيرة.
+        </span>
+        <span class="en-only">
+          Unlike physical hardware, software is intangible, costs money in development rather than reproduction, and does not physically wear out — instead, it deteriorates when unanticipated or buggy modifications increase complexity. Software engineering provides structured processes, UML communication, and tools for large teams.
+        </span>
+      </p>
+
+      <div class="grid-2">
+        <div class="sub-card">
+          <h3><span class="ar-only">معادلة <span class="term-tip" data-tip-ar="رفع الإنتاجية والجودة مع تقليل التكلفة ووقت الوصول للسوق" data-tip-en="Increase Productivity & Quality while reducing Cost & Time to market"><bdi dir="ltr">PQCT</bdi></span> والمسارات الثلاثة</span><span class="en-only">PQCT Goal &amp; Three Lifecycle Tracks</span></h3>
+          <ul>
+            <li><span class="ar-only"><strong>الهدف (<bdi dir="ltr">PQCT</bdi>):</strong> نرفع الإنتاجية (<bdi dir="ltr">Productivity ↑</bdi>) والجودة (<bdi dir="ltr">Quality ↑</bdi>)، ونقلل التكلفة (<bdi dir="ltr">Cost ↓</bdi>) ووقت الإطلاق (<bdi dir="ltr">Time to Market ↓</bdi>).</span><span class="en-only"><strong>PQCT:</strong> Increase Productivity (P) &amp; Quality (Q), reduce Cost (C) &amp; Time to market (T).</span></li>
+            <li><span class="ar-only"><strong>المسارات الثلاثة المتفاعلة:</strong> (1) عملية التطوير (<bdi dir="ltr">Software Development Process</bdi>)، (2) ضمان الجودة (<bdi dir="ltr">SQA</bdi>)، (3) إدارة المشاريع (<bdi dir="ltr">Project Management</bdi>: تقدير الجهد، الجدولة، إدارة المخاطر).</span><span class="en-only"><strong>3 Interacting Tracks:</strong> (1) Software Development Process, (2) Software Quality Assurance (SQA), (3) Software Project Management (estimation, scheduling, risk).</span></li>
+            <li><span class="ar-only"><strong>تحديات العمل الجماعي الثلاثة (<bdi dir="ltr">3Cs</bdi>):</strong> التواصل (<bdi dir="ltr">Communication</bdi>)، التنسيق (<bdi dir="ltr">Coordination</bdi>)، وتوحيد التصور الذهني (<bdi dir="ltr">Conceptualization</bdi>).</span><span class="en-only"><strong>3 Teamwork Challenges:</strong> Communication, Coordination, Conceptualization (solved by Processes + UML + Tools).</span></li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h3><span class="ar-only">أرقام مهمة من السلايدات</span><span class="en-only">Key Slide Numbers &amp; Facts</span></h3>
+          <ul>
+            <li><span class="ar-only">تكلفة البرمجيات اليوم تمثل <strong>90–95%</strong> من إجمالي تكلفة النظام (بعد ما كانت 5–10% قبل عقدين).</span><span class="en-only">Software costs are <strong>90–95%</strong> of total system costs (up from 5–10% two decades ago).</span></li>
+            <li><span class="ar-only">المهندس ينتج بالمتوسط <strong>50–100 سطر كود يوميا</strong>؛ نظام متوسط بـ 500,000 سطر يحتاج 20–40 سنة لمهندس واحد!</span><span class="en-only">Average output is <strong>50–100 LOC/day</strong>; a 500,000-LOC system takes 20–40 engineer-years solo.</span></li>
+            <li><span class="ar-only">هندسة البرمجيات كائنية التوجه (<bdi dir="ltr">OOSE</bdi>) تخصص ينظر للنظام كمجموعة كائنات متفاعلة.</span><span class="en-only">OOSE views the world and systems as interacting objects.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="intuition-panel" style="margin-top:14px;">
+        <span class="ar-only"><strong>الخلاصة الهندسية:</strong> هندسة البرمجيات تطبق عمليات ومناهج وأدوات لرفع <bdi dir="ltr">P, Q</bdi> وخفض <bdi dir="ltr">C, T</bdi> عبر ثلاثة مسارات: التطوير، <bdi dir="ltr">SQA</bdi>، وإدارة المشاريع؛ لأن البرمجيات لا تبلى فيزيائيا بل تتدهور بالتعديلات غير المخططة وتستحيل فرديا عند 500 ألف سطر.</span>
+        <span class="en-only"><strong>Core Engineering Intuition:</strong> Software Engineering applies engineering processes, UML, and tools across Development, SQA, and Project Management to optimize PQCT, countering design deterioration and teamwork 3Cs (Communication, Coordination, Conceptualization).</span>
+      </div>
+
+      <!-- LECTURE 1 HIGH-YIELD: Tame vs Wicked Problems -->
+      <div class="sub-card" style="margin-top:14px; border-inline-start:4px solid var(--vermilion);">
+        <div class="rule30-strip" style="margin-top:0; margin-bottom:6px;">
+          <span class="pill-priority">📌 <span class="ar-only">مهم جدا من المحاضرة الأولى</span><span class="en-only">High Yield — Recorded Lecture 1</span></span>
+        </div>
+        <h3><span class="ar-only">علوم الحاسب (<bdi dir="ltr">CS</bdi>) مقابل هندسة البرمجيات (<bdi dir="ltr">SE</bdi>): <bdi dir="ltr">Tame vs. Wicked Problems</bdi></span><span class="en-only">CS vs. SE: Tame Problems vs. Wicked Problems</span></h3>
+        <div class="grid-2">
+          <div><strong><bdi dir="ltr">Tame Problem</bdi> (علوم الحاسب / مسائل رياضية):</strong> <span class="ar-only">محددة بوضوح، قواعدها ثابتة، ولها حل واحد صح أو غلط تقدر تثبته (مثل ترتيب مصفوفة أو أقصر مسار).</span><span class="en-only">Well-defined, fixed rules, provably right or wrong answer (e.g., sorting, shortest path).</span></div>
+          <div><strong><bdi dir="ltr">Wicked Problem</bdi> (هندسة البرمجيات):</strong> <span class="ar-only">متطلبات العملاء غامضة وتتغير، ما في حل واحد مثالي — في حل «أفضل أو أسوأ» حسب الميزانية والوقت والمخاطر!</span><span class="en-only">Evolving, ambiguous stakeholder needs — no single «correct» solution, only better/worse trade-offs under real constraints.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 2: SOFTWARE QUALITY ASSURANCE (SQA) & V&V
+         ================================================================ -->
+    <section class="sec-card" id="sec-quality">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">02</span>
+          <h2>
+            <span class="ar-only">ضمان الجودة (<bdi dir="ltr">SQA</bdi>): <bdi dir="ltr">Verification</bdi> مقابل <bdi dir="ltr">Validation</bdi> وتكلفة الأخطاء</span>
+            <span class="en-only">Software Quality Assurance (SQA): Verification vs Validation &amp; Cost of Quality</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="sub-card">
+          <h3><span class="ar-only">التحقق (<bdi dir="ltr">Verification</bdi>) مقابل التحقق من الصلاحية (<bdi dir="ltr">Validation</bdi>)</span><span class="en-only">Verification vs Validation</span></h3>
+          <ul>
+            <li><strong><span class="term-tip" data-tip-ar="هل نبني المنتج بالطريقة الصحيحة؟ مقارنة التنفيذ بالمواصفات" data-tip-en="Are we building the product right? Implementation conforms to specification."><bdi dir="ltr">Verification</bdi></span>:</strong> <span class="ar-only">"هل نبني المنتج صح؟" — التأكد إن التصميم أو الكود مطابق لمستند المواصفات (<bdi dir="ltr">Specification</bdi>).</span><span class="en-only">"Are we building the product right?" — checks that implementation conforms to its specification.</span></li>
+            <li><strong><span class="term-tip" data-tip-ar="هل نبني المنتج الصحيح؟ مقارنة النظام باحتياجات العميل الفعلية" data-tip-en="Are we building the right product? Corresponds to real customer needs."><bdi dir="ltr">Validation</bdi></span>:</strong> <span class="ar-only">"هل نبني المنتج الصح؟" — التأكد إن النموذج أو النظام يطابق احتياج العميل الحقيقي في الواقع (الاختبار الوظيفي تقنية <bdi dir="ltr">Validation</bdi>).</span><span class="en-only">"Are we building the right product?" — checks correspondence with real-world customer needs (Functional testing is validation).</span></li>
+            <li><strong><bdi dir="ltr">Static V&amp;V</bdi>:</strong> <span class="ar-only">فحص بدون تشغيل الكود (<bdi dir="ltr">Inspection, Walkthrough, Peer Review, Desk Checking</bdi>).</span><span class="en-only">Analysis without executing code (Inspection, Walkthrough, Peer Review, Desk Checking).</span></li>
+            <li><strong><bdi dir="ltr">Dynamic V&amp;V</bdi>:</strong> <span class="ar-only">تشغيل البرنامج ومراقبة سلوكه (<bdi dir="ltr">Testing</bdi>).</span><span class="en-only">Executing the product and observing runtime behavior (Testing).</span></li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h3><span class="ar-only">تكلفة الجودة والمقاييس (<bdi dir="ltr">Metrics</bdi>)</span><span class="en-only">Cost of Quality &amp; Quality Metrics</span></h3>
+          <ul>
+            <li><span class="ar-only"><strong>منحنى تصحيح الأخطاء الأسي:</strong> تكلفة تصحيح خطأ تزداد من <strong>1×</strong> (المتطلبات) ← <strong>10×</strong> (التصميم/الكود) ← <strong>100×</strong> (اختبار النظام) ← <strong>1000×</strong> (بعد التشغيل عند العميل!).</span><span class="en-only"><strong>Relative Error Correction Cost:</strong> 1× (Requirements) → 10× (Design/Coding) → 100× (System Test) → 1000× (Field Operation).</span></li>
+            <li><span class="ar-only"><strong>مقاييس التصميم:</strong> <bdi dir="ltr">Fan-In</bdi> (كم موديول يستدعي هذا الموديول) و <bdi dir="ltr">Fan-Out</bdi> (كم موديول يستدعيه هذا الموديول).</span><span class="en-only"><strong>Design Metrics:</strong> Fan-In (callers into module) &amp; Fan-Out (modules called by it).</span></li>
+            <li><span class="ar-only"><strong>مقاييس التنفيذ و <bdi dir="ltr">OO</bdi>:</strong> <bdi dir="ltr">Defects/KLOC</bdi>، و <bdi dir="ltr">Weighted Methods/Class</bdi>، و <bdi dir="ltr">Depth of Inheritance Tree</bdi>.</span><span class="en-only"><strong>Code &amp; OO Metrics:</strong> Defects/KLOC, Weighted Methods/Class, Depth of Inheritance Tree.</span></li>
+            <li><span class="ar-only"><strong>جودة قصيرة مقابل طويلة المدى:</strong> قصيرة = هل يلبي حاجة العميل الآن (سهولة الاستخدام، السرعة، الدقة)؛ طويلة = قابلية الصيانة والتعديل والتوسع مستقبلا.</span><span class="en-only"><strong>Short vs Long-Term Quality:</strong> Short-term = meets immediate needs now; Long-term = maintainability, evolvability, reusability.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <table class="swiss-table">
+        <thead>
+          <tr>
+            <th><span class="ar-only">التقنية الساكنة (<bdi dir="ltr">Static</bdi>)</span><span class="en-only">Static Technique</span></th>
+            <th><span class="ar-only">الرسمية</span><span class="en-only">Formality</span></th>
+            <th><span class="ar-only">آلية العمل في السلايدات</span><span class="en-only">Slide Mechanism</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><bdi dir="ltr">Inspection</bdi></strong></td>
+            <td><span class="ar-only">الأكثر رسمية وفعالية</span><span class="en-only">Most formal &amp; effective</span></td>
+            <td><span class="ar-only">تستخدم قائمة فحص (<bdi dir="ltr">Checklist</bdi>) لاكتشاف العيوب فقط (لا تصححها!) وتطبق على المتطلبات والتصميم والكود.</span><span class="en-only">Uses common-error checklist; detects defects (does NOT correct them); works before coding.</span></td>
+          </tr>
+          <tr>
+            <td><strong><bdi dir="ltr">Walkthrough</bdi></strong></td>
+            <td><span class="ar-only">شبه غير رسمية</span><span class="en-only">Relatively informal</span></td>
+            <td><span class="ar-only">المبرمج يقرأ ويشرح كوده بصوت عال مع بيانات اختبار بسيطة، والفريق يسأل ويثير الشكوك.</span><span class="en-only">Developer walks through code aloud with simple test data while peers ask questions.</span></td>
+          </tr>
+          <tr>
+            <td><strong><bdi dir="ltr">Peer Review</bdi></strong></td>
+            <td><span class="ar-only">موجهة بأسئلة</span><span class="en-only">Question-guided</span></td>
+            <td><span class="ar-only">يعرض ملخص المنتج على الزملاء ويقيمونه بالإجابة على قائمة أسئلة مراجعة.</span><span class="en-only">Product overview presented; peers evaluate against a list of review questions.</span></td>
+          </tr>
+          <tr>
+            <td><strong><bdi dir="ltr">Desk Checking</bdi></strong></td>
+            <td><span class="ar-only">غير رسمية والأقل فعالية</span><span class="en-only">Informal, least effective</span></td>
+            <td><span class="ar-only">شخص واحد يقرأ الكود بنفسه — أقل فعالية مقارنة بالـ <bdi dir="ltr">Inspection</bdi> والـ <bdi dir="ltr">Walkthrough</bdi>.</span><span class="en-only">Single-person code reading; ineffective compared to walkthrough or inspection.</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sub-card" style="margin-top:14px; border-inline-start:4px solid var(--emerald);">
+        <div class="rule30-strip" style="margin-top:0; margin-bottom:6px;">
+          <span class="pill-priority">📌 <span class="ar-only">مفتاح الفصل كله (المحاضرة 1 و 3)</span><span class="en-only">Core Key Idea — Lectures 1 &amp; 3</span></span>
+          <span class="pill-awareness">⚠️ <span class="ar-only">أسماء المقاييس (Fan-in/WMC/DIT) للمعرفة فقط — لا تحفظها</span><span class="en-only">Metric names (Fan-in/WMC/DIT) = Awareness Only</span></span>
+        </div>
+        <p style="margin:0 0 8px;">
+          <span class="ar-only"><strong>المعادلة الذهبية: صفات الجودة (<bdi dir="ltr">Quality Attributes</bdi>) هي نفسها المتطلبات غير الوظيفية (<bdi dir="ltr">NFRs</bdi>)!</strong> وإذا ما في أرقام قابلة للقياس، ما في جودة. ركّز جدا على <strong>تحمل الأعطال (<bdi dir="ltr">Fault Tolerance</bdi>)</strong>: قدرة النظام إنه يظل شغال حتى لو صار عطل داخلي! أما مقاييس الكود زي <bdi dir="ltr">Fan-in / Fan-out / WMC / DIT</bdi>، فالمطلوب تعرف إنها موجودة لقياس الجودة بالأرقام — بدون ما تحفظ قوائمها كاملة.</span>
+          <span class="en-only"><strong>The Golden Rule: Quality Attributes = Non-Functional Requirements (NFRs)!</strong> If it can't be measured, it isn't engineering quality. Pay special attention to <strong>Fault Tolerance</strong> (keep running despite internal faults). As for specific code metric acronyms (<code>Fan-in, Fan-out, WMC, DIT</code>), know that metrics exist to quantify quality — do NOT memorize the full catalog.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 3: SYSTEM ENGINEERING & PROCESS MODELS
+         ================================================================ -->
+    <section class="sec-card" id="sec-process">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">03</span>
+          <h2>
+            <span class="ar-only">هندسة النظم (<bdi dir="ltr">System Engineering</bdi>) ومقارنة نماذج التطوير (<bdi dir="ltr">SDLC</bdi>)</span>
+            <span class="en-only">System Engineering &amp; Software Process Models Comparison</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="sub-card" style="margin-bottom:14px;">
+        <h3><span class="ar-only">هندسة النظم (<bdi dir="ltr">ABHS</bdi>) والفرق بين <bdi dir="ltr">Process</bdi> و <bdi dir="ltr">Methodology</bdi></span><span class="en-only">System Engineering (ABHS) &amp; Process vs Methodology</span></h3>
+        <ul>
+          <li><span class="ar-only"><strong>هندسة النظم:</strong> نهج متعدد التخصصات من الأعلى للأسفل (<bdi dir="ltr">Top-Down Divide-and-Conquer</bdi>) يوزع المتطلبات على ثلاثة أنظمة فرعية: <strong>هاردوير (<bdi dir="ltr">HW</bdi>) + سوفتوير (<bdi dir="ltr">SW</bdi>) + بشر (<bdi dir="ltr">Human</bdi>)</strong> مثل نظام أمتعة المطار <bdi dir="ltr">ABHS</bdi> (عكس الإيميل اللي هو <bdi dir="ltr">SW-only</bdi>). هندسة البرمجيات جزء من هندسة النظم.</span><span class="en-only"><strong>System Engineering:</strong> Multidisciplinary top-down divide-and-conquer allocating requirements to HW, SW, and Human subsystems (e.g., Airport Baggage Handling System ABHS vs SW-only Email). SE is a subset of System Engineering.</span></li>
+          <li><span class="ar-only"><strong>العملية (<bdi dir="ltr">Process</bdi>) = وش (<bdi dir="ltr">WHAT</bdi>):</strong> سلسلة المراحل والأنشطة؛ كل مرحلة لها معايير دخول (<bdi dir="ltr">Entrance</bdi>) وخروج (<bdi dir="ltr">Exit</bdi>) ومعلم إنجاز (<bdi dir="ltr">Milestone</bdi>).</span><span class="en-only"><strong>Process = WHAT:</strong> Phases/activities with entrance/exit criteria and milestones.</span></li>
+          <li><span class="ar-only"><strong>المنهجية (<bdi dir="ltr">Methodology</bdi>) = كيف (<bdi dir="ltr">HOW</bdi>):</strong> "كتاب طبخ" (<bdi dir="ltr">Cookbook</bdi>) يطبق العملية ويشرح الخطوات والتقنيات وتدفق البيانات بالتفصيل.</span><span class="en-only"><strong>Methodology = HOW:</strong> A "cookbook" implementing a process with detailed steps, techniques, and data/control flows.</span></li>
+        </ul>
+      </div>
+
+      <figure class="sub-card" style="margin:0 0 16px; padding:12px;">
+        <img src="../assets/sdlc-5-models-bauhaus.jpg" alt="Software Development Process Models: Waterfall, Prototyping, Evolutionary, Spiral, Agile Sprints" style="width:100%; height:auto; display:block; border-radius:4px; border:1px solid var(--border-strong);" />
+        <figcaption style="margin-top:8px; font-size:0.84rem; color:var(--ink-muted); font-weight:700;">
+          <span class="ar-only">اللوحة المرجعية لنماذج التطوير الخمسة (<bdi dir="ltr">Ch 2</bdi>): الشلال (<bdi dir="ltr">Waterfall</bdi>)، النمذجة الأولية (<bdi dir="ltr">Prototyping</bdi>)، التطوري (<bdi dir="ltr">Evolutionary</bdi>)، الحلزوني (<bdi dir="ltr">Boehm's Spiral</bdi>)، والأجايل (<bdi dir="ltr">Agile Sprints</bdi>).</span>
+          <span class="en-only">Reference Plate — The 5 Software Development Process Models (Ch 2): Waterfall, Prototyping, Evolutionary, Boehm's Spiral, and Agile Sprints.</span>
+        </figcaption>
+      </figure>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="sub-card">
+          <h3><span class="ar-only">1. الشلال (<bdi dir="ltr">Waterfall / Linear Sequential</bdi>)</span><span class="en-only">1. Waterfall (Linear Sequential Model)</span></h3>
+          <ul>
+            <li><span class="ar-only"><strong>الفكرة:</strong> كل مرحلة لازم تكتمل وتسلم مخرجاتها للمرحلة اللي بعدها (<bdi dir="ltr">System Eng → Req → Design → Coding &amp; Unit Test → Integration → Acceptance → Maintenance</bdi>).</span><span class="en-only"><strong>How it works:</strong> Strict phase-by-phase cascade (System Eng → Req → Design → Code/Unit Test → Integration → Acceptance → Maintenance).</span></li>
+            <li><span class="ar-only"><strong>متى يلمع؟</strong> مشاريع صغيرة/واضحة المتطلبات، أو أنظمة هندسية ضخمة موزعة على عدة مواقع تحتاج خطة وتوثيق صارم (<bdi dir="ltr">Plan-driven</bdi>).</span><span class="en-only"><strong>Best fit:</strong> Stable, well-understood requirements or large multi-site plan-driven systems.</span></li>
+            <li><span class="ar-only"><strong>الخطر القاتل:</strong> ما يقبل تغيير المتطلبات بعد البدء، وما يطلع منتج شغال إلا بالنهاية (العميل قد يخسر كامل استثماره لو فشل المشروع).</span><span class="en-only"><strong>Fatal flaw:</strong> Rigid against change; no working product until near completion.</span></li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h3><span class="ar-only">2. النمذجة الأولية (<bdi dir="ltr">Prototyping — Throwaway</bdi>)</span><span class="en-only">2. Prototyping Process Model (Throwaway)</span></h3>
+          <ul>
+            <li><span class="ar-only"><strong>الفكرة:</strong> بدل ما نجمّد المتطلبات بدري، نبني نموذج مبدئي سريع <strong>يُرمى لاحقا (<bdi dir="ltr">Throwaway</bdi>)</strong> عشان العميل يشوفه ويوضح وش يبي بالضبط.</span><span class="en-only"><strong>How it works:</strong> Build a quick <strong>throwaway prototype</strong> from currently known requirements to elicit feedback before committing to full design.</span></li>
+            <li><span class="ar-only"><strong>المزايا:</strong> مشاركة فعالة للعميل، اكتشاف الأخطاء والوظائف الناقصة بدري جدا.</span><span class="en-only"><strong>Strengths:</strong> Active user involvement, early defect &amp; missing-feature detection.</span></li>
+            <li><span class="ar-only"><strong>العيوب:</strong> قد يجر الفريق لأسلوب «برمج ثم رقع» (<bdi dir="ltr">Implement-and-repair</bdi>) وتضخم النطاق (<bdi dir="ltr">Scope creep</bdi>).</span><span class="en-only"><strong>Weaknesses:</strong> Can encourage implement-and-repair habits and uncontrolled scope growth.</span></li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h3><span class="ar-only">3. التطوير التطوري (<bdi dir="ltr">Evolutionary Development</bdi>)</span><span class="en-only">3. Evolutionary Development Model</span></h3>
+          <ul>
+            <li><span class="ar-only"><strong>الفكرة:</strong> هنا النموذج المبدئي <strong>ما يُرمى</strong>؛ بل يتطور نسخة ورا نسخة (<bdi dir="ltr">v1 → v2 → v3</bdi>) لين يصير هو النظام النهائي في الإنتاج.</span><span class="en-only"><strong>How it works:</strong> The prototype is NOT discarded—it evolves directly into the production system.</span></li>
+            <li><span class="ar-only"><strong>متى يلمع؟</strong> الأنظمة الاستكشافية (<bdi dir="ltr">Exploratory systems</bdi>) مثل أنظمة الذكاء الاصطناعي والبرمجيات البحثية والأنظمة التفاعلية مع البيئة.</span><span class="en-only"><strong>Best fit:</strong> Exploratory systems (intelligent systems, research software, environment-control systems).</span></li>
+            <li><span class="ar-only"><strong>العيوب:</strong> صعب تتبع العملية (<bdi dir="ltr">Ad-hoc</bdi>)، هيكلة النظام أغلب الوقت تضعف، والتوثيق غير مجدي اقتصاديا.</span><span class="en-only"><strong>Weaknesses:</strong> Hard to trace ad-hoc process; systems become poorly structured; poor documentation ROI.</span></li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h3><span class="ar-only">4. النموذج الحلزوني (<bdi dir="ltr">Boehm's Spiral Model</bdi>)</span><span class="en-only">4. Boehm's Spiral Process Model (Risk-Driven)</span></h3>
+          <ul>
+            <li><span class="ar-only"><strong>الفكرة:</strong> يجمع التكرار مع تركيز شديد على <strong>تحليل المخاطر (<bdi dir="ltr">Risk Analysis</bdi>)</strong> عبر 4 قطاعات بكل دورة: (1) تحديد الأهداف، (2) تحليل وتقليل المخاطر، (3) التطوير والتحقق، (4) التخطيط للدورة التالية.</span><span class="en-only"><strong>How it works:</strong> Risk-driven iterative cycles across 4 sectors: (1) Objective setting, (2) Risk assessment &amp; reduction, (3) Development &amp; validation, (4) Planning next loop.</span></li>
+            <li><span class="ar-only"><strong>ملاحظة اختبارية:</strong> نص القطر (<bdi dir="ltr">Radius</bdi>) يمثل التكلفة التراكمية، والزاوية تمثل التقدم. نادرا ما يطبق حرفيا بالواقع لكنه أثر بشدة في مفهوم التكرار وإدارة المخاطر.</span><span class="en-only"><strong>Exam note:</strong> Radius = cumulative cost; angle = progress. Rarely used verbatim in industry, but hugely influential for risk-driven iteration.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sub-card" style="margin-bottom:14px;">
+        <h3><span class="ar-only">5. نماذج أجايل (<bdi dir="ltr">Agile Process Models</bdi>) والمنهجيات الستة الأشهر (Ch 2 Slides 20–22)</span><span class="en-only">5. Agile Process Models &amp; The 6 Well-Known Agile Methods (Ch 2 Slides 20–22)</span></h3>
+        <p style="margin-top:0;">
+          <span class="ar-only"><strong>أجايل (<bdi dir="ltr">Agile</bdi>)</strong> تعني القدرة على الحركة بسرعة والاستجابة الفورية للتغيير عبر دورات قصيرة (<bdi dir="ltr">Sprints / Iterations</bdi> مدتها من <strong>أسبوعين إلى شهرين</strong>) تسلم في كل دورة جزءا شغالا من النظام بتعاون يومي مع العميل. عيوبها: قلة التوثيق والتصميم المسبق، صعوبة اندماج الأعضاء الجدد، وصعوبة تقدير الجهد الكلي بالبداية.</span>
+          <span class="en-only"><strong>Agile</strong> prioritizes swift response to change via short iterations/Sprints (<strong>2 weeks to 2 months</strong>), delivering working software frequently with daily customer collaboration. Drawbacks: lighter upfront design/documentation, harder onboarding for newcomers, and harder upfront effort estimation.</span>
+        </p>
+        <div class="grid-3" style="margin-top:10px;">
+          <div class="sub-card" style="background:var(--bg-sheet);"><strong><bdi dir="ltr">1. Scrum</bdi></strong><br/><span class="ar-only">إطار عمل يعتمد على سبرنتات ثابتة، <bdi dir="ltr">Product Backlog</bdi>، واجتماع يومي سريع.</span><span class="en-only">Fixed-length Sprints, Product Backlog, Daily Standups, Sprint Reviews.</span></div>
+          <div class="sub-card" style="background:var(--bg-sheet);"><strong><bdi dir="ltr">2. Extreme Programming (XP)</bdi></strong><br/><span class="ar-only">يركز على الممارسات الهندسية: البرمجة الثنائية، <bdi dir="ltr">TDD</bdi>، والتكامل المستمر.</span><span class="en-only">Engineering rigor: Pair Programming, TDD, refactoring, continuous integration.</span></div>
+          <div class="sub-card" style="background:var(--bg-sheet);"><strong><bdi dir="ltr">3. DSDM</bdi></strong><br/><span class="ar-only"><bdi dir="ltr">Dynamic Systems Development Method</bdi> — يثبت الوقت والميزانية ويغير الميزات حسب الأولوية.</span><span class="en-only">Dynamic Systems Development Method — fixes time/cost while flexing features.</span></div>
+          <div class="sub-card" style="background:var(--bg-sheet);"><strong><bdi dir="ltr">4. FDD</bdi></strong><br/><span class="ar-only"><bdi dir="ltr">Feature Driven Development</bdi> — بناء النظام ميزة بميزة عبر خطوات تصميم وبرمجة قصيرة.</span><span class="en-only">Feature Driven Development — plans and builds by client-valued features.</span></div>
+          <div class="sub-card" style="background:var(--bg-sheet);"><strong><bdi dir="ltr">5. Crystal Clear</bdi></strong><br/><span class="ar-only">منهجية خفيفة جدا للفرق الصغيرة تركز على التواصل المباشر والبساطة.</span><span class="en-only">Lightweight people-centric method tailored to small co-located teams.</span></div>
+          <div class="sub-card" style="background:var(--bg-sheet);"><strong><bdi dir="ltr">6. Lean Development</bdi></strong><br/><span class="ar-only">إزالة الهدر (<bdi dir="ltr">Eliminate Waste</bdi>)، تأجيل القرارات لأبعد وقت آمن، والتسليم السريع.</span><span class="en-only">Eliminate waste, amplify learning, decide as late as possible, deliver fast.</span></div>
+        </div>
+      </div>
+
+      <h3 style="margin:14px 0 8px;"><span class="ar-only">جدول اختيار النموذج الأنسب (11 معيارا من السلايد 21)</span><span class="en-only">11-Factor SDLC Selection Matrix (Ch 2 Slide 21)</span></h3>
+      <table class="swiss-table">
+        <thead>
+          <tr>
+            <th><span class="ar-only">المعيار (<bdi dir="ltr">Factor</bdi>)</span><span class="en-only">Factor</span></th>
+            <th><bdi dir="ltr">Waterfall</bdi></th>
+            <th><bdi dir="ltr">Evol. Proto</bdi></th>
+            <th><bdi dir="ltr">Spiral</bdi></th>
+            <th><bdi dir="ltr">Iter. &amp; Incr.</bdi></th>
+            <th><bdi dir="ltr">Agile</bdi></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="ar-only">متطلبات غير واضحة (<bdi dir="ltr">Unclear Req</bdi>)</span><span class="en-only">Unclear User Requirement</span></td><td>Poor</td><td>Good</td><td><strong>Excellent</strong></td><td>Good</td><td><strong>Excellent</strong></td></tr>
+          <tr><td><span class="ar-only">تقنية غير مألوفة (<bdi dir="ltr">Unfamiliar Tech</bdi>)</span><span class="en-only">Unfamiliar Technology</span></td><td>Poor</td><td><strong>Excellent</strong></td><td><strong>Excellent</strong></td><td>Good</td><td>Poor</td></tr>
+          <tr><td><span class="ar-only">نظام معقد (<bdi dir="ltr">Complex System</bdi>)</span><span class="en-only">Complex System</span></td><td>Good</td><td><strong>Excellent</strong></td><td><strong>Excellent</strong></td><td>Good</td><td>Poor</td></tr>
+          <tr><td><span class="ar-only">نظام عالي الموثوقية (<bdi dir="ltr">Reliable System</bdi>)</span><span class="en-only">Reliable System</span></td><td>Good</td><td>Poor</td><td><strong>Excellent</strong></td><td>Good</td><td>Good</td></tr>
+          <tr><td><span class="ar-only">جدول زمني قصير (<bdi dir="ltr">Short Schedule</bdi>)</span><span class="en-only">Short Time Schedule</span></td><td>Poor</td><td>Good</td><td>Poor</td><td><strong>Excellent</strong></td><td><strong>Excellent</strong></td></tr>
+          <tr><td><span class="ar-only">إدارة مشروع قوية (<bdi dir="ltr">Strong PM</bdi>)</span><span class="en-only">Strong Project Management</span></td><td><strong>Excellent</strong></td><td><strong>Excellent</strong></td><td><strong>Excellent</strong></td><td><strong>Excellent</strong></td><td><strong>Excellent</strong></td></tr>
+          <tr><td><span class="ar-only">قيود ميزانية (<bdi dir="ltr">Cost Limitation</bdi>)</span><span class="en-only">Cost Limitation</span></td><td>Poor</td><td>Poor</td><td>Poor</td><td><strong>Excellent</strong></td><td><strong>Excellent</strong></td></tr>
+          <tr><td><span class="ar-only">رؤية أصحاب المصلحة (<bdi dir="ltr">Visibility</bdi>)</span><span class="en-only">Visibility of Stakeholders</span></td><td>Good</td><td><strong>Excellent</strong></td><td><strong>Excellent</strong></td><td>Good</td><td><strong>Excellent</strong></td></tr>
+          <tr><td><span class="ar-only">نقص مهارات الفريق (<bdi dir="ltr">Skills Limitation</bdi>)</span><span class="en-only">Skills Limitation</span></td><td>Good</td><td>Poor</td><td>Poor</td><td>Good</td><td>Poor</td></tr>
+          <tr><td><span class="ar-only">التوثيق (<bdi dir="ltr">Documentation</bdi>)</span><span class="en-only">Documentation</span></td><td><strong>Excellent</strong></td><td>Good</td><td>Good</td><td><strong>Excellent</strong></td><td>Poor</td></tr>
+          <tr><td><span class="ar-only">إعادة استخدام المكونات (<bdi dir="ltr">Reusability</bdi>)</span><span class="en-only">Component Reusability</span></td><td><strong>Excellent</strong></td><td>Poor</td><td>Poor</td><td><strong>Excellent</strong></td><td>Poor</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-card" style="margin-top:14px;">
+        <h3><span class="ar-only">أنماط التفكير البرمجي الثلاثة (<bdi dir="ltr">Software Paradigms</bdi> — Ch 2 Slides 23–24)</span><span class="en-only">The 3 Software Paradigms (Ch 2 Slides 23–24)</span></h3>
+        <ul>
+          <li><strong><bdi dir="ltr">Procedural Paradigm</bdi>:</strong> <span class="ar-only">ينظر للنظام كسلسلة إجراءات وعمليات (<bdi dir="ltr">Structured Analysis → Structured Design → Structured Programming</bdi>).</span><span class="en-only">Views reality as procedures/functions (Structured Analysis → Design → Programming).</span></li>
+          <li><strong><bdi dir="ltr">Object-Oriented (OO) Paradigm</bdi>:</strong> <span class="ar-only">ينظر للنظام كمجموعة كائنات متفاعلة (<bdi dir="ltr">OOA → OOD → OOP</bdi> باستخدام <bdi dir="ltr">Domain Model</bdi> و <bdi dir="ltr">Sequence Diagram</bdi>).</span><span class="en-only">Views reality as interacting objects (OOA → OOD → OOP with Domain Models &amp; Sequence Diagrams).</span></li>
+          <li><strong><bdi dir="ltr">Data-Oriented Paradigm</bdi>:</strong> <span class="ar-only">ينظر للنظام من زاوية البيانات وجداولها (<bdi dir="ltr">Data-Oriented Analysis → Design → 4GL e.g. SQL</bdi>).</span><span class="en-only">Views reality through data schemas and queries (Data-Oriented Analysis → Design → 4GL like SQL).</span></li>
+        </ul>
+      </div>
+
+      <table class="swiss-table">
+        <thead>
+          <tr>
+            <th><span class="ar-only">النموذج</span><span class="en-only">Model</span></th>
+            <th><span class="ar-only">متى تستخدمه؟</span><span class="en-only">Best When</span></th>
+            <th><span class="ar-only">الميزة الأساسية</span><span class="en-only">Key Strength</span></th>
+            <th><span class="ar-only">العيب القاتل</span><span class="en-only">Key Weakness</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><bdi dir="ltr">Waterfall</bdi></strong></td>
+            <td><span class="ar-only">متطلبات واضحة وثابتة جدا أو مشروع هندسي ضخم متعدد المواقع</span><span class="en-only">Stable, well-understood requirements or multi-site plan-driven project</span></td>
+            <td><span class="ar-only">بسيط، معالم واضحة (<bdi dir="ltr">Milestones</bdi>)، وتوثيق شامل</span><span class="en-only">Clear milestones, easy to manage, extensive docs</span></td>
+            <td><span class="ar-only">لا يقبل تغيير المتطلبات، وما في منتج شغال إلا بالنهاية</span><span class="en-only">Rigid against change; no working product until late</span></td>
+          </tr>
+          <tr>
+            <td><strong><bdi dir="ltr">Prototyping</bdi></strong></td>
+            <td><span class="ar-only">العميل مو عارف بالضبط وش يبي وتحتاج توضيح الواجهة والمتطلبات</span><span class="en-only">Unclear requirements needing rapid user feedback</span></td>
+            <td><span class="ar-only">نموذج مبدئي يرمى لاحقا (<bdi dir="ltr">Throwaway</bdi>) يكشف الأخطاء والنواقص بدري</span><span class="en-only">Throwaway prototype catches missing features early</span></td>
+            <td><span class="ar-only">قد يجر الفريق لأسلوب "برمج ثم رقع" (<bdi dir="ltr">Implement-and-repair</bdi>)</span><span class="en-only">Risk of implement-and-repair mindset</span></td>
+          </tr>
+          <tr>
+            <td><strong><bdi dir="ltr">Evolutionary</bdi></strong></td>
+            <td><span class="ar-only">أنظمة استكشافية يتطور فيها النموذج المبدئي ليصبح النظام النهائي</span><span class="en-only">Exploratory systems where prototype evolves into production</span></td>
+            <td><span class="ar-only">المنتج يكبر تدريجيا مع ملاحظات المستخدم</span><span class="en-only">Prototype evolves directly into final production system</span></td>
+            <td><span class="ar-only">ضعف الهيكلة والتوثيق مع كثرة التعديلات المتتالية</span><span class="en-only">Architecture can degrade without disciplined refactoring</span></td>
+          </tr>
+          <tr>
+            <td><strong><bdi dir="ltr">Spiral</bdi></strong></td>
+            <td><span class="ar-only">مشاريع كبيرة ومعقدة وعالية المخاطر</span><span class="en-only">Large, high-risk, complex systems</span></td>
+            <td><span class="ar-only">تكراري + يركز على <strong>تحليل وتقليل المخاطر</strong> في 4 قطاعات بكل دورة</span><span class="en-only">Risk-driven 4-sector cycles (Objectives, Risk, Dev, Plan)</span></td>
+            <td><span class="ar-only">مكلف ويحتاج خبرة عالية في تقييم المخاطر</span><span class="en-only">Expensive; requires strong risk-assessment expertise</span></td>
+          </tr>
+          <tr>
+            <td><strong><bdi dir="ltr">Agile</bdi></strong></td>
+            <td><span class="ar-only">متطلبات متغيرة باستمرار وسوق سريع (مثل <bdi dir="ltr">Scrum, XP, FDD, DSDM</bdi>)</span><span class="en-only">Rapidly changing requirements needing fast iterations</span></td>
+            <td><span class="ar-only">مرونة عالية، تسليم برمجيات شغالة بتكرارات قصيرة، وتعاون مستمر مع العميل</span><span class="en-only">Fast response to change, working software every iteration</span></td>
+            <td><span class="ar-only">توثيق أقل ويحتاج تفرغ ومشاركة مستمرة من العميل</span><span class="en-only">Lighter documentation; requires active customer involvement</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="self-explain">
+        <strong><span class="ar-only">🧠 سؤال فهم ذاتي (اشتق الإجابة قبل ما تكشفها):</span><span class="en-only">🧠 Self-Explanation Prompt:</span></strong>
+        <span class="ar-only">ليش خطأ في مرحلة المتطلبات يكلف 1000 ضعف لو اكتشفناه بعد التشغيل عند العميل؟</span>
+        <span class="en-only">Why does a requirements defect cost 1000× more when discovered in field operation?</span>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn" data-reveal-target="se-ch06-why"><span class="ar-only">اكشف السبب</span><span class="en-only">Reveal Reasoning</span></button>
+        </div>
+        <div class="self-explain-ans" id="se-ch06-why" hidden>
+          <span class="ar-only">لأن كل مرحلة تبني فوق اللي قبلها: لو عدلت المتطلب بالبداية تعدل سطرين ورق؛ بس لو طلع بعد التشغيل تحتاج تعدل المتطلبات + التصميم + الكود + الاختبارات + إعادة النشر + تعوض خسارة السمعة وتوقف العميل!</span>
+          <span class="en-only">Because every downstream phase compounds the defect: fixing a requirement early edits one line of text, whereas fixing it in production requires reworking specs, architecture, code, tests, redeployment, and paying failure/reputation costs.</span>
+        </div>
+      </div>
+      <figure class="sub-card" style="margin:16px 0 0; padding:14px;">
+        <svg viewBox="0 0 820 264" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; display:block;" font-family="ui-monospace, monospace">
+          <defs>
+            <marker id="f6-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cobalt)"/></marker>
+            <marker id="f6-sp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vermilion)"/></marker>
+            <marker id="f6-em" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--emerald)"/></marker>
+          </defs>
+
+          <!-- Left Panel: Waterfall + Agile Sprint + Prototyping -->
+          <rect x="4" y="4" width="244" height="256" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="126" y="23" text-anchor="middle" fill="var(--cobalt)" font-size="10.5" font-weight="800">WATERFALL &amp; AGILE SPRINTS</text>
+          <rect x="18" y="34" width="60" height="18" rx="3" fill="var(--cobalt-soft)" stroke="var(--cobalt)"/><text x="48" y="46" text-anchor="middle" fill="var(--ink)" font-size="8.2" font-weight="700">Req</text>
+          <line x1="78" y1="43" x2="90" y2="55" stroke="var(--cobalt)" stroke-width="1.4" marker-end="url(#f6-arr)"/>
+          <rect x="62" y="56" width="60" height="18" rx="3" fill="var(--cobalt-soft)" stroke="var(--cobalt)"/><text x="92" y="68" text-anchor="middle" fill="var(--ink)" font-size="8.2" font-weight="700">Design</text>
+          <line x1="122" y1="65" x2="134" y2="77" stroke="var(--cobalt)" stroke-width="1.4" marker-end="url(#f6-arr)"/>
+          <rect x="106" y="78" width="60" height="18" rx="3" fill="var(--cobalt-soft)" stroke="var(--cobalt)"/><text x="136" y="90" text-anchor="middle" fill="var(--ink)" font-size="8.2" font-weight="700">Code</text>
+          <line x1="166" y1="87" x2="178" y2="99" stroke="var(--cobalt)" stroke-width="1.4" marker-end="url(#f6-arr)"/>
+          <rect x="150" y="100" width="60" height="18" rx="3" fill="var(--cobalt-soft)" stroke="var(--cobalt)"/><text x="180" y="112" text-anchor="middle" fill="var(--ink)" font-size="8.2" font-weight="700">Test</text>
+          <line x1="18" y1="130" x2="234" y2="130" stroke="var(--border)" stroke-dasharray="4 3"/>
+          <!-- Agile Sprint Directed Loop -->
+          <text x="126" y="148" text-anchor="middle" fill="var(--emerald)" font-size="9.5" font-weight="800">Agile (2 wks – 2 mos)</text>
+          <path d="M 88 188 A 38 24 0 1 1 164 188" fill="none" stroke="var(--emerald)" stroke-width="2" marker-end="url(#f6-em)"/>
+          <path d="M 164 188 A 38 24 0 1 1 88 188" fill="none" stroke="var(--emerald)" stroke-width="2" marker-end="url(#f6-em)"/>
+          <text x="126" y="185" text-anchor="middle" fill="var(--ink)" font-size="8.5" font-weight="700">Plan → Build</text>
+          <text x="126" y="198" text-anchor="middle" fill="var(--emerald)" font-size="8.5" font-weight="700">Review ↻</text>
+          <rect x="16" y="222" width="220" height="28" rx="4" fill="var(--bg-card)" stroke="var(--border)"/>
+          <text x="126" y="240" text-anchor="middle" fill="var(--ink-muted)" font-size="8.3" font-weight="700">Prototype: Mock-up → Feedback → Refine</text>
+
+          <!-- Center Panel: True 3.5-Turn Boehm's Archimedean Spiral Model -->
+          <rect x="256" y="4" width="308" height="256" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="410" y="22" text-anchor="middle" fill="var(--vermilion)" font-size="10.5" font-weight="800">BOEHM'S SPIRAL MODEL (3.5 TURNS · 4 QUADRANTS)</text>
+          <!-- 4 Quadrant Axes -->
+          <line x1="274" y1="128" x2="546" y2="128" stroke="var(--border-strong)" stroke-width="1.4"/>
+          <line x1="410" y1="34" x2="410" y2="222" stroke="var(--border-strong)" stroke-width="1.4"/>
+          <!-- Quadrant Labels -->
+          <text x="266" y="45" fill="var(--cobalt)" font-size="8.8" font-weight="800">1. Objectives</text>
+          <text x="554" y="45" text-anchor="end" fill="var(--vermilion)" font-size="8.8" font-weight="800">2. Risk Analysis</text>
+          <text x="554" y="226" text-anchor="end" fill="var(--emerald)" font-size="8.8" font-weight="800">3. Develop &amp; Verify</text>
+          <text x="266" y="226" fill="var(--amber)" font-size="8.8" font-weight="800">4. Plan Next Phase</text>
+          <!-- Radial Cost Axis & Angular Progress Arrow -->
+          <text x="506" y="122" fill="var(--ink-muted)" font-size="8.4" font-weight="700">Cost →</text>
+          <text x="410" y="248" text-anchor="middle" fill="var(--ink-muted)" font-size="8.5" font-weight="700">Angular Progress ↻ · Radial Cumulative Cost →</text>
+          <!-- True 3.5-turn expanding Archimedean spiral path -->
+          <path d="M 406.0,128.0 L 405.6,127.3 405.2,126.5 405.1,125.5 405.1,124.5 405.4,123.4 405.9,122.3 406.6,121.3 407.5,120.4 408.7,119.6 410.0,119.0 411.5,118.6 413.1,118.5 414.8,118.6 416.5,119.1 418.1,119.9 419.7,120.9 421.1,122.3 422.4,124.0 423.3,125.9 424.0,128.0 424.3,130.3 424.3,132.6 423.8,135.0 422.9,137.4 421.7,139.7 420.0,141.8 417.9,143.6 415.6,145.1 412.9,146.3 410.0,147.0 406.9,147.3 403.8,147.0 400.7,146.3 397.7,145.0 394.8,143.2 392.2,140.9 390.0,138.2 388.1,135.1 386.8,131.7 386.0,128.0 385.8,124.2 386.2,120.3 387.3,116.4 389.0,112.7 391.3,109.3 394.1,106.2 397.5,103.5 401.3,101.4 405.5,99.9 410.0,99.0 414.6,98.9 419.3,99.5 423.8,100.8 428.2,102.9 432.3,105.7 435.9,109.2 439.0,113.2 441.4,117.8 443.1,122.8 444.0,128.0 444.1,133.4 443.3,138.8 441.6,144.1 439.1,149.2 435.8,153.8 431.7,157.9 427.0,161.4 421.7,164.1 416.0,166.0 410.0,167.0 403.8,167.0 397.6,166.0 391.6,164.1 385.9,161.2 380.7,157.3 376.0,152.7 372.1,147.3 369.1,141.3 367.0,134.8 366.0,128.0 366.0,121.0 367.2,114.1 369.5,107.3 372.8,101.0 377.1,95.1 382.4,90.0 388.4,85.7 395.2,82.3 402.4,80.1 410.0,79.0 417.7,79.1 425.5,80.4 432.9,83.0 440.0,86.7 446.4,91.6 452.1,97.4 456.8,104.2 460.4,111.6 462.8,119.6 464.0,128.0 463.8,136.5 462.3,145.0 459.5,153.2 455.3,160.9 450.0,168.0 443.5,174.1 436.1,179.2 427.9,183.2 419.2,185.8 410.0,187.0 400.7,186.8 391.5,185.1 382.5,181.9 374.1,177.4 366.5,171.5 359.8,164.4 354.3,156.4 350.1,147.5 347.3,137.9 346.0,128.0 346.3,117.9 348.2,107.9 351.6,98.3 356.6,89.2 363.0,81.0 370.6,73.8 379.4,67.9 389.0,63.3 399.3,60.3 410.0,59.0 420.9,59.4 431.6,61.4 442.0,65.2 451.7,70.6 460.6,77.4 468.2,85.7 474.6,95.1 479.4,105.4 482.6,116.5 484.0,128.0" fill="none" stroke="var(--vermilion)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#f6-sp)"/>
+          <!-- Prototype Milestone Dots -->
+          <circle cx="411.8" cy="98.9" r="4.5" fill="var(--amber)" stroke="var(--bg-inset)" stroke-width="1.2"/>
+          <text x="422" y="96" fill="var(--amber)" font-size="8.2" font-weight="800">P1</text>
+          <circle cx="447.6" cy="92.7" r="4.5" fill="var(--cobalt)" stroke="var(--bg-inset)" stroke-width="1.2"/>
+          <text x="458" y="88" fill="var(--cobalt)" font-size="8.2" font-weight="800">P2</text>
+          <circle cx="484.0" cy="128.0" r="5" fill="var(--emerald)" stroke="var(--bg-inset)" stroke-width="1.4"/>
+          <text x="492" y="142" fill="var(--emerald)" font-size="8.5" font-weight="800">Release</text>
+
+          <!-- Right Panel: Cost of Quality 1x -> 1000x Curve -->
+          <rect x="572" y="4" width="244" height="256" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="694" y="23" text-anchor="middle" fill="var(--vermilion)" font-size="10.5" font-weight="800">COST OF DEFECT (1× → 1000×)</text>
+          <line x1="598" y1="216" x2="800" y2="216" stroke="var(--border-strong)" stroke-width="1.8"/>
+          <line x1="598" y1="46" x2="598" y2="216" stroke="var(--border-strong)" stroke-width="1.8"/>
+          <path d="M 608 210 Q 686 202 738 150 T 792 54" fill="none" stroke="var(--vermilion)" stroke-width="3"/>
+          <circle cx="615.7" cy="209.1" r="4.5" fill="var(--emerald)"/><text x="615.7" y="234" text-anchor="middle" fill="var(--ink)" font-size="8.1">Req 1×</text>
+          <circle cx="668.9" cy="195.5" r="4.5" fill="var(--cobalt)"/><text x="668.9" y="234" text-anchor="middle" fill="var(--ink)" font-size="8.1">Des 10×</text>
+          <circle cx="713.9" cy="170.8" r="4.5" fill="var(--amber)"/><text x="713.9" y="234" text-anchor="middle" fill="var(--ink)" font-size="8.1">Code</text>
+          <circle cx="763.2" cy="121.5" r="4.5" fill="var(--vermilion)"/><text x="763.2" y="234" text-anchor="middle" fill="var(--ink)" font-size="8.1">Test</text>
+          <circle cx="792" cy="54" r="5.5" fill="var(--vermilion)"/><text x="786" y="46" text-anchor="end" fill="var(--vermilion)" font-size="9.2" font-weight="800">Prod 1000×</text>
+        </svg>
+        <figcaption style="margin-top:8px; font-size:0.84rem; color:var(--ink-muted);">
+          <span class="ar-only">مقارنة نماذج التطوير مع <strong>نموذج بويهم الحلزوني الحقيقي (<bdi dir="ltr">Boehm's 3.5-Turn Spiral</bdi>)</strong> بأرباعه الأربعة ومعالم <code>P1 / P2 / Release</code>، ومنحنى تضاعف تكلفة إصلاح العيوب <code>1× → 1000×</code>.</span>
+          <span class="en-only">SDLC models featuring a true 3.5-turn Boehm Archimedean Spiral (4 labeled quadrants, radial Cost, angular Progress, P1/P2/Release milestones) alongside the 1× → 1000× defect-cost curve.</span>
+        </figcaption>
+      </figure>
+
+      <!-- LECTURE 2 HIGH-YIELD: V-Model + Process vs Methodology + 6 Decomposition Guidelines -->
+      <div class="sub-card" style="margin-top:16px; border-inline-start:4px solid var(--cobalt);">
+        <div class="rule30-strip" style="margin-top:0; margin-bottom:8px;">
+          <span class="pill-priority">📌 <span class="ar-only">أساسي جدا من المحاضرتين 2 و 3</span><span class="en-only">High Yield — Recorded Lectures 2 &amp; 3</span></span>
+          <span class="pill-awareness">⚠️ <span class="ar-only">Component / SysML / SCM = اطلاع خفيف فقط</span><span class="en-only">Component / SysML / SCM = Light Awareness Only</span></span>
+        </div>
+        <h3><span class="ar-only">نموذج <bdi dir="ltr">V-Model</bdi>، الفرق بين <bdi dir="ltr">Process</bdi> و <bdi dir="ltr">Methodology</bdi>، وهندسة النظم</span><span class="en-only">V-Model, Process vs. Methodology &amp; System Decomposition</span></h3>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li><span class="ar-only"><strong><bdi dir="ltr">Process</bdi> (وش ومتى):</strong> المراحل والمخرجات والمعالم. <strong><bdi dir="ltr">Methodology</bdi> (كيف):</strong> الخطوات والتقنيات ومعايير الدخول/الخروج. <em>ملاحظة:</em> نماذج العمليات (<bdi dir="ltr">Process Models</bdi>) هي نفسها <bdi dir="ltr">Methodologies</bdi>.</span><span class="en-only"><strong>Process (WHAT &amp; WHEN)</strong> vs. <strong>Methodology (HOW)</strong>. Note: Process Models = Methodologies.</span></li>
+              <li><span class="ar-only"><strong><bdi dir="ltr">Artifact ≠ Exit Criteria</bdi>:</strong> المخرج (<bdi dir="ltr">Artifact</bdi>) هو الملف نفسه (مثل <bdi dir="ltr">SRS</bdi>)، بينما معيار الخروج (<bdi dir="ltr">Exit Criteria</bdi>) هو شرط قبوله (اعتماد العميل واجتياز المراجعة).</span><span class="en-only"><strong>Artifact ≠ Exit Criteria:</strong> Artifact is the deliverable (SRS doc); Exit Criteria is the approval gate to leave the phase.</span></li>
+              <li><span class="ar-only"><strong>ما في نموذج «أفضل للكل»:</strong> لا تحفظ شعارات! برّر اختيار النموذج بظروف المشروع (وضوح المتطلبات، المخاطر، الأمان مثل مضخة الأنسولين، حجم الفريق).</span><span class="en-only"><strong>No Universally Best Model:</strong> Justify model choice using project conditions (clarity, risk, safety-criticality, team size) — never slogans.</span></li>
+              <li><span class="ar-only"><strong>الصيانة (<bdi dir="ltr">Maintenance</bdi>):</strong> مو بس إصلاح أخطاء — هي <strong>كل شي يصير بعد أول إطلاق للنظام</strong> (إضافة ميزات، تحديثات أمان، توافق مع أنظمة جديدة).</span><span class="en-only"><strong>Maintenance = EVERYTHING after initial release</strong> (bug fixes, enhancements, security patches, platform updates).</span></li>
+            </ul>
+          </div>
+          <div>
+            <p style="margin:0 0 6px;"><strong><span class="ar-only">قاعدة التفكيك الستة وهندسة النظم:</span><span class="en-only">System Engineering &amp; 6 Decomposition Guidelines:</span></strong></p>
+            <ul style="font-size:0.88rem;">
+              <li><span class="ar-only">لا تخلط بين <strong>المعمارية (<bdi dir="ltr">Architecture</bdi> = الصناديق)</strong> و<strong>توزيع المتطلبات (<bdi dir="ltr">Allocation</bdi> = مين مسؤول عن أي متطلب)</strong>.</span><span class="en-only">Don't confuse <strong>Architecture</strong> (boxes/subsystems) with <strong>Requirements Allocation</strong> (which box owns which obligation).</span></li>
+              <li><span class="ar-only">الإرشادات الستة: (1) اختر تفكيك مناسب للسياق (2) وزّع المسؤوليات بوضوح (3) قلل الترابط بين الأجزاء (4) حافظ على التماسك داخل الجزء (5) راعي التكلفة والتصنيع/الصيانة (6) وثّق الواجهات بين <bdi dir="ltr">HW / SW / Human</bdi>.</span><span class="en-only">6 Guidelines: context-fit decomposition, clear allocation, low coupling, high cohesion, lifecycle cost/maintainability, explicit HW/SW/Human interfaces.</span></li>
+            </ul>
+          </div>
+        </div>
+        <figure class="se-figure-frame" style="margin-top:12px;">
+          <svg viewBox="0 0 760 198" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:740px; height:auto; display:block; margin:0 auto;" font-family="ui-monospace, monospace">
+            <defs>
+              <marker id="vm-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1e429f"/></marker>
+              <marker id="vm-chk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1c6b42"/></marker>
+            </defs>
+            <text x="380" y="18" text-anchor="middle" fill="#1a1815" font-size="11" font-weight="800">V-MODEL — INSULIN PUMP SAFETY-CRITICAL WALKTHROUGH</text>
+            <!-- Left side (Dev) -->
+            <rect x="28" y="34" width="160" height="28" rx="4" fill="#d9e3f5" stroke="#1e429f" stroke-width="1.6"/>
+            <text x="108" y="52" text-anchor="middle" fill="#17347d" font-size="9.5" font-weight="700">1. Requirements Spec</text>
+            <rect x="78" y="74" width="160" height="28" rx="4" fill="#d9e3f5" stroke="#1e429f" stroke-width="1.6"/>
+            <text x="158" y="92" text-anchor="middle" fill="#17347d" font-size="9.5" font-weight="700">2. System Design</text>
+            <rect x="128" y="114" width="160" height="28" rx="4" fill="#d9e3f5" stroke="#1e429f" stroke-width="1.6"/>
+            <text x="208" y="132" text-anchor="middle" fill="#17347d" font-size="9.5" font-weight="700">3. Arch / Detail Design</text>
+            <!-- Bottom -->
+            <rect x="304" y="156" width="152" height="28" rx="4" fill="#f3e2d1" stroke="#b4690e" stroke-width="1.8"/>
+            <text x="380" y="174" text-anchor="middle" fill="#8a4e08" font-size="9.5" font-weight="800">4. Implementation / Code</text>
+            <!-- Right side (Test) -->
+            <rect x="472" y="114" width="160" height="28" rx="4" fill="#d7eee1" stroke="#1c6b42" stroke-width="1.6"/>
+            <text x="552" y="132" text-anchor="middle" fill="#145031" font-size="9.5" font-weight="700">Unit &amp; Integration Test</text>
+            <rect x="522" y="74" width="160" height="28" rx="4" fill="#d7eee1" stroke="#1c6b42" stroke-width="1.6"/>
+            <text x="602" y="92" text-anchor="middle" fill="#145031" font-size="9.5" font-weight="700">System Test</text>
+            <rect x="572" y="34" width="160" height="28" rx="4" fill="#d7eee1" stroke="#1c6b42" stroke-width="1.6"/>
+            <text x="652" y="52" text-anchor="middle" fill="#145031" font-size="9.5" font-weight="700">Acceptance Test</text>
+            <!-- Horizontal V&V dashed mapping arrows -->
+            <line x1="188" y1="48" x2="570" y2="48" stroke="#1c6b42" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#vm-chk)"/>
+            <text x="380" y="43" text-anchor="middle" fill="#145031" font-size="8.4" font-weight="700">validates dosage &amp; safety</text>
+            <line x1="238" y1="88" x2="520" y2="88" stroke="#1c6b42" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#vm-chk)"/>
+            <text x="380" y="83" text-anchor="middle" fill="#145031" font-size="8.4" font-weight="700">verifies sensor + pump together</text>
+            <line x1="288" y1="128" x2="470" y2="128" stroke="#1c6b42" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#vm-chk)"/>
+            <text x="380" y="123" text-anchor="middle" fill="#145031" font-size="8.4" font-weight="700">verifies modules &amp; interfaces</text>
+            <!-- Down/Up arrows -->
+            <line x1="108" y1="62" x2="108" y2="72" stroke="#1e429f" stroke-width="1.6" marker-end="url(#vm-arr)"/>
+            <line x1="158" y1="102" x2="158" y2="112" stroke="#1e429f" stroke-width="1.6" marker-end="url(#vm-arr)"/>
+            <line x1="208" y1="142" x2="302" y2="170" stroke="#1e429f" stroke-width="1.6" marker-end="url(#vm-arr)"/>
+            <line x1="456" y1="170" x2="552" y2="144" stroke="#1c6b42" stroke-width="1.6" marker-end="url(#vm-chk)"/>
+            <line x1="602" y1="114" x2="602" y2="104" stroke="#1c6b42" stroke-width="1.6" marker-end="url(#vm-chk)"/>
+            <line x1="652" y1="74" x2="652" y2="64" stroke="#1c6b42" stroke-width="1.6" marker-end="url(#vm-chk)"/>
+          </svg>
+          <figcaption><span class="ar-only">نموذج <bdi dir="ltr">V-Model</bdi>: كل مرحلة تطوير على اليسار يقابلها مباشرة اختبارها على اليمين — ممتاز للأنظمة الحرجة أمنيا مثل مضخة الأنسولين!</span><span class="en-only">The V-Model: each left-side dev phase maps straight across to its matching right-side test level — ideal for safety-critical systems like an Insulin Pump.</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 4: INTERACTIVE SIMULATOR (SIM-CH06)
+         ================================================================ -->
+    <section class="sec-card" id="sec-sim">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">04</span>
+          <h2>
+            <span class="ar-only">محاكي تصنيف نماذج <bdi dir="ltr">SDLC</bdi> و <bdi dir="ltr">V&amp;V</bdi> التفاعلي</span>
+            <span class="en-only">Interactive SDLC Model &amp; V&amp;V Scenario Classifier</span>
+          </h2>
+        </div>
+      </div>
+
+      <!-- 60-Second Pre-Training Card (Rule 11) -->
+      <div class="pretrain-card">
+        <div class="pretrain-title"><span class="ar-only">⏱️ بطاقة التهيئة السريعة (60 ثانية قبل المحاكي)</span><span class="en-only">⏱️ 60-Second Pre-Training Card</span></div>
+        <p style="margin:0;">
+          <span class="ar-only">في هذا المحاكي بتشوف سيناريو مشروع حقيقي مع أربع مؤشرات بصرية (ثبات المتطلبات، مستوى المخاطر، مشاركة العميل، وسرعة التسليم). في وضع <strong>ورني أول</strong> يشرح لك الخطوة بخطوة ليش اخترنا النموذج؛ وفي وضع <strong>جرب بيدك</strong> تختار النموذج الصح وتصنف نشاط <bdi dir="ltr">V&amp;V</bdi> وتتحقق على طول!</span>
+          <span class="en-only">Each scenario displays 4 architectural gauges (Requirement Stability, Risk Level, User Involvement, Speed to Working Software). Use Watch Demo to step through the decision logic, or Run Yourself to classify the SDLC model and V&amp;V type with instant grading.</span>
+        </p>
+        <div class="legend-chips">
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--cobalt);"></span><span class="ar-only">ثبات المتطلبات / الشلالي</span><span class="en-only">Stability / Waterfall</span></span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--vermilion);"></span><span class="ar-only">مخاطر عالية / اللولبي</span><span class="en-only">High Risk / Spiral</span></span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--emerald);"></span><span class="ar-only">تغيير سريع / أجايل</span><span class="en-only">Rapid Change / Agile</span></span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--amber);"></span><span class="ar-only">غموض الواجهة / النموذج الأولي</span><span class="en-only">Unclear UI / Prototype</span></span>
+        </div>
+      </div>
+
+      <div class="sim-shell" id="ch06-sim">
+        <div class="sim-toolbar">
+          <div class="sim-btn-row">
+            <button type="button" class="btn btn-primary" id="ch06-mode-demo" aria-pressed="true"><span class="ar-only">👁️ ورني أول</span><span class="en-only">👁️ Watch Demo</span></button>
+            <button type="button" class="btn" id="ch06-mode-diy" aria-pressed="false"><span class="ar-only">✍️ جرب بيدك</span><span class="en-only">✍️ Run Yourself</span></button>
+            <button type="button" class="btn" id="ch06-random"><span class="ar-only">🎲 مثال عشوائي</span><span class="en-only">🎲 Random</span></button>
+          </div>
+          <div class="sim-btn-row" id="ch06-demo-controls">
+            <button type="button" class="btn" id="ch06-prev"><span class="ar-only">السابق</span><span class="en-only">Prev</span></button>
+            <span id="ch06-step-badge" style="font-family:var(--font-mono);font-size:0.84rem;">1 / 3</span>
+            <button type="button" class="btn btn-primary" id="ch06-next"><span class="ar-only">الخطوة التالية</span><span class="en-only">Next Step</span></button>
+          </div>
+        </div>
+
+        <div class="sim-stage">
+          <div id="ch06-scenario-box" class="sub-card" style="margin-bottom:14px;"></div>
+          <svg id="ch06-svg" class="sim-canvas interactive-svg" viewBox="0 0 820 220" role="img" aria-label="SDLC Decision Profile"></svg>
+
+          <!-- DIY Panel (hidden in Demo mode per Rule 25) -->
+          <div id="ch06-diy-panel" class="exam-paper" hidden>
+            <div class="exam-paper-head">
+              <span><span class="ar-only">ورقة التصنيف العملية (جرب بيدك)</span><span class="en-only">Hands-On Classification Worksheet</span></span>
+              <span id="ch06-diy-score" style="font-family:var(--font-mono);"></span>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label for="ch06-ans-model" style="display:block;font-weight:700;margin-bottom:6px;">
+                  <span class="ar-only">1. أنسب نموذج تطوير (<bdi dir="ltr">SDLC</bdi>):</span>
+                  <span class="en-only">1. Best-fit SDLC Model:</span>
+                </label>
+                <select id="ch06-ans-model" style="width:100%;">
+                  <option value="">-- اختر النموذج / Select Model --</option>
+                  <option value="Waterfall">Waterfall</option>
+                  <option value="Prototyping">Prototyping</option>
+                  <option value="Evolutionary">Evolutionary</option>
+                  <option value="Spiral">Spiral</option>
+                  <option value="Agile">Agile</option>
+                </select>
+              </div>
+              <div>
+                <label for="ch06-ans-vv" style="display:block;font-weight:700;margin-bottom:6px;">
+                  <span class="ar-only">2. نوع فحص الجودة المذكور بالسيناريو:</span>
+                  <span class="en-only">2. Quality Check Type in Scenario:</span>
+                </label>
+                <select id="ch06-ans-vv" style="width:100%;">
+                  <option value="">-- اختر النوع / Select V&amp;V --</option>
+                  <option value="Static Verification">Static Verification (Inspection / Walkthrough)</option>
+                  <option value="Dynamic Validation">Dynamic Validation (Functional Testing)</option>
+                </select>
+              </div>
+            </div>
+            <div class="sim-btn-row" style="margin-top:12px;">
+              <button type="button" class="btn btn-primary" id="ch06-check"><span class="ar-only">تحقق من إجابتي</span><span class="en-only">Check Answer</span></button>
+              <button type="button" class="btn" id="ch06-reveal"><span class="ar-only">اكشف الحل</span><span class="en-only">Reveal</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-log" id="ch06-log"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 5: SINGLE-SLIDE TRAPS (#sec-traps, Rule 23)
+         ================================================================ -->
+    <section class="sec-card" id="sec-traps">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num is-trap">TRAPS</span>
+          <h2>
+            <span class="ar-only">فخاخ الشريحة الواحدة وحواشي السلايدات</span>
+            <span class="en-only">Single-Slide Traps &amp; Exam Footnotes</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 1 — البرمجيات لا "تبلى" (<bdi dir="ltr">Wear Out</bdi>):</span><span class="en-only">Trap 1 — Software Does NOT Wear Out:</span></strong>
+        <span class="ar-only">الهاردوير يبلى مع الوقت، أما البرمجيات ما تبلى بالاستخدام — لكنها <strong>تتدهور (<bdi dir="ltr">Deteriorate</bdi>)</strong> بسبب التعديلات غير المخططة على تصميمها.</span>
+        <span class="en-only">Hardware wears out; software deteriorates because of erroneous or unanticipated design changes.</span>
+      </div>
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 2 — <bdi dir="ltr">Program Inspection</bdi> يكتشف العيوب فقط:</span><span class="en-only">Trap 2 — Inspection Detects, Does NOT Correct:</span></strong>
+        <span class="ar-only">التفتيش (<bdi dir="ltr">Inspection</bdi>) تقنية ساكنة تكتشف العيوب بدون تشغيل الكود وبدون تصحيحها أثناء الجلسة!</span>
+        <span class="en-only">Program inspection is static (no execution) and is strictly for detecting defects, NOT correcting them.</span>
+      </div>
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 3 — الفرق بين <bdi dir="ltr">Process</bdi> و <bdi dir="ltr">Methodology</bdi>:</span><span class="en-only">Trap 3 — Process vs Methodology:</span></strong>
+        <span class="ar-only">لا تلخبط بينهم: <bdi dir="ltr">Process</bdi> يحدد <strong>وش (<bdi dir="ltr">WHAT</bdi>)</strong> من مراحل، أما <bdi dir="ltr">Methodology</bdi> يحدد <strong>كيف (<bdi dir="ltr">HOW</bdi>)</strong> خطوة بخطوة.</span>
+        <span class="en-only">Process defines WHAT phases occur; Methodology is the HOW cookbook implementing those phases.</span>
+      </div>
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 4 — <bdi dir="ltr">Fan-In</bdi> مقابل <bdi dir="ltr">Fan-Out</bdi>:</span><span class="en-only">Trap 4 — Fan-In vs Fan-Out:</span></strong>
+        <span class="ar-only"><bdi dir="ltr">Fan-In</bdi> = عدد الموديولات اللي <strong>تستدعي</strong> هذا الموديول (عالي = إعادة استخدام عالية)؛ <bdi dir="ltr">Fan-Out</bdi> = عدد الموديولات اللي <strong>يستدعيها</strong> هو (عالي جدا = اعتمادية وتعقيد عالي).</span>
+        <span class="en-only">Fan-In = callers INTO the module; Fan-Out = modules CALLED BY the module.</span>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 6: FLASHCARDS & PRACTICE MCQS (AFTER TEACHING, Rule 13)
+         ================================================================ -->
+    <section class="sec-card" id="sec-practice">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">05</span>
+          <h2>
+            <span class="ar-only">بطاقات المراجعة السريعة وأسئلة الاختبار</span>
+            <span class="en-only">Flashcards &amp; Practice Questions</span>
+          </h2>
+        </div>
+        <button type="button" class="btn" data-mark-mastered="ch06">
+          <span class="ar-only">✓ تم إتقان الفصل 06</span>
+          <span class="en-only">✓ Mark Ch 06 Mastered</span>
+        </button>
+      </div>
+
+      <div class="flashcard-grid" style="margin-bottom:20px;">
+        <div class="flashcard">
+          <div class="fc-front"><strong><bdi dir="ltr">Verification vs Validation</bdi></strong><div class="fc-hint"><span class="ar-only">اضغط للقلب</span><span class="en-only">Click to flip</span></div></div>
+          <div class="fc-back"><span class="ar-only">Verification: هل نبني المنتج صح (مطابق للمواصفات)؟ Validation: هل نبني المنتج الصح (مطابق لحاجة العميل)؟</span><span class="en-only">Verification = building product right (vs spec). Validation = building the right product (vs user needs).</span></div>
+        </div>
+        <div class="flashcard">
+          <div class="fc-front"><strong><span class="ar-only">قطاعات نموذج <bdi dir="ltr">Spiral</bdi> الأربعة</span><span class="en-only">4 Sectors of Spiral Model</span></strong><div class="fc-hint"><span class="ar-only">اضغط للقلب</span><span class="en-only">Click to flip</span></div></div>
+          <div class="fc-back"><span class="ar-only">1) تحديد الأهداف 2) تحليل وتقليل المخاطر 3) التطوير والتحقق 4) التخطيط للدورة التالية.</span><span class="en-only">1) Objective setting, 2) Risk assessment &amp; reduction, 3) Development &amp; validation, 4) Planning next cycle.</span></div>
+        </div>
+        <div class="flashcard">
+          <div class="fc-front"><strong><span class="ar-only">عناصر نظام <bdi dir="ltr">ABHS</bdi></span><span class="en-only">ABHS Subsystems</span></strong><div class="fc-hint"><span class="ar-only">اضغط للقلب</span><span class="en-only">Click to flip</span></div></div>
+          <div class="fc-back"><span class="ar-only">نظام مدمج يجمع: هاردوير (سيور الأمتعة) + سوفتوير (نظام تسجيل الأمتعة والرحلات) + بشر (موظفو المطار).</span><span class="en-only">Embedded system combining HW (conveyors), SW (check-in &amp; flight info), and Human operators.</span></div>
+        </div>
+      </div>
+
+      <!-- MCQ 1 -->
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">س1: فريق يراجع مستند التصميم باستخدام قائمة فحص (<bdi dir="ltr">Checklist</bdi>) بدون تشغيل أي كود للتأكد من مطابقته لمواصفات المتطلبات. هذا يعتبر:</span><span class="en-only">Q1: A team checks a design document using a checklist without executing code to confirm it satisfies the requirements specification. This is:</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">أ) تحقق ساكن (<bdi dir="ltr">Static Verification — Inspection</bdi>)</span><span class="en-only">A) Static Verification (Inspection)</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ب) تحقق ديناميكي (<bdi dir="ltr">Dynamic Validation</bdi>)</span><span class="en-only">B) Dynamic Validation</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ج) مراجعة مكتبية فردية (<bdi dir="ltr">Desk Checking</bdi>)</span><span class="en-only">C) Desk Checking</span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">صح! الفحص بدون تشغيل كود = <bdi dir="ltr">Static</bdi>، ومطابقة التصميم للمواصفات = <bdi dir="ltr">Verification</bdi>، واستخدام <bdi dir="ltr">Checklist</bdi> = <bdi dir="ltr">Inspection</bdi>.</span><span class="en-only">Correct! No execution = Static, checking conformance to spec = Verification, checklist-driven = Inspection.</span></div>
+      </div>
+
+      <!-- MCQ 2 -->
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">س2: مشروع ضخم بمخاطر تقنية عالية جدا يحتاج تقييم مخاطر متكرر في كل دورة. وش أنسب نموذج <bdi dir="ltr">SDLC</bdi>؟</span><span class="en-only">Q2: A large project with high technical uncertainty requires explicit risk analysis in every cycle. Best SDLC model?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">أ) النموذج الشلالي (<bdi dir="ltr">Waterfall</bdi>)</span><span class="en-only">A) Waterfall</span></button>
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">ب) النموذج اللولبي (<bdi dir="ltr">Spiral Model</bdi>)</span><span class="en-only">B) Spiral Model</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ج) <bdi dir="ltr">Desk Checking</bdi></span><span class="en-only">C) Desk Checking</span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">صح! النموذج اللولبي (<bdi dir="ltr">Spiral</bdi>) يجمع التكرار مع قطاع مخصص لتحليل وتقليل المخاطر بكل دورة.</span><span class="en-only">Correct! The Spiral model is explicitly risk-driven with dedicated risk assessment each cycle.</span></div>
+      </div>
+
+      <!-- MCQ 3 -->
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">س3: أي عبارة تصف الفرق الصحيح بين <bdi dir="ltr">Process</bdi> و <bdi dir="ltr">Methodology</bdi>؟</span><span class="en-only">Q3: Which statement accurately distinguishes Process from Methodology?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">أ) <bdi dir="ltr">Process</bdi> يحدد المراحل (<bdi dir="ltr">WHAT</bdi>)، و <bdi dir="ltr">Methodology</bdi> يشرح خطوات التنفيذ بالتفصيل (<bdi dir="ltr">HOW</bdi>)</span><span class="en-only">A) Process defines WHAT phases; Methodology defines HOW to execute them</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ب) الاثنين نفس المعنى تماما بدون فرق</span><span class="en-only">B) They are completely identical terms</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ج) <bdi dir="ltr">Methodology</bdi> للمشاريع الكبيرة فقط و <bdi dir="ltr">Process</bdi> للصغيرة فقط</span><span class="en-only">C) Methodology is only for large projects</span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">صح! العملية تحدد وش نفعل في كل مرحلة، والمنهجية هي "كتاب الطبخ" اللي يطبقها.</span><span class="en-only">Correct! Process = WHAT; Methodology = HOW cookbook implementing the process.</span></div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>CPCS 351 · Chapter 01 · Topics 1–4 Synthesis</span>
+      <span><a href="ch07-requirements-usecases.html"><span class="ar-only">الفصل التالي: المتطلبات وحالات الاستخدام ←</span><span class="en-only">Next: Ch 07 Requirements &amp; Use Cases →</span></a></span>
+    </footer>
+  </main>
+
+  <script src="../se-ui.js"></script>
+  <script src="sim-ch06.js"></script>
+</body>
+</html>

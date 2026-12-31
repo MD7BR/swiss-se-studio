@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar" data-battle="0" data-theme="studio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPCS 351 · 06 — نمذجة الأنشطة والمسارات (UML Activity &amp; Swimlanes)</title>
+  <link rel="stylesheet" href="../se-swiss.css" />
+  <style>
+    .part-row {
+      display: grid;
+      grid-template-columns: 1fr 190px;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 4px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+    .part-row:last-child { border-bottom: none; }
+    .diy-choice-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .ux-guide-strip {
+      padding: 9px 14px;
+      background: var(--cobalt-soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    @media (max-width: 720px) {
+      .part-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-chapter="ch03">
+
+  <header class="topbar">
+    <a class="topbar-brand" href="../index.html">
+      <span class="swiss-mark">SE 351</span>
+      <span class="topbar-title">
+        <span class="ar-only">الفصل 06 · نمذجة الأنشطة والمسارات</span>
+        <span class="en-only">Ch 06 · Activity Modeling &amp; Swimlanes</span>
+      </span>
+    </a>
+    <div class="topbar-controls">
+      <div class="seg-group" role="group" aria-label="Language">
+        <button type="button" class="seg-btn" data-mode="ar" aria-pressed="true">عربي</button>
+        <button type="button" class="seg-btn" data-mode="en" aria-pressed="false">English</button>
+      </div>
+      <button type="button" class="icon-btn quick-toggle-btn" data-quick-toggle aria-pressed="false" title="الزبدة / Quick Mode (Z)">
+        <span class="ar-only">⚡ الزبدة</span><span class="en-only">⚡ Quick</span>
+      </button>
+      <button type="button" class="icon-btn" data-open-cheat aria-label="Open SE Cheat Sheet">
+        <span class="ar-only">📐 القوانين</span>
+        <span class="en-only">📐 Sheet</span>
+      </button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <nav class="chapter-rail" aria-label="Course chapters">
+    <a class="rail-link" href="../index.html">
+      <span class="ar-only">← فهرس المادة</span>
+      <span class="en-only">← Course Map</span>
+    </a>
+    <a class="rail-link" href="ch06-foundations-process-quality.html">01 · <span class="ar-only">الأساسيات والعمليات</span><span class="en-only">Foundations &amp; Process</span></a>
+    <a class="rail-link" href="ch07-requirements-usecases.html">02 · <span class="ar-only">المتطلبات وحالات الاستخدام</span><span class="en-only">Req &amp; Use Cases</span></a>
+    <a class="rail-link" href="ch08-architecture-principles-domain.html">03 · <span class="ar-only">المعمارية و UML Class</span><span class="en-only">Arch &amp; Domain UML</span></a>
+    <a class="rail-link" href="ch01-object-interaction.html">04 · <bdi dir="ltr">Sequence &amp; Comm ★</bdi></a>
+    <a class="rail-link" href="ch02-object-state-modeling.html">05 · <bdi dir="ltr">State Machines ★</bdi></a>
+    <a class="rail-link is-active" href="ch03-activity-modeling.html">06 · <bdi dir="ltr">Activity &amp; Swimlanes ★</bdi></a>
+    <a class="rail-link" href="ch04-design-patterns-grasp.html">07 · <bdi dir="ltr">GRASP &amp; Patterns ★</bdi></a>
+    <a class="rail-link" href="ch05-software-testing.html">08 · <bdi dir="ltr">Testing &amp; Black-Box ★</bdi></a>
+    <a class="rail-link" href="ch09-security-privacy.html"><span class="ar-only">09 · الأمن والخصوصية ★</span><span class="en-only">09 · Security &amp; Privacy ★</span></a>
+    <a class="rail-link is-exam" href="exam-simulator.html">
+      <span class="ar-only">محاكي الاختبار</span>
+      <span class="en-only">Exam Simulator</span>
+    </a>
+  </nav>
+
+  <main class="swiss-wrap">
+
+    <div class="battle-banner" role="status">
+      <span>⚡ وضع الزبدة شغال — تشوف بس مصفوفة المقارنة، المحاكي المتوازي، والفخاخ. اضغط <kbd>Z</kbd> للتبديل.</span>
+    </div>
+
+    <!-- HERO -->
+    <section class="sheet-hero">
+      <div class="hero-meta-bar">
+        <span>CPCS 351 · CHAPTER 06 · ACTIVITY MODELING &amp; CONCURRENCY</span>
+        <span class="hero-badge">FORK/JOIN · BRANCH/MERGE · SWIMLANES</span>
+      </div>
+      <div class="hero-body">
+        <div class="sheet-code-box">
+          <span>CH</span>
+          <strong>06</strong>
+        </div>
+        <div>
+          <h1>
+            <span class="ar-only">نمذجة الأنشطة: سير العمل (<bdi dir="ltr">Workflows</bdi>)، التوازي، ومسارات <bdi dir="ltr">Swimlanes</bdi></span>
+            <span class="en-only">Activity Modeling: Workflows, Concurrency &amp; Swimlanes</span>
+          </h1>
+          <p class="hero-lead prose-long">
+            <span class="ar-only">
+              كيف ترسم سير عمل يمر عبر عدة أقسام وكلاسات وفيه مهام تشتغل <strong>بنفس الوقت بالتوازي</strong>؟ هنا بتتقن الفرق الذهبي بين <bdi dir="ltr">Fork/Join</bdi> (توازي حقيقي) و <bdi dir="ltr">Branch/Merge</bdi> (اختيار شرطي)، تدفق الكائنات (<bdi dir="ltr">Object Flow</bdi>)، تقسيم <bdi dir="ltr">Swimlanes</bdi>، ومصفوفة المقارنة الشاملة بين <bdi dir="ltr">Sequence</bdi> و <bdi dir="ltr">State</bdi> و <bdi dir="ltr">Activity</bdi>.
+            </span>
+            <span class="en-only">
+              How do you model a transformational workflow spanning multiple departments with concurrent threads? Master Fork/Join (true parallelism) vs Branch/Merge (conditional routing), Object Flows, Swimlane partitions, and the complete Sequence vs State vs Activity comparison matrix.
+            </span>
+          </p>
+        </div>
+      </div>
+      <div class="hero-specs">
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">نوع الأنظمة</span><span class="en-only">System Type</span></div>
+          <div class="spec-val"><span class="ar-only">تحويلية ومتوازية</span><span class="en-only">Transformational &amp; Concurrent</span></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">التمييز الأهم</span><span class="en-only">Key Split</span></div>
+          <div class="spec-val"><code>◇ Branch</code> vs <code>━━━ Fork/Join</code></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">المحاكيات</span><span class="en-only">Interactive Labs</span></div>
+          <div class="spec-val"><span class="ar-only">محاكي توكنات + مقسم Swimlanes</span><span class="en-only">Token Flow + Swimlane Lab</span></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">إتقان الفصل</span><span class="en-only">Chapter Mastery</span></div>
+          <div class="mastery-row" style="margin-top:4px;">
+            <div class="mastery-track"><div class="mastery-fill" data-mastery-fill="ch03"></div></div>
+            <span data-mastery-text="ch03">0%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: CORE CONCEPTS + 3-LEVEL LADDER + SYMBOLS -->
+    <!-- Zero-to-One First-Time Learner Guide (Rule 30 — Hidden in Quick Mode) -->
+    <aside class="first-time-guide" aria-label="First-time learner guide">
+      <div class="first-time-guide-head">
+        <h3 class="first-time-guide-title">
+          <span class="ar-only">🧭 أول مرة تقرأ مخطط الأنشطة (Activity Diagram)؟ اقرأ هذا أول!</span>
+          <span class="en-only">🧭 First time studying Activity Modeling? Read this first!</span>
+        </h3>
+        <span class="first-time-guide-badge"><span class="ar-only">دليل البداية</span><span class="en-only">Start Here</span></span>
+      </div>
+      <p><span class="ar-only"><strong>تخيله زي خريطة تدفق (<bdi dir="ltr">Flowchart</bdi>) مطورة:</strong> مخطط الأنشطة يوريك <strong>سير العمل (<bdi dir="ltr">Workflow</bdi>)</strong> خطوة ورا خطوة، بس بميزتين قويتين جدا: الأولى <strong>التوازي (<bdi dir="ltr">Fork / Join</bdi>)</strong> بخط أسود عريض (<bdi dir="ltr">━━━</bdi>) يعني شغلتين يشتغلون بنفس الوقت (لا تخلطه مع المعين <bdi dir="ltr">◇ Decision/Merge</bdi> اللي يختار مسار واحد فقط!). والثانية <strong>مسارات السباحة (<bdi dir="ltr">Swimlanes</bdi>)</strong> اللي تقسم الصفحة لأعمدة عشان تعرف <em>مين المسؤول</em> عن كل خطوة (العميل، المبيعات، أو المستودع).</span><span class="en-only"><strong>Think of it as a supercharged Flowchart:</strong> An Activity Diagram maps a step-by-step <strong>workflow</strong> with two killer upgrades: (1) <strong>Concurrency (Fork / Join)</strong> using a thick sync bar (<code>━━━</code>) where multiple actions run simultaneously—never confuse it with a <strong>Decision/Merge diamond (◇)</strong> which picks only ONE branch! (2) <strong>Swimlanes</strong> partition columns to show <em>who</em> (Customer, Sales, Warehouse) owns each step.</span></p>
+      <div class="rule30-strip">
+        <span class="pill-priority">📌 <span class="ar-only">أولوية عالية — فاينل</span><span class="en-only">High Priority — Final</span></span>
+      </div>
+    </aside>
+
+
+    <section class="sec-card" id="sec-concepts">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">01</span>
+          <h2>
+            <span class="ar-only">مفهوم مخطط الأنشطة، رموز <bdi dir="ltr">UML</bdi>، ومصفوفة «متى نستخدم أي مخطط؟»</span>
+            <span class="en-only">Activity Diagram Concepts, Symbols &amp; When-to-Use Matrix</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="intuition-panel sub-card" style="border-inline-start:4px solid var(--cobalt); margin-block:12px 16px;">
+        <h3 style="margin-top:0;">
+          <span class="ar-only">الفكرة الأساسية: سير العمل التحويلي والتوازي عبر عدة كلاسات</span>
+          <span class="en-only">Core Architecture Intuition: Transformational Workflows &amp; Concurrency</span>
+        </h3>
+        <p class="ar-only" style="margin-bottom:0;">
+          مخطط الأنشطة (<bdi dir="ltr">Activity Diagram</bdi>) يشبه مخطط الحالة، لكن أغلب انتقالاته تحصل بسبب <strong>أحداث داخلية</strong> (انتهاء تنفيذ عملية/حساب داخل النشاط) مو أحداث خارجية. وغالبا يرتبط <strong>بعدة كلاسات أو عدة حالات استخدام (<bdi dir="ltr">Use Cases</bdi>)</strong>، وأقوى ميزة فيه هي تمثيل <strong>الأنشطة المتوازية (<bdi dir="ltr">Concurrency</bdi>)</strong> عبر <bdi dir="ltr">Fork / Join</bdi> وتوزيع المسؤوليات عبر <bdi dir="ltr">Swimlanes</bdi>.
+        </p>
+        <p class="en-only" style="margin-bottom:0;">
+          An Activity Diagram resembles a State Diagram except most transitions are triggered by <strong>internal completion of a computation</strong>. It typically spans <strong>multiple classes or use cases</strong> and excels at modeling <strong>concurrent threads (Fork/Join)</strong>, object flows, and cross-department responsibilities via <strong>Swimlanes</strong>.
+        </p>
+      </div>
+
+      <table class="swiss-table" style="margin-top:14px;">
+        <thead>
+          <tr>
+            <th><span class="ar-only">الرمز</span><span class="en-only">Symbol</span></th>
+            <th><span class="ar-only">الاسم</span><span class="en-only">Name</span></th>
+            <th><span class="ar-only">الوظيفة والقاعدة بالاختبار</span><span class="en-only">Exam Rule &amp; Semantics</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>( Action )</code></td>
+            <td><strong>Activity / Action</strong></td>
+            <td><span class="ar-only">مستطيل بزوايا دائرية؛ ينكتب داخله <strong>جملة فعلية بالمضارع</strong> (مثل <code>Verify Order</code>، <code>Pack Items</code>).</span><span class="en-only">Rounded rectangle labeled with a <strong>present-tense verb phrase</strong> (e.g., <code>Verify Order</code>).</span></td>
+          </tr>
+          <tr>
+            <td><code>◇</code></td>
+            <td><strong>Branch (Decision) &amp; Merge</strong></td>
+            <td><span class="ar-only"><strong>Branch:</strong> سهم داخل وعدة أسهم طالعة بشروط حارسة <code>[guard]</code> (يمشي طريق واحد بس). <strong>Merge:</strong> عدة طرق بديلة تجتمع بدون انتظار.</span><span class="en-only"><strong>Branch:</strong> 1 in, multiple guarded <code>[cond]</code> outs (1 path taken). <strong>Merge:</strong> combines alternate paths without waiting.</span></td>
+          </tr>
+          <tr>
+            <td><code>━━━</code></td>
+            <td><strong>Fork &amp; Join (Sync Bar)</strong></td>
+            <td><span class="ar-only"><strong>Fork:</strong> 1 داخل ← 2+ طالعين يشتغلون <strong>بالتوازي</strong>. <strong>Join:</strong> 2+ داخلين ← 1 طالع، <strong>ينتظر اكتمال كل المسارات المتوازية</strong>!</span><span class="en-only"><strong>Fork:</strong> splits into concurrent threads. <strong>Join:</strong> synchronizes and <strong>WAITS for ALL</strong> incoming threads!</span></td>
+          </tr>
+          <tr>
+            <td><code>[obj:Class]</code></td>
+            <td><strong>Object Flow</strong></td>
+            <td><span class="ar-only">مستطيل بزوايا حادة يوضح بيانات/مستند ينتقل بين الأنشطة (مثل <code>:NewOrder</code>، <code>:Invoice</code>).</span><span class="en-only">Sharp rectangle showing data/document objects passed between activities (e.g., <code>:NewOrder</code>, <code>:Invoice</code>).</span></td>
+          </tr>
+          <tr>
+            <td><code>*</code> / <code>● ◉ ⊗</code></td>
+            <td><strong>Iteration &amp; Control Nodes</strong></td>
+            <td><span class="ar-only"><code>*</code> على السهم يعني تكرار (<bdi dir="ltr">for each line item</bdi>). <code>●</code> بداية، <code>◉</code> نهاية النشاط كله، <code>⊗</code> إنهاء مسار فرعي فقط (<bdi dir="ltr">Flow Final</bdi>).</span><span class="en-only"><code>*</code> = iteration. <code>●</code> initial, <code>◉</code> activity final, <code>⊗</code> flow final (ends one token only).</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Grand Comparison Matrix (Slide 22 & 25 + Rev S2-S3) -->
+      <h3 style="margin:18px 0 8px;">
+        <span class="ar-only">مصفوفة الاختبار الذهبية: متى نستخدم <bdi dir="ltr">Sequence</bdi> مقابل <bdi dir="ltr">State</bdi> مقابل <bdi dir="ltr">Activity</bdi>؟</span>
+        <span class="en-only">Exam Comparison Matrix: Sequence vs. State vs. Activity Diagrams</span>
+      </h3>
+      <table class="swiss-table">
+        <thead>
+          <tr>
+            <th><span class="ar-only">المخطط</span><span class="en-only">Diagram</span></th>
+            <th><span class="ar-only">نوع النظام / التركيز</span><span class="en-only">Best For (DO Use)</span></th>
+            <th><span class="ar-only">لا تستخدمه لـ (DON'T Use)</span><span class="en-only">DON'T Use For</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Sequence / Comm</strong></td>
+            <td><span class="ar-only">تعاون الكائنات وتبادل الرسائل عبر الزمن وبنية حوار الواجهة (<bdi dir="ltr">Interaction Systems</bdi>).</span><span class="en-only">How objects collaborate via messages over time &amp; UI dialog structure.</span></td>
+            <td><span class="ar-only">سير عمل متوازي معقد عبر أقسام متعددة.</span><span class="en-only">Heavy multi-department parallel workflows.</span></td>
+          </tr>
+          <tr>
+            <td><strong>State Machine</strong></td>
+            <td><span class="ar-only">دورة حياة <strong>كائن واحد</strong> وتفاعله مع أحداث خارجية (<bdi dir="ltr">Event-Driven Systems</bdi>).</span><span class="en-only">Lifetime of a <strong>single object</strong> reacting to external events.</span></td>
+            <td><span class="ar-only">تدفق عمل عام يربط عدة كلاسات بدون حالات واضحة.</span><span class="en-only">Workflow across many classes without rich object states.</span></td>
+          </tr>
+          <tr>
+            <td><strong>Activity</strong></td>
+            <td><span class="ar-only">تحليل <bdi dir="ltr">Use Cases</bdi>، سير عمل عبر عدة <bdi dir="ltr">Use Cases</bdi>، وتطبيقات متعددة الخيوط (<bdi dir="ltr">Multi-threaded / Transformational</bdi>).</span><span class="en-only">Analyzing use cases, cross-use-case workflows, and multi-threaded concurrency.</span></td>
+            <td><span class="ar-only"><strong>لا تستخدمه</strong> لرؤية كيف تتعاون الكائنات (استخدم <bdi dir="ltr">Sequence</bdi>) أو سلوك كائن واحد عبر حياته (استخدم <bdi dir="ltr">State</bdi>)!</span><span class="en-only"><strong>Do NOT use</strong> to see how objects collaborate or how one object behaves over its lifetime!</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <figure class="sub-card" style="margin:16px 0 0; padding:14px;">
+        <svg viewBox="0 0 820 262" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; display:block;" font-family="ui-monospace, monospace">
+          <defs>
+            <marker id="f3-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink)"/></marker>
+          </defs>
+          <!-- Left: Order Swimlanes (Canonical Order Swimlanes: Customer | Sales | Accounting | Warehouse) -->
+          <rect x="4" y="4" width="538" height="254" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="273" y="22" text-anchor="middle" fill="var(--cobalt)" font-size="10.8" font-weight="800">ORDER PROCESSING SWIMLANES &amp; FORK/JOIN (SLIDE 21)</text>
+          <rect x="14" y="30" width="128" height="220" fill="var(--bg-sheet)" stroke="var(--border)" stroke-dasharray="4 3"/>
+          <rect x="142" y="30" width="136" height="220" fill="var(--bg-card)" stroke="var(--border)" stroke-dasharray="4 3"/>
+          <rect x="278" y="30" width="132" height="220" fill="var(--bg-sheet)" stroke="var(--border)" stroke-dasharray="4 3"/>
+          <rect x="410" y="30" width="124" height="220" fill="var(--bg-card)" stroke="var(--border)" stroke-dasharray="4 3"/>
+          <text x="78" y="46" text-anchor="middle" fill="var(--cobalt)" font-size="9.8" font-weight="800">Customer</text>
+          <text x="210" y="46" text-anchor="middle" fill="var(--amber)" font-size="9.8" font-weight="800">Sales</text>
+          <text x="344" y="46" text-anchor="middle" fill="var(--vermilion)" font-size="9.8" font-weight="800">Accounting</text>
+          <text x="472" y="46" text-anchor="middle" fill="var(--emerald)" font-size="9.8" font-weight="800">Warehouse</text>
+          <!-- Start -> Place Order -> :NewOrder -> Verify Order -->
+          <circle cx="28" cy="68" r="5.5" fill="var(--ink)"/>
+          <line x1="34" y1="68" x2="46" y2="68" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#f3-arr)"/>
+          <rect x="48" y="56" width="84" height="24" rx="12" fill="var(--bg-card)" stroke="var(--cobalt)" stroke-width="1.6"/>
+          <text x="90" y="71" text-anchor="middle" fill="var(--ink)" font-size="8.6" font-weight="700">Place Order</text>
+          <line x1="90" y1="80" x2="90" y2="94" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#f3-arr)"/>
+          <rect x="48" y="96" width="84" height="20" rx="2" fill="var(--bg-inset)" stroke="var(--emerald)" stroke-width="1.4"/>
+          <text x="90" y="109" text-anchor="middle" fill="var(--emerald)" font-size="8.4" font-weight="700" text-decoration="underline">:NewOrder</text>
+          <path d="M 132 106 L 154 106 L 154 70 L 164 70" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#f3-arr)"/>
+          <rect x="166" y="56" width="90" height="24" rx="12" fill="var(--bg-sheet)" stroke="var(--amber)" stroke-width="1.6"/>
+          <text x="211" y="71" text-anchor="middle" fill="var(--ink)" font-size="8.6" font-weight="700">Verify Order</text>
+          <!-- Verify Order -> Decision Diamond -->
+          <line x1="211" y1="80" x2="211" y2="96" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#f3-arr)"/>
+          <polygon points="211,98 224,111 211,124 198,111" fill="var(--bg-sheet)" stroke="var(--amber)" stroke-width="1.8"/>
+          <!-- [reject] -> Show Msg -> Merge Diamond -->
+          <path d="M 198 111 L 156 111 L 156 152 L 130 152" fill="none" stroke="var(--vermilion)" stroke-width="1.5" marker-end="url(#f3-arr)"/>
+          <text x="176" y="106" text-anchor="middle" fill="var(--vermilion)" font-size="7.8" font-weight="700">[reject]</text>
+          <rect x="44" y="140" width="84" height="24" rx="12" fill="var(--bg-card)" stroke="var(--vermilion)" stroke-width="1.5"/>
+          <text x="86" y="155" text-anchor="middle" fill="var(--ink)" font-size="8.5" font-weight="700">Show Msg</text>
+          <path d="M 86 164 L 86 196 L 194 196" fill="none" stroke="var(--vermilion)" stroke-width="1.5" marker-end="url(#f3-arr)"/>
+          <!-- [ok] -> FORK bar (parallel split to Accounting AND Warehouse) -->
+          <line x1="211" y1="124" x2="211" y2="144" stroke="var(--emerald)" stroke-width="1.6" marker-end="url(#f3-arr)"/>
+          <text x="229" y="137" fill="var(--emerald)" font-size="7.8" font-weight="700">[ok]</text>
+          <rect x="174" y="146" width="96" height="6" rx="2" fill="var(--vermilion)"/>
+          <text x="174" y="142" fill="var(--vermilion)" font-size="7.4" font-weight="800">FORK</text>
+          <!-- Fork Branch 1 -> Accounting (:Invoice -> Process Pay) -->
+          <path d="M 232 152 L 232 166 L 292 166 L 292 104 L 302 104" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#f3-arr)"/>
+          <rect x="304" y="94" width="82" height="20" rx="2" fill="var(--bg-inset)" stroke="var(--emerald)" stroke-width="1.4"/>
+          <text x="345" y="107" text-anchor="middle" fill="var(--emerald)" font-size="8.4" font-weight="700" text-decoration="underline">:Invoice</text>
+          <line x1="345" y1="114" x2="345" y2="132" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#f3-arr)"/>
+          <rect x="298" y="134" width="94" height="24" rx="12" fill="var(--bg-card)" stroke="var(--vermilion)" stroke-width="1.5"/>
+          <text x="345" y="149" text-anchor="middle" fill="var(--ink)" font-size="8.5" font-weight="700">Process Pay</text>
+          <!-- Fork Branch 2 -> Warehouse (Pack & Ship) routed strictly right of Verify Order -->
+          <path d="M 264 146 L 264 76 L 472 76 L 472 126" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#f3-arr)"/>
+          <rect x="422" y="128" width="100" height="24" rx="12" fill="var(--bg-sheet)" stroke="var(--emerald)" stroke-width="1.6"/>
+          <text x="472" y="143" text-anchor="middle" fill="var(--ink)" font-size="8.5" font-weight="700">Pack &amp; Ship</text>
+          <!-- Both Parallel Branches -> JOIN bar (separate vertical lanes) -->
+          <line x1="345" y1="158" x2="345" y2="191" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#f3-arr)"/>
+          <path d="M 472 152 L 472 182 L 392 182 L 392 191" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#f3-arr)"/>
+          <rect x="316" y="193" width="96" height="6" rx="2" fill="var(--vermilion)"/>
+          <text x="418" y="209" fill="var(--vermilion)" font-size="7.6" font-weight="800">JOIN (waits all)</text>
+          <!-- JOIN -> Merge Diamond -> Close Order -> Activity Final -->
+          <line x1="316" y1="196" x2="224" y2="196" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#f3-arr)"/>
+          <polygon points="210,184 222,196 210,208 198,196" fill="var(--bg-sheet)" stroke="var(--amber)" stroke-width="1.6"/>
+          <line x1="210" y1="208" x2="210" y2="219" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#f3-arr)"/>
+          <rect x="164" y="221" width="92" height="22" rx="11" fill="var(--bg-sheet)" stroke="var(--cobalt)" stroke-width="1.6"/>
+          <text x="210" y="235" text-anchor="middle" fill="var(--ink)" font-size="8.5" font-weight="700">Close Order</text>
+          <line x1="164" y1="232" x2="96" y2="232" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#f3-arr)"/>
+          <circle cx="84" cy="232" r="8" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
+          <circle cx="84" cy="232" r="4.5" fill="var(--ink)"/>
+
+          <!-- Right: Activity Symbols Legend -->
+          <rect x="554" y="4" width="262" height="254" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="685" y="23" text-anchor="middle" fill="var(--amber)" font-size="10.8" font-weight="800">ACTIVITY SYMBOLS (S11 / S13)</text>
+          <rect x="572" y="38" width="76" height="24" rx="12" fill="var(--bg-sheet)" stroke="var(--cobalt)" stroke-width="1.6"/>
+          <text x="610" y="54" text-anchor="middle" fill="var(--ink)" font-size="9" font-weight="700">Action</text>
+          <text x="662" y="54" fill="var(--ink-muted)" font-size="9.5">Verb phrase</text>
+          <polygon points="610,74 628,89 610,104 592,89" fill="var(--bg-sheet)" stroke="var(--amber)" stroke-width="1.8"/>
+          <text x="662" y="93" fill="var(--ink-muted)" font-size="9.5">Branch / Merge ◇</text>
+          <rect x="572" y="122" width="76" height="6" rx="2" fill="var(--vermilion)"/>
+          <text x="662" y="129" fill="var(--ink-muted)" font-size="9.5">Fork / Join ━━━</text>
+          <rect x="572" y="148" width="76" height="22" rx="2" fill="var(--bg-sheet)" stroke="var(--emerald)" stroke-width="1.5"/>
+          <text x="610" y="163" text-anchor="middle" fill="var(--emerald)" font-size="8.8" font-weight="700" text-decoration="underline">obj:Class</text>
+          <text x="662" y="163" fill="var(--ink-muted)" font-size="9.5">Object Flow</text>
+          <circle cx="584" cy="202" r="7" fill="var(--ink)"/>
+          <circle cx="610" cy="202" r="9" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
+          <circle cx="610" cy="202" r="5" fill="var(--ink)"/>
+          <circle cx="638" cy="202" r="8" fill="none" stroke="var(--vermilion)" stroke-width="1.8"/>
+          <line x1="632" y1="196" x2="644" y2="208" stroke="var(--vermilion)" stroke-width="1.8"/>
+          <line x1="644" y1="196" x2="632" y2="208" stroke="var(--vermilion)" stroke-width="1.8"/>
+          <text x="662" y="206" fill="var(--ink-muted)" font-size="9.2">Init ● · End ◉ · Flow ⊗</text>
+        </svg>
+        <figcaption style="margin-top:8px; font-size:0.84rem; color:var(--ink-muted);">
+          <span class="ar-only">شكل مرجعي مطابق للسلايد 21: تقسيم المسؤوليات عبر 4 مسارات <code>Swimlanes</code> (<code>Customer | Sales | Accounting | Warehouse</code>)، مع تدفق الكائنات <code>:NewOrder</code> و <code>:Invoice</code>، والتفرع المتوازي <code>Fork/Join</code> ثم الدمج <code>Merge ◇</code> قبل <code>Close Order</code>.</span>
+          <span class="en-only">Slide 21 Reference: 4 Swimlanes (<code>Customer | Sales | Accounting | Warehouse</code>), Object Flows (<code>:NewOrder</code>, <code>:Invoice</code>), parallel <code>Fork/Join</code>, and <code>Merge ◇</code> before <code>Close Order</code>.</span>
+        </figcaption>
+      </figure>
+    </section>
+
+<!-- LIVING UML ACTIVITY BUILDER -->
+    <section class="sec-card" id="sec-uml-builder">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">LAB</span>
+          <h2>
+            <span class="ar-only">ارسم مخطط الأنشطة بيدك (<bdi dir="ltr">Build &amp; Connect Activity Studio</bdi>)</span>
+            <span class="en-only">Build &amp; Connect Activity Diagram Studio (Fork/Join Order)</span>
+          </h2>
+        </div>
+      </div>
+      <div id="uml-builder-ch03"></div>
+    </section>
+
+    <!-- SECTION 2: SIMULATOR 1 — CONCURRENT TOKEN-FLOW ACTIVITY & SWIMLANE SIMULATOR -->
+    <section class="sec-card" id="sec-token-sim">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">02</span>
+          <h2>
+            <span class="ar-only">محاكي 1 · محاكي تدفق التوكنات المتوازية ومسارات <bdi dir="ltr">Swimlanes</bdi></span>
+            <span class="en-only">Lab 1 · Concurrent Token-Flow Activity &amp; Swimlane Simulator</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="pretrain-card">
+        <div class="pretrain-title">
+          <span class="ar-only">⚡ بطاقة التهيئة السريعة (60 ثانية قبل التفاعل)</span>
+          <span class="en-only">⚡ 60-Second Pre-Training Card</span>
+        </div>
+        <p style="margin:0;" class="ar-only">
+          راقب الكرات المضيئة (<bdi dir="ltr">Tokens</bdi>): عند <strong><bdi dir="ltr">Fork (━━━)</bdi></strong> الكرة الواحدة <strong>تتضاعف لكرتين</strong> يمشون بنفس اللحظة بالتوازي! وعند <strong><bdi dir="ltr">Join (━━━)</bdi></strong> الكرة اللي توصل بدري <strong>تنتظر</strong> لين توصل الثانية عشان يندمجون ويكملون. أما عند <strong><bdi dir="ltr">Branch (◇)</bdi></strong> فالكرة تختار طريق واحد بس!
+        </p>
+        <p style="margin:0;" class="en-only">
+          Watch the glowing <strong>Tokens</strong>: at a <strong>Fork bar (━━━)</strong>, 1 token clones into 2 parallel tokens moving simultaneously! At a <strong>Join bar (━━━)</strong>, the first token WAITS until all parallel tokens arrive! At a <strong>Branch diamond (◇)</strong>, only 1 guarded path is taken.
+        </p>
+        <div class="legend-chips">
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--cobalt);"></span><span class="ar-only">مسار / نشاط نشط</span><span class="en-only">Active Activity</span></span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--amber);"></span><span class="ar-only">توكن متوازي متحرك</span><span class="en-only">Concurrent Token</span></span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--vermilion);"></span><span class="ar-only">شريط التزامن <bdi dir="ltr">Fork / Join</bdi></span><span class="en-only">Fork / Join Sync Bar</span></span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--emerald);"></span><span class="ar-only">تدفق كائن <bdi dir="ltr">Object Flow</bdi></span><span class="en-only">Object Flow</span></span>
+        </div>
+      </div>
+
+      <div class="sim-shell" id="sim-act-tokens">
+        <div class="sim-toolbar">
+          <div class="sim-btn-row">
+            <button type="button" class="btn btn-primary" id="act-mode-demo" aria-pressed="true"><span class="ar-only">ورّني أول</span><span class="en-only">Watch Demo</span></button>
+            <button type="button" class="btn" id="act-mode-diy" aria-pressed="false"><span class="ar-only">جرّب بيدك</span><span class="en-only">Run Yourself</span></button>
+          </div>
+          <div class="sim-btn-row">
+            <button type="button" class="btn btn-primary" data-act-wf="boxoffice"><span class="ar-only">شباك التذاكر (S14)</span><span class="en-only">Box Office (S14)</span></button>
+            <button type="button" class="btn" data-act-wf="order"><span class="ar-only">الطلبات والمستودع (S21)</span><span class="en-only">Order Swimlanes (S21)</span></button>
+            <button type="button" class="btn" data-act-wf="course"><span class="ar-only">تسجيل مقرر (S19)</span><span class="en-only">Course Reg (S19)</span></button>
+          </div>
+          <div class="sim-btn-row" id="act-demo-ctrls">
+            <button type="button" class="btn btn-primary" id="act-step-btn"><span class="ar-only">الخطوة التالية ←</span><span class="en-only">Next Step →</span></button>
+            <button type="button" class="btn" id="act-play-btn"><span class="ar-only">▶ تشغيل</span><span class="en-only">▶ Play</span></button>
+            <button type="button" class="btn" id="act-reset-btn"><span class="ar-only">إعادة</span><span class="en-only">Reset</span></button>
+          </div>
+          <div class="sim-btn-row">
+            <button type="button" class="btn" id="act-rand-btn">🎲 <span class="ar-only">تحدي عشوائي</span><span class="en-only">Random Drill</span></button>
+          </div>
+        </div>
+        <div class="ux-guide-strip" id="act-ux-banner"></div>
+        <div class="sim-stage">
+          <svg id="act-svg" class="uml-canvas" viewBox="0 0 720 350" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="diy-choice-bar" id="act-diy-bar" hidden></div>
+        </div>
+        <div class="sim-log" id="act-log"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SIMULATOR 2 — DIY FORK-VS-BRANCH & SWIMLANE PARTITIONER -->
+    <section class="sec-card" id="sec-partition-sim">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">03</span>
+          <h2>
+            <span class="ar-only">محاكي 2 · ورقة التمييز بين <bdi dir="ltr">Fork / Branch</bdi> وتوزيع <bdi dir="ltr">Swimlanes</bdi></span>
+            <span class="en-only">Lab 2 · DIY Fork-vs-Branch &amp; Swimlane Partitioner Worksheet</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="sim-shell" id="sim-act-partition">
+        <div class="sim-toolbar">
+          <div class="sim-btn-row">
+            <button type="button" class="btn btn-primary" id="prt-mode-demo" aria-pressed="true"><span class="ar-only">ورّني أول</span><span class="en-only">Watch Demo</span></button>
+            <button type="button" class="btn" id="prt-mode-diy" aria-pressed="false"><span class="ar-only">جرّب بيدك</span><span class="en-only">Run Yourself</span></button>
+            <button type="button" class="btn" id="prt-rand-btn">🎲 <span class="ar-only">مسائل عشوائية</span><span class="en-only">Shuffle Scenarios</span></button>
+          </div>
+          <div class="sim-btn-row" id="prt-diy-ctrls" hidden>
+            <button type="button" class="btn btn-primary" id="prt-check-btn"><span class="ar-only">تحقق من الحل</span><span class="en-only">Check Answers</span></button>
+            <button type="button" class="btn" id="prt-reveal-btn"><span class="ar-only">اكشف الورقة</span><span class="en-only">Reveal Sheet</span></button>
+          </div>
+        </div>
+        <div class="sim-stage">
+          <div class="exam-paper" id="prt-paper"></div>
+        </div>
+        <div class="sim-log" id="prt-log"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: SINGLE-SLIDE TRAPS (#sec-traps) -->
+    <section class="sec-card" id="sec-traps">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num is-trap">04</span>
+          <h2>
+            <span class="ar-only">فخاخ الشريحة الواحدة وحواشي السلايدات (<bdi dir="ltr">#sec-traps</bdi>)</span>
+            <span class="en-only">Single-Slide Traps &amp; Slide Footnotes</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 1 · المعين (<bdi dir="ltr">Merge ◇</bdi>) مقابل شريط الالتقاء (<bdi dir="ltr">Join ━━━</bdi>):</span><span class="en-only">Trap 1 · Merge Diamond (◇) vs. Join Bar (━━━):</span></strong>
+        <span class="ar-only">الـ <strong>Merge</strong> يجمع مسارات بديلة جاية من Branch وما ينتظر إلا المسار اللي اشتغل. أما الـ <strong>Join</strong> فيجمع مسارات متوازية جاية من Fork ولازم <strong>ينتظرها كلها تخلص</strong> قبل ما يطلع! ودايما الـ Merge يجي بعد الـ Branch، والـ Join يجي بعد الـ Fork (شريحة المراجعة 6).</span>
+        <span class="en-only"><strong>Merge</strong> reunites conditional branches without waiting; <strong>Join</strong> synchronizes parallel Fork threads and MUST wait for ALL of them to finish (Revision Slide 6).</span>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 2 · متى ممنوع تستخدم <bdi dir="ltr">Activity Diagram</bdi>؟ (الشريحة 22):</span><span class="en-only">Trap 2 · When NOT to Use Activity Diagrams (Slide 22):</span></strong>
+        <span class="ar-only">لا تستخدم <bdi dir="ltr">Activity Diagram</bdi> عشان تشوف <strong>كيف تتعاون الكائنات</strong> (هذا شغل <bdi dir="ltr">Sequence</bdi>) ولا عشان تشوف <strong>كيف يتصرف كائن واحد عبر حياته</strong> (هذا شغل <bdi dir="ltr">State</bdi>)!</span>
+        <span class="en-only">Do NOT use Activity Diagrams to see how objects collaborate (use Sequence) or how a single object behaves over its lifetime (use State)!</span>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 3 · نهاية النشاط (<bdi dir="ltr">Activity Final ◉</bdi>) مقابل نهاية المسار (<bdi dir="ltr">Flow Final ⊗</bdi>):</span><span class="en-only">Trap 3 · Activity Final (◉) vs. Flow Final (⊗):</span></strong>
+        <span class="ar-only">الدائرة <code>◉</code> توقف <strong>المخطط كامل</strong> بكل خيوطه المتوازية فورا؛ أما الدائرة اللي فيها <code>X</code> (<bdi dir="ltr">⊗ Flow Final</bdi>) فتنهي <strong>مسار واحد فقط</strong> بدون ما توقف باقي المسارات الشغالة!</span>
+        <span class="en-only"><code>◉</code> terminates the <strong>entire activity</strong> immediately; <code>⊗</code> (Flow Final) terminates only that single token/flow without halting sibling threads!</span>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 4 · استلام الطلبات والإمدادات (<bdi dir="ltr">Receiving Order &amp; Supply — Slides 16–20</bdi>):</span><span class="en-only">Trap 4 · Receiving Order &amp; Supply Swimlanes (Slides 16–20):</span></strong>
+        <span class="ar-only">في المثال المدمج (شريحة 20)، الأنشطة تتوزع على 3 مسارات (<bdi dir="ltr">Swimlanes</bdi>): <strong>Finance</strong> (تفويض الدفع <code>Authorise Payment</code>)، <strong>Order Processing</strong> (استلام الطلب، إلغاء الطلب، إرسال الطلب <code>Dispatch Order</code>)، و <strong>Stock Manager</strong> (فحص الصنف، إعادة الطلب، استلام الإمداد، وتخصيص البضاعة للطلبات).</span>
+        <span class="en-only">In the Combined Order/Supply diagram (Slide 20), responsibilities split into 3 Swimlanes: <strong>Finance</strong> (Authorise Payment), <strong>Order Processing</strong> (Receive/Cancel/Dispatch Order), and <strong>Stock Manager</strong> (Check line item, Reorder, Receive Supply, Assign goods).</span>
+      </div>
+
+      <div class="self-explain">
+        <p style="margin:0 0 8px; font-weight:800;">
+          <span class="ar-only">🤔 سؤال «ليش؟» (اختبر فهمك العميق):</span>
+          <span class="en-only">🤔 Self-Explanation "Why?" Prompt:</span>
+        </p>
+        <p style="margin:0 0 10px;">
+          <span class="ar-only">وش اللي يخرب في نظام شباك التذاكر (الشريحة 14) لو حطينا <strong>Merge (◇)</strong> بدل <strong>Join (━━━)</strong> قبل نشاط <code>Mail Package</code>؟</span>
+          <span class="en-only">What breaks in Box Office Order Processing (Slide 14) if we accidentally use a Merge diamond (◇) instead of a Join bar (━━━) before <code>Mail Package</code>?</span>
+        </p>
+        <button type="button" class="btn" data-reveal-target="ch03-why-ans">
+          <span class="ar-only">اعرض الإجابة المنطقية</span>
+          <span class="en-only">Reveal Derivation</span>
+        </button>
+        <div class="self-explain-ans" id="ch03-why-ans" hidden>
+          <span class="ar-only">لو حطينا <bdi dir="ltr">Merge</bdi> بدل <bdi dir="ltr">Join</bdi>، أول مسار يخلص (مثلا تخصيص المقاعد قبل ما ينخصم المبلغ من البطاقة!) راح يشغل <code>Mail Package</code> لحاله ويشحن التذاكر مجانا، وبعدين لما يخلص مسار الدفع راح يشغل <code>Mail Package</code> <strong>مرة ثانية</strong>! الـ <bdi dir="ltr">Join</bdi> يمنع هالكارثة لأنه يجبر المسارين ينتظرون بعض.</span>
+          <span class="en-only">A Merge does NOT wait — whichever thread finishes first (e.g., Assign Seats before Credit Card Charge completes!) would trigger <code>Mail Package</code> prematurely, and then the second thread would trigger <code>Mail Package</code> a SECOND time! Join enforces synchronization so both must finish once.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: FLASHCARDS & MCQS -->
+    <section class="sec-card" id="sec-practice">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">04</span>
+          <h2>
+            <span class="ar-only">بطاقات المراجعة وأسئلة الاختبار</span>
+            <span class="en-only">Flashcards &amp; Instant-Graded Practice MCQs</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="flashcard-grid" style="margin-bottom:20px;">
+        <div class="flashcard">
+          <div><strong><span class="ar-only">وش الفرق الأساسي بين State و Activity؟</span><span class="en-only">Main difference: State vs. Activity?</span></strong></div>
+          <div class="fc-back"><span class="ar-only"><code>State</code> يركز على كائن واحد وأحداث خارجية؛ <code>Activity</code> يركز على سير عمل عدة كلاسات وانتقالات داخلية باكمال العمل.</span><span class="en-only">State models 1 object's external events; Activity models multi-class workflows with internal completion transitions.</span></div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+        <div class="flashcard">
+          <div><strong><span class="ar-only">وش فايدة مسارات <bdi dir="ltr">Swimlanes</bdi>؟</span><span class="en-only">What is the purpose of Swimlanes?</span></strong></div>
+          <div class="fc-back"><span class="ar-only">تقسيم الأنشطة إلى مناطق عمودية توضح <strong>مين المسؤول</strong> (أي قسم أو كلاس) عن تنفيذ كل نشاط.</span><span class="en-only">Vertical partitions explicitly showing which class, actor, or department owns each activity.</span></div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+        <div class="flashcard">
+          <div><strong><span class="ar-only">وش يعني رمز النجمة <code>*</code> على سهم في مخطط الأنشطة؟</span><span class="en-only">What does <code>*</code> on an Activity trigger mean?</span></strong></div>
+          <div class="fc-back"><span class="ar-only">يدل على <strong>التكرار (<bdi dir="ltr">Iteration</bdi>)</strong> مثل <code>* for each line item on order</code>.</span><span class="en-only">Denotes <strong>iteration</strong> (e.g., <code>* for each line item on order</code>).</span></div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+        <div class="flashcard">
+          <div><strong><span class="ar-only">كيف ينكتب النص داخل صندوق النشاط (<bdi dir="ltr">Activity</bdi>)؟</span><span class="en-only">How should an Activity box be phrased?</span></strong></div>
+          <div class="fc-back"><span class="ar-only">جملة فعلية بصيغة المضارع (<bdi dir="ltr">Verb phrase in present tense</bdi>) مثل <code>Pack Items</code> أو <code>Verify Order</code>.</span><span class="en-only">A verb phrase in present tense (e.g., <code>Pack Items</code>, <code>Verify Order</code>).</span></div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">1) أي رمز نستخدمه لما نبغى نشاطين يشتغلون <strong>بنفس الوقت بالتوازي</strong> بدون ترتيب محدد؟</span><span class="en-only">1) Which symbol splits control flow into activities executing concurrently with no fixed order?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">معين القرار (<bdi dir="ltr">Decision Diamond ◇</bdi>)</span><span class="en-only">Decision Diamond (◇)</span></button>
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">شريط التزامن (<bdi dir="ltr">Fork Synchronization Bar ━━━</bdi>)</span><span class="en-only">Fork Synchronization Bar (━━━)</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">مستطيل تدفق الكائن (<bdi dir="ltr">Object Flow</bdi>)</span><span class="en-only">Object Flow Rectangle</span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">صح! الـ Fork Bar يطلق مسارات متوازية، والـ Join Bar يرجع يجمعها وينتظرها كلها تخلص.</span><span class="en-only">Correct! A Fork synchronization bar initiates concurrent threads; a Join bar synchronizes them.</span></div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">2) أي جملة من التالية <strong>خطأ</strong> بخصوص استخدام <bdi dir="ltr">Activity Diagrams</bdi>؟</span><span class="en-only">2) Which statement is FALSE regarding when to use Activity Diagrams?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ممتازة لتحليل <bdi dir="ltr">Use Cases</bdi> وسير العمل عبر عدة <bdi dir="ltr">Use Cases</bdi></span><span class="en-only">Great for analyzing Use Cases and cross-Use-Case workflows</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ممتازة للتطبيقات متعددة الخيوط (<bdi dir="ltr">Multi-threaded</bdi>)</span><span class="en-only">Great for multi-threaded concurrent applications</span></button>
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">هي الأفضل عشان تشوف كيف تتعاون الكائنات أو دورة حياة كائن واحد</span><span class="en-only">Best choice to see how objects collaborate or a single object's lifetime</span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">ممتاز! شريحة 22 تنص صراحة: لا تستخدم <bdi dir="ltr">Activity</bdi> لتعاون الكائنات (<bdi dir="ltr">Sequence</bdi>) ولا لحياة كائن واحد (<bdi dir="ltr">State</bdi>).</span><span class="en-only">Spot on! Slide 22 explicitly warns NOT to use Activity Diagrams for object collaboration or single-object lifetimes.</span></div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">3) في مخطط الطلبات بمسارات <bdi dir="ltr">Swimlanes</bdi> (الشريحة 21)، أي قسم مسؤول عن <code>Pack Items</code> و <code>Ship Order</code>؟</span><span class="en-only">3) In the Order Swimlane diagram (Slide 21), which swimlane owns <code>Pack Items</code> and <code>Ship Order</code>?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="0">Sales</button>
+          <button type="button" class="mcq-opt" data-correct="1">Warehouse</button>
+          <button type="button" class="mcq-opt" data-correct="0">Accounting</button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">صح! قسم <code>Warehouse</code> يتولى تجهيز وشحن البضاعة بالتوازي مع <code>Accounting</code> اللي يرسل الفاتورة ويعالج الدفع.</span><span class="en-only">Correct! <code>Warehouse</code> handles <code>Pack Items</code> and <code>Ship Order</code> concurrently with <code>Accounting</code> billing.</span></div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">4) في مخطط الأنشطة، إذا وصلت كرة توكن واحدة إلى <code>Join Bar</code> وعنده مدخلين، وش يصير؟</span><span class="en-only">4) In an Activity Diagram, when 1 of 2 incoming parallel tokens reaches a <code>Join Bar</code>, what happens?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">تنتظر عند الشريط لين يوصل التوكن الثاني ثم يكملون كتوكن واحد</span><span class="en-only">It waits at the bar until the second token arrives, then proceeds as one</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">تعدي على طول بدون ما تنتظر الثاني</span><span class="en-only">It passes through immediately without waiting</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">تلغي المخطط كله</span><span class="en-only">It cancels the entire activity</span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">كفو! هذي بالضبط وظيفة الـ <bdi dir="ltr">Join</bdi> (التزامن): لازم تكتمل كل المسارات المتوازية قبل المتابعة.</span><span class="en-only">Correct! Synchronization at a Join bar requires ALL incoming concurrent threads to complete before continuing.</span></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:18px;">
+        <button type="button" class="btn" data-mark-mastered="ch03">
+          ✓ <span class="ar-only">علّم الفصل 03 كمتقن (100%)</span><span class="en-only">Mark Chapter 03 Mastered (100%)</span>
+        </button>
+        <a class="btn btn-primary" href="ch04-design-patterns-grasp.html">
+          <span class="ar-only">التالي: الفصل 04 · أنماط GRASP و GoF ←</span>
+          <span class="en-only">Next: Ch 04 · GRASP &amp; GoF Patterns →</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>CPCS 351 · Chapter 06 · Activity Modeling &amp; Swimlanes</span>
+      <span>100% Offline · Mondrian Studio Workbench</span>
+    </footer>
+  </main>
+
+  <script src="../se-ui.js"></script>
+  <script src="../se-uml-studio.js"></script>
+  <script src="sim-ch03.js"></script>
+</body>
+</html>

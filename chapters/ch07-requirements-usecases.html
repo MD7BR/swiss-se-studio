@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar" data-battle="0" data-theme="studio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPCS 351 · 02 — استنباط المتطلبات ومخططات حالات الاستخدام</title>
+  <link rel="stylesheet" href="../se-swiss.css" />
+</head>
+<body data-chapter="ch07">
+
+  <!-- Persistent Swiss Topbar -->
+  <header class="topbar">
+    <a class="topbar-brand" href="../index.html">
+      <span class="swiss-mark">SE 351</span>
+      <span class="topbar-title">
+        <span class="ar-only">الفصل 02 · المتطلبات وحالات الاستخدام (<bdi dir="ltr">Use Cases</bdi>)</span>
+        <span class="en-only">Ch 02 · Requirements &amp; Use Cases</span>
+      </span>
+    </a>
+
+    <div class="topbar-controls">
+      <div class="seg-group" role="group" aria-label="Language">
+        <button type="button" class="seg-btn" data-mode="ar" aria-pressed="true">عربي</button>
+        <button type="button" class="seg-btn" data-mode="en" aria-pressed="false">English</button>
+      </div>
+      <button type="button" class="icon-btn quick-toggle-btn" data-quick-toggle aria-pressed="false" title="الزبدة / Quick Mode (Z)">
+        <span class="ar-only">⚡ الزبدة</span><span class="en-only">⚡ Quick</span>
+      </button>
+      <button type="button" class="icon-btn" data-open-cheat aria-label="Open SE Cheat Sheet">
+        <span class="ar-only">📐 القوانين</span>
+        <span class="en-only">📐 Sheet</span>
+      </button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <!-- Chronological Chapter Rail (01 → 08 + Exam) -->
+  <nav class="chapter-rail" aria-label="Course chapters">
+    <a class="rail-link" href="../index.html"><span class="ar-only">← فهرس المادة</span><span class="en-only">← Index</span></a>
+    <a class="rail-link" href="ch06-foundations-process-quality.html">01 · <span class="ar-only">الأساسيات والنماذج</span><span class="en-only">Foundations &amp; Process</span></a>
+    <a class="rail-link is-active" href="ch07-requirements-usecases.html">02 · <span class="ar-only">المتطلبات و <bdi dir="ltr">Use Cases</bdi></span><span class="en-only">Req &amp; Use Cases</span></a>
+    <a class="rail-link" href="ch08-architecture-principles-domain.html">03 · <span class="ar-only">المعمارية و <bdi dir="ltr">Class UML</bdi></span><span class="en-only">Arch &amp; Domain UML</span></a>
+    <a class="rail-link" href="ch01-object-interaction.html">04 · <bdi dir="ltr">Sequence &amp; Comm ★</bdi></a>
+    <a class="rail-link" href="ch02-object-state-modeling.html">05 · <bdi dir="ltr">State Machines ★</bdi></a>
+    <a class="rail-link" href="ch03-activity-modeling.html">06 · <bdi dir="ltr">Activity &amp; Swimlanes ★</bdi></a>
+    <a class="rail-link" href="ch04-design-patterns-grasp.html">07 · <bdi dir="ltr">GRASP &amp; Patterns ★</bdi></a>
+    <a class="rail-link" href="ch05-software-testing.html">08 · <bdi dir="ltr">Testing &amp; Black-Box ★</bdi></a>
+    <a class="rail-link" href="ch09-security-privacy.html"><span class="ar-only">09 · الأمن والخصوصية ★</span><span class="en-only">09 · Security &amp; Privacy ★</span></a>
+    <a class="rail-link is-exam" href="exam-simulator.html"><span class="ar-only">محاكي الاختبار</span><span class="en-only">Exam Sim</span></a>
+  </nav>
+
+  <main class="swiss-wrap">
+
+    <div class="battle-banner" role="status">
+      <span>⚡ وضع الزبدة شغال — قواعد FR/NFR، اختبار الـ 4 شروط، واتجاه أسهم include/extend مع المحاكي. اضغط <kbd>Z</kbd> للرجوع.</span>
+    </div>
+
+    <!-- Hero Title Block -->
+    <section class="sheet-hero">
+      <div class="hero-meta-bar">
+        <span>CPCS 351 · CHAPTER 02 · TOPICS 5–6 SYNTHESIS</span>
+        <span class="hero-badge is-emerald">110 SLIDES COVERED · COMPREHENSIVE FINAL</span>
+      </div>
+      <div class="hero-body">
+        <div class="sheet-code-box">
+          <span>CH</span>
+          <strong>02</strong>
+        </div>
+        <div>
+          <h1>
+            <span class="ar-only">استنباط المتطلبات (<bdi dir="ltr">FR / NFR</bdi>) ومخططات حالات الاستخدام (<bdi dir="ltr">UML Use Cases</bdi>)</span>
+            <span class="en-only">Software Requirements Elicitation &amp; UML Use Case Modeling</span>
+          </h1>
+          <p class="hero-lead prose-long">
+            <span class="ar-only">
+              أصعب جزء في بناء أي برنامج هو تحديد "وش بالضبط نبني". هنا نضبط الفرق بين المتطلبات الوظيفية وغير الوظيفية، كيف تشتق حالات الاستخدام وتتأكد منها باختبار الشروط الأربعة، وتتقن أشهر فخ في الاختبارات: اتجاه سهم <bdi dir="ltr">&lt;&lt;include&gt;&gt;</bdi> مقابل <bdi dir="ltr">&lt;&lt;extend&gt;&gt;</bdi>.
+            </span>
+            <span class="en-only">
+              The hardest single part of software engineering is deciding precisely what to build. Master Functional vs Non-Functional Requirements, the 4-test Use Case verification rule, Actors, Generalization, and the #1 exam trap: &lt;&lt;include&gt;&gt; vs &lt;&lt;extend&gt;&gt; arrow directions.
+            </span>
+          </p>
+        </div>
+      </div>
+      <div class="hero-specs">
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">الموضوع 5</span><span class="en-only">Topic 5</span></div>
+          <div class="spec-val"><bdi dir="ltr">Req Elicitation</bdi> (54)</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">الموضوع 6</span><span class="en-only">Topic 6</span></div>
+          <div class="spec-val"><bdi dir="ltr">Use Cases</bdi> (53+3)</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">نسبة مشاكل المتطلبات</span><span class="en-only">Req Failure Share</span></div>
+          <div class="spec-val">37% (Standish)</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">المحاكي التفاعلي</span><span class="en-only">Interactive Tool</span></div>
+          <div class="spec-val"><bdi dir="ltr">FR/NFR + SVG Arrows</bdi></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 1: REQUIREMENTS ELICITATION (FR vs NFR)
+         ================================================================ -->
+    <!-- Zero-to-One First-Time Learner Guide (Rule 30 — Hidden in Quick Mode) -->
+    <aside class="first-time-guide" aria-label="First-time learner guide">
+      <div class="first-time-guide-head">
+        <h3 class="first-time-guide-title">
+          <span class="ar-only">🧭 أول مرة تقرأ استنباط المتطلبات وحالات الاستخدام (Use Cases)؟ اقرأ هذا أول!</span>
+          <span class="en-only">🧭 First time studying Requirements & Use Cases? Read this first!</span>
+        </h3>
+        <span class="first-time-guide-badge"><span class="ar-only">دليل البداية</span><span class="en-only">Start Here</span></span>
+      </div>
+      <p><span class="ar-only"><strong>قبل ما تكتب سطر كود:</strong> تخيل تبني مطعم بدون ما تعرف هل الزبون يبي بروستد ولا سوشي! هذا دور المتطلبات: <strong>وظيفية (<bdi dir="ltr">FR</bdi>)</strong> = <em>وش يسوي النظام</em> بصيغة <code>The &lt;System&gt; shall ...</code>، و<strong>غير وظيفية (<bdi dir="ltr">NFR</bdi>)</strong> = <em>بأي جودة/سرعة/أمان</em> ولازم تنقاس بالأرقام. وبعدين نرسم <strong>حالات الاستخدام (<bdi dir="ltr">Use Cases</bdi>)</strong>: الممثل برا الصندوق، الحالات البيضاوية جوا، وسهم <code>«include»</code> يروح للمهمة الإجبارية بينما <code>«extend»</code> يرجع من الإضافة الاختيارية للأساسية!</span><span class="en-only"><strong>Before writing code:</strong> Imagine building a restaurant without knowing if it serves burgers or sushi. Requirements define <strong>FR</strong> (<em>what</em> the system does, written as <code>The &lt;System&gt; shall ...</code>) and measurable <strong>NFR</strong> (<em>how well</em> it works: metric + threshold + load). Then draw <strong>Use Cases</strong>: Actors outside the boundary, ovals inside, <code>«include»</code> → mandatory, <code>«extend»</code> → base!</span></p>
+      <div class="rule30-strip">
+        <span class="pill-priority">📌 <span class="ar-only">صيغة سؤال السيناريو مضمونة بالاختبار</span><span class="en-only">Guaranteed Exam Scenario Format</span></span>
+      </div>
+    </aside>
+
+
+    <section class="sec-card" id="sec-req">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">01</span>
+          <h2>
+            <span class="ar-only">استنباط المتطلبات: الوظيفية (<bdi dir="ltr">FR</bdi>) مقابل غير الوظيفية (<bdi dir="ltr">NFR</bdi>)</span>
+            <span class="en-only">Requirements Elicitation: Functional (FR) vs Non-Functional (NFR)</span>
+          </h2>
+        </div>
+      </div>
+
+      <p class="prose-long">
+        <span class="ar-only">
+          مستند المتطلبات (<bdi dir="ltr">Requirements Specification</bdi>) يعتبر جزءا من <strong>العقد القانوني</strong> بين المطور والعميل؛ وتشير دراسة <bdi dir="ltr">Standish Group</bdi> إلى أن <strong>37%</strong> من مشاكل مشاريع البرمجيات سببها المتطلبات! والتحدي الأكبر هو "حاجز التواصل": المبرمج ما يعرف مجال العمل، والعميل ما يعرف وش يقدر السوفتوير يسويه.
+        </span>
+        <span class="en-only">
+          The Requirements Specification is part of the legal contract; 37% of software problems trace back to requirements (Standish Group). Elicitation is a "wicked problem" plagued by a communication barrier: analysts lack domain knowledge while customers do not know what software can do.
+        </span>
+      </p>
+
+      <div class="grid-2">
+        <div class="sub-card">
+          <h3><span class="ar-only">المتطلبات الوظيفية (<span class="term-tip" data-tip-ar="تصف وش يجب أن يفعل النظام من عمليات ومعالجة بيانات" data-tip-en="Information processing capabilities the system must deliver"><bdi dir="ltr">FR</bdi></span>)</span><span class="en-only">Functional Requirements (FR)</span></h3>
+          <ul>
+            <li><span class="ar-only">تحدد <strong>وش يفعل النظام</strong> (قدرات معالجة المعلومات).</span><span class="en-only">Statements of information-processing capabilities the system must possess.</span></li>
+            <li><span class="ar-only"><strong>مثال تأجير سيارات:</strong> "يجب أن يسمح النظام للعميل بالبحث عن السيارات المتاحة حسب النوع والموديل والتاريخ والسعر."</span><span class="en-only"><strong>Example:</strong> "The system must allow a customer to search available rental cars by make, model, date, and price."</span></li>
+            <li><span class="ar-only">نستخرج منها حالات الاستخدام (<bdi dir="ltr">Use Cases</bdi>) بالبحث عن عبارات "فعل + اسم".</span><span class="en-only">Source of Use Cases via domain-specific verb-noun phrases.</span></li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h3><span class="ar-only">المتطلبات غير الوظيفية (<span class="term-tip" data-tip-ar="القيود والجودة: الأداء، الأمان، السلامة، الواجهة، والمنصة" data-tip-en="Quality & constraints: Performance, Quality, Safety, Security, Interface"><bdi dir="ltr">NFR</bdi></span>)</span><span class="en-only">Non-Functional Requirements (NFR)</span></h3>
+          <ul>
+            <li><span class="ar-only">تحدد <strong>بأي جودة أو قيود</strong> يعمل النظام، وتشمل 5 فئات: <strong>الأداء (<bdi dir="ltr">Performance</bdi>)، الجودة (<bdi dir="ltr">Quality</bdi>)، السلامة (<bdi dir="ltr">Safety</bdi>)، الأمان (<bdi dir="ltr">Security</bdi>)، والواجهات (<bdi dir="ltr">Interface</bdi>)</strong>.</span><span class="en-only">5 categories: Performance, Quality, Safety, Security, and Interface requirements.</span></li>
+            <li><span class="ar-only"><strong>مثال أداء (<bdi dir="ltr">Workload &amp; Response Time</bdi>):</strong> "يتحمل 10,000 استعلام متزامن وزمن الاستجابة لا يتجاوز 3 ثواني."</span><span class="en-only"><strong>Performance Example:</strong> "Handle 10,000 concurrent inquiries with response time ≤ 3 seconds."</span></li>
+            <li><span class="ar-only"><strong>مثال أمان ومنصة:</strong> حماية خصوصية المستخدمين والعمل على عدة منصات (<bdi dir="ltr">Platform Independence</bdi>).</span><span class="en-only"><strong>Security / Portability Example:</strong> Protect user privacy and remain platform-independent.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sub-card" style="margin-top:14px;">
+        <h3><span class="ar-only">مرحلة التخطيط ومراجعة المتطلبات</span><span class="en-only">Planning Phase &amp; Requirements Reviews</span></h3>
+        <ul>
+          <li><span class="ar-only"><strong>أنشطة التخطيط الثلاثة:</strong> (1) استنباط المتطلبات، (2) اشتقاق حالات الاستخدام، (3) إعداد خطة تطوير تكرارية.</span><span class="en-only"><strong>3 Planning Activities:</strong> Requirements elicitation, deriving use cases, iterative development plan.</span></li>
+          <li><span class="ar-only"><strong>أنواع مراجعة المتطلبات:</strong> مراجعة تقنية داخلية (<bdi dir="ltr">Technical Review</bdi> من الفريق التقني) ومراجعة خبراء المجال (<bdi dir="ltr">Expert Review</bdi>) + دراسة الجدوى (<bdi dir="ltr">Feasibility Study</bdi>).</span><span class="en-only"><strong>Reviews:</strong> Technical Review (internal team), Expert Review (domain experts), plus Feasibility Study.</span></li>
+        </ul>
+      </div>
+
+      <!-- LECTURE 3 HIGH-YIELD: EcoPark Scenario Extraction Method -->
+      <div class="sub-card" style="margin-top:14px; border-inline-start:4px solid var(--emerald);">
+        <div class="rule30-strip" style="margin-top:0; margin-bottom:8px;">
+          <span class="pill-priority">📌 <span class="ar-only">الطريقة العملية لاستخراج FR و NFR من السيناريو (مثال EcoPark)</span><span class="en-only">Practical Scenario Extraction Method (EcoPark Example)</span></span>
+        </div>
+        <h3><span class="ar-only">كيف تحول فقرة سيناريو بالاختبار إلى <bdi dir="ltr">FR</bdi> و <bdi dir="ltr">NFR</bdi> مضمونة الدرجة؟</span><span class="en-only">How to Turn an Exam Scenario Paragraph into Full-Mark FRs &amp; NFRs</span></h3>
+        <ul>
+          <li><span class="ar-only"><strong>قاعدة الإعراب لاستخراج الـ <bdi dir="ltr">FR</bdi>:</strong> ابحث داخل النص عن <strong>فاعل (<bdi dir="ltr">Actor</bdi>) + فعل (<bdi dir="ltr">Action</bdi>) + مفعول به (<bdi dir="ltr">Object</bdi>)</strong> ثم اكتبها بصيغة إلزامية: <code>The &lt;System&gt; shall &lt;verb&gt; ...</code> (مثال <bdi dir="ltr">EcoPark</bdi>: <code>The system shall allow visitors to book time-slot passes online.</code>).</span><span class="en-only"><strong>FR Syntax Rule:</strong> Spot <strong>Actor + Action + Object</strong> in the scenario, then write strictly: <code>The &lt;System&gt; shall &lt;verb&gt; ...</code>.</span></li>
+          <li><span class="ar-only"><strong>سلم التحويل:</strong> مشكلة (<bdi dir="ltr">Problem</bdi>: «الزحمة تضايق الزوار») ← أمنية (<bdi dir="ltr">Wish</bdi>: «نبي حجز سريع») ← متطلب رسمي (<bdi dir="ltr">Formal Requirement</bdi> بقيمة قابلة للقياس!).</span><span class="en-only"><strong>Problem → Wish → Formal Requirement:</strong> Never submit vague wishes as formal requirements!</span></li>
+          <li><span class="ar-only"><strong>شرط قياس الـ <bdi dir="ltr">NFR</bdi> (مقياس + عتبة + حمل عمل):</strong> «النظام يكون سريع» تاخذ صفر! اكتب: <code>The system shall process ≥95% of bookings within 2 seconds under normal peak load.</code></span><span class="en-only"><strong>Measurable NFR = Metric + Threshold + Workload:</strong> «Be fast» gets 0 marks. Write: <code>≥95% within 2s under normal load</code>.</span></li>
+          <li><span class="ar-only"><strong>انجراف النطاق (<bdi dir="ltr">Scope Creep</bdi>):</strong> مو بس إضافة ميزات بدون تحكم — يشمل كمان <strong>الحذف المفاجئ لمتطلبات</strong> بنص المشروع بدون تعديل الجدول والميزانية!</span><span class="en-only"><strong>Scope Creep (Both Directions!):</strong> Uncontrolled addition AND sudden removal of requirements mid-project.</span></li>
+          <li><span class="ar-only"><strong>القيود = متطلبات (<bdi dir="ltr">Constraints are Requirements</bdi>):</strong> مثل الفوترة الإلكترونية (<bdi dir="ltr">ZATCA</bdi>)، أو الجدوى التشغيلية (هل شاشة اللمس تشتغل بقفازات العمليات الجراحية؟).</span><span class="en-only"><strong>Constraints ARE Requirements:</strong> E.g., ZATCA e-invoicing law, or operational feasibility (touchscreens usable with surgical gloves).</span></li>
+          <li><span class="ar-only"><strong>أفضل أسلوب استنباط بالواقع:</strong> <strong>الملاحظة الميدانية (<bdi dir="ltr">Observation</bdi>)</strong> لأن الناس أغلب الوقت ينسون يذكرون خطوات روتينية وقت المقابلات.</span><span class="en-only"><strong>Top Elicitation Technique:</strong> <strong>Observation</strong> — catches tacit daily steps users forget to mention in interviews.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 2: UML USE CASE MODELING
+         ================================================================ -->
+    <section class="sec-card" id="sec-usecases">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">02</span>
+          <h2>
+            <span class="ar-only">مخططات حالات الاستخدام (<bdi dir="ltr">UML Use Case</bdi>) والعلاقات الأساسية</span>
+            <span class="en-only">UML Use Case Verification &amp; Core Relationships</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="sub-card">
+          <h3><span class="ar-only">اختبار الشروط الأربعة للتحقق من <bdi dir="ltr">Use Case</bdi></span><span class="en-only">The 4-Question Use Case Verification Test</span></h3>
+          <p style="margin-top:0;"><span class="ar-only">عشان تعتبر أي عبارة "حالة استخدام" (<bdi dir="ltr">Use Case</bdi>)، لازم تجاوب <strong>نعم (<bdi dir="ltr">Y</bdi>)</strong> على كل الأسئلة الأربعة:</span><span class="en-only">Every candidate verb-noun phrase must answer YES to all 4 checks:</span></p>
+          <ol>
+            <li><span class="ar-only">هل هي عملية عمل كاملة (<bdi dir="ltr">Business Process</bdi>)؟</span><span class="en-only">Is it a business process?</span></li>
+            <li><span class="ar-only">هل يبدأها ممثل خارجي (<bdi dir="ltr">Initiated by an Actor</bdi>)؟</span><span class="en-only">Is it initiated by an actor?</span></li>
+            <li><span class="ar-only">هل تنتهي عند الممثل (<bdi dir="ltr">Ends with the Actor</bdi>)؟</span><span class="en-only">Does it end with the actor?</span></li>
+            <li><span class="ar-only">هل تحقق مهمة مفيدة للممثل (<bdi dir="ltr">Useful Task for Actor</bdi>)؟</span><span class="en-only">Does it accomplish something useful for the actor?</span></li>
+          </ol>
+          <p style="margin-bottom:0;color:var(--vermilion-ink);font-weight:700;"><span class="ar-only">أمثلة ليست Use Cases: "Press Submit Button"، "Search a linked list"، "Query Database"، "Process Data"، "Startup System".</span><span class="en-only">NOT Use Cases: Press Submit Button, Search linked list, Process Data, Query Database, Startup System.</span></p>
+        </div>
+
+        <div class="sub-card">
+          <h3><span class="ar-only">العلاقات الثلاث في مخطط حالات الاستخدام</span><span class="en-only">3 Core Use Case Relationships</span></h3>
+          <ul>
+            <li><strong><bdi dir="ltr">&lt;&lt;include&gt;&gt;</bdi> (<span class="ar-only">إجباري</span><span class="en-only">Mandatory</span>):</strong> <span class="ar-only">الـ <bdi dir="ltr">Base</bdi> لا يكتمل بدونها. السهم المتقطع يخرج <strong>من <bdi dir="ltr">Base</bdi> إلى <bdi dir="ltr">Included</bdi></strong> (مثال: <bdi dir="ltr">Withdraw Cash - - &gt; Verify PIN</bdi>).</span><span class="en-only">Necessary dependency. Dashed arrow points FROM Base TO Included.</span></li>
+            <li><strong><bdi dir="ltr">&lt;&lt;extend&gt;&gt;</bdi> (<span class="ar-only">اختياري</span><span class="en-only">Optional</span>):</strong> <span class="ar-only">تحدث فقط عند شرط معين. السهم المتقطع يخرج <strong>من <bdi dir="ltr">Extension</bdi> إلى <bdi dir="ltr">Base</bdi></strong> (مثال المطار: <bdi dir="ltr">Baggage Check-In - - &gt; Check-In</bdi> لأن المسافر قد لا يملك أمتعة!).</span><span class="en-only">Optional/conditional behavior. Dashed arrow points FROM Extension TO Base (e.g., Baggage Check-In extends Check-In).</span></li>
+            <li><strong><bdi dir="ltr">Generalization</bdi> (<span class="ar-only">وراثة</span><span class="en-only">Inheritance</span>):</strong> <span class="ar-only">سهم متصل بمثلث مفرغ من الابن إلى الأب (<bdi dir="ltr">Child ──▷ Parent</bdi>) لتقليل تكرار الروابط بين الممثلين أو حالات الاستخدام.</span><span class="en-only">Solid line with hollow triangle from child to parent for Actors or Use Cases.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="intuition-panel" style="margin-top:14px;">
+        <span class="ar-only"><strong>قاعدة اتجاه الأسهم:</strong> في <bdi dir="ltr">&lt;&lt;include&gt;&gt;</bdi> حالة الاستخدام الأساسية تعتمد إجباريا على الفرعية فالسهم يخرج من الأساس للفرع (<bdi dir="ltr">Base ⇢ Sub</bdi>)؛ أما في <bdi dir="ltr">&lt;&lt;extend&gt;&gt;</bdi> الأساس يشتغل لحاله والإضافة الاختيارية هي اللي تعتمد عليه فالسهم يرجع من الإضافة للأساس (<bdi dir="ltr">Ext ⇢ Base</bdi>).</span>
+        <span class="en-only"><strong>Arrow Direction Rule:</strong> In &lt;&lt;include&gt;&gt;, the Base depends on the mandatory Sub (Base ⇢ Sub). In &lt;&lt;extend&gt;&gt;, the Base runs independently and the optional Extension attaches to it (Ext ⇢ Base).</span>
+      </div>
+
+      <div class="self-explain">
+        <strong><span class="ar-only">🧠 سؤال فهم ذاتي:</span><span class="en-only">🧠 Self-Explanation Prompt:</span></strong>
+        <span class="ar-only">ليش سهم <bdi dir="ltr">&lt;&lt;extend&gt;&gt;</bdi> يتجه من الإضافة إلى الأساس، مو من الأساس إلى الإضافة؟</span>
+        <span class="en-only">Why does the &lt;&lt;extend&gt;&gt; arrow point from the Extension TO the Base instead of Base to Extension?</span>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn" data-reveal-target="se-ch07-why"><span class="ar-only">اكشف السبب</span><span class="en-only">Reveal Reasoning</span></button>
+        </div>
+        <div class="self-explain-ans" id="se-ch07-why" hidden>
+          <span class="ar-only">لأن في <bdi dir="ltr">UML</bdi> السهم المتقطع معناه "يعتمد على" (<bdi dir="ltr">Dependency</bdi>): حالة الاستخدام الأساسية (<bdi dir="ltr">Check-In</bdi>) لازم ما تعرف ولا تعتمد على الإضافات الاختيارية (<bdi dir="ltr">Baggage Check-In</bdi>) عشان تقدر تشتغل لحالها لو المسافر بدون شنط!</span>
+          <span class="en-only">In UML, a dashed arrow means "depends on". The Base use case must work standalone without knowing about optional extensions — the extension is the one depending on the base!</span>
+        </div>
+      </div>
+      <figure class="sub-card" style="margin:16px 0 0; padding:14px;">
+        <svg viewBox="0 0 820 266" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; display:block;" font-family="ui-monospace, monospace">
+          <defs>
+            <marker id="f7-inc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="var(--cobalt)" stroke-width="1.8"/></marker>
+            <marker id="f7-ext" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="var(--vermilion)" stroke-width="1.8"/></marker>
+            <marker id="f7-gen" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto"><polygon points="1,1 11,6 1,11" fill="var(--bg-sheet)" stroke="var(--emerald)" stroke-width="1.8"/></marker>
+          </defs>
+          <rect x="4" y="4" width="812" height="258" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <!-- System Boundary -->
+          <rect x="148" y="16" width="524" height="234" rx="5" fill="var(--bg-sheet)" stroke="var(--border-strong)" stroke-width="2"/>
+          <text x="410" y="36" text-anchor="middle" fill="var(--cobalt)" font-size="11.5" font-weight="800">AIRPORT CHECK-IN SYSTEM (UML 2.5 USE CASE DIAGRAM)</text>
+          <!-- Left Primary Actor: Passenger (OUTSIDE boundary) -->
+          <circle cx="72" cy="86" r="13" fill="none" stroke="var(--ink)" stroke-width="2.2"/>
+          <line x1="72" y1="99" x2="72" y2="140" stroke="var(--ink)" stroke-width="2.2"/>
+          <line x1="50" y1="114" x2="94" y2="114" stroke="var(--ink)" stroke-width="2.2"/>
+          <line x1="72" y1="140" x2="54" y2="170" stroke="var(--ink)" stroke-width="2.2"/>
+          <line x1="72" y1="140" x2="90" y2="170" stroke="var(--ink)" stroke-width="2.2"/>
+          <text x="72" y="190" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="800">Passenger</text>
+          <text x="72" y="204" text-anchor="middle" fill="var(--ink-muted)" font-size="8.4">(Primary Actor)</text>
+          <!-- Right Secondary Actors (OUTSIDE boundary) -->
+          <rect x="688" y="54" width="116" height="44" rx="4" fill="var(--bg-card)" stroke="var(--cobalt)" stroke-width="1.6"/>
+          <text x="746" y="72" text-anchor="middle" fill="var(--cobalt)" font-size="8.6" font-weight="700">«system»</text>
+          <text x="746" y="88" text-anchor="middle" fill="var(--ink)" font-size="9.5" font-weight="800">Passport DB</text>
+          <circle cx="746" cy="144" r="12" fill="none" stroke="var(--ink)" stroke-width="2"/>
+          <line x1="746" y1="156" x2="746" y2="190" stroke="var(--ink)" stroke-width="2"/>
+          <line x1="726" y1="168" x2="766" y2="168" stroke="var(--ink)" stroke-width="2"/>
+          <line x1="746" y1="190" x2="730" y2="216" stroke="var(--ink)" stroke-width="2"/>
+          <line x1="746" y1="190" x2="762" y2="216" stroke="var(--ink)" stroke-width="2"/>
+          <text x="746" y="234" text-anchor="middle" fill="var(--ink)" font-size="9.5" font-weight="800">Baggage Agent</text>
+          <!-- Base Use Case with Extension Points Compartment -->
+          <ellipse cx="268" cy="116" rx="96" ry="38" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="2"/>
+          <text x="268" y="106" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="800">Check-In</text>
+          <line x1="186" y1="115" x2="350" y2="115" stroke="var(--cobalt)" stroke-width="1"/>
+          <text x="268" y="129" text-anchor="middle" fill="var(--ink-muted)" font-size="8.2">extension points: luggage</text>
+          <line x1="94" y1="116" x2="172" y2="116" stroke="var(--ink)" stroke-width="1.8"/>
+          <!-- Included Use Case (Mandatory: Base → Included) -->
+          <ellipse cx="556" cy="76" rx="92" ry="26" fill="var(--bg-card)" stroke="var(--cobalt)" stroke-width="1.8"/>
+          <text x="556" y="80" text-anchor="middle" fill="var(--ink)" font-size="10.2" font-weight="700">Verify Passport</text>
+          <line x1="358" y1="102" x2="462" y2="80" stroke="var(--cobalt)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#f7-inc)"/>
+          <text x="412" y="78" text-anchor="middle" fill="var(--cobalt)" font-size="9.5" font-weight="800">«include» →</text>
+          <line x1="648" y1="76" x2="688" y2="76" stroke="var(--ink)" stroke-width="1.6"/>
+          <!-- Extended Use Case (Optional: Extension → Base!) -->
+          <ellipse cx="556" cy="164" rx="96" ry="26" fill="var(--vermilion-soft)" stroke="var(--vermilion)" stroke-width="1.8"/>
+          <text x="556" y="168" text-anchor="middle" fill="var(--ink)" font-size="10.2" font-weight="700">Baggage Check-In</text>
+          <line x1="460" y1="158" x2="358" y2="132" stroke="var(--vermilion)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#f7-ext)"/>
+          <text x="412" y="162" text-anchor="middle" fill="var(--vermilion)" font-size="9.5" font-weight="800">← «extend»</text>
+          <line x1="652" y1="166" x2="726" y2="168" stroke="var(--ink)" stroke-width="1.6"/>
+          <!-- Generalization (Child → Parent with hollow triangle!) -->
+          <ellipse cx="268" cy="212" rx="98" ry="24" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.8"/>
+          <text x="268" y="216" text-anchor="middle" fill="var(--ink)" font-size="9.8" font-weight="700">Kiosk Self Check-In</text>
+          <line x1="268" y1="188" x2="268" y2="156" stroke="var(--emerald)" stroke-width="2" marker-end="url(#f7-gen)"/>
+          <text x="258" y="176" text-anchor="end" fill="var(--emerald)" font-size="8.6" font-weight="800">Generalization (is-a)</text>
+        </svg>
+        <figcaption style="margin-top:8px; font-size:0.84rem; color:var(--ink-muted);">
+          <span class="ar-only">مخطط <code>Airport Check-In</code> المرجعي: الممثلون دايم <strong>خارج</strong> حدود النظام، وسهم <code>&lt;&lt;include&gt;&gt;</code> يتجه من الأساس إلى الإجباري، بينما <code>&lt;&lt;extend&gt;&gt;</code> يتجه من الاختياري إلى الأساس!</span>
+          <span class="en-only">Airport Check-In Reference: Actors sit strictly OUTSIDE the system boundary; <code>&lt;&lt;include&gt;&gt;</code> points Base → Mandatory, while <code>&lt;&lt;extend&gt;&gt;</code> points Optional Extension → Base!</span>
+        </figcaption>
+      </figure>
+
+      <!-- LECTURE 5: HungerStation & Snapchat Use Case Walkthroughs -->
+      <div class="sub-card" style="margin-top:14px; border-inline-start:4px solid var(--cobalt);">
+        <h4><span class="ar-only">أمثلة واقعية من المحاضرات المسجلة: هنقرستيشن وسناب شات</span><span class="en-only">Real-World Walkthroughs from Lecture 5: Food Delivery &amp; Snapchat</span></h4>
+        <div class="grid-2">
+          <div><strong><bdi dir="ltr">HungerStation</bdi>:</strong> <span class="ar-only">حالة <code>Place Order</code> <strong>«include» →</strong> <code>Review Cart</code> و <code>Select Address</code> (إجبارية كل مرة!)، بينما <code>Apply Discount</code> <strong>«extend» →</strong> <code>Place Order</code> (اختيارية بس لو عندك كود!).</span><span class="en-only"><code>Place Order</code> <strong>«include» →</strong> <code>Review Cart</code> / <code>Select Address</code> (mandatory); <code>Apply Discount</code> <strong>«extend» →</strong> <code>Place Order</code> (optional).</span></div>
+          <div><strong><bdi dir="ltr">Snapchat</bdi>:</strong> <span class="ar-only">حالة <code>Send Snap</code> <strong>«include» →</strong> <code>Select Recipients</code> (لازم تختار مستلم!)، بينما <code>Edit Snap</code> (فلتر/نص) <strong>«extend» →</strong> <code>Capture Snap</code> (اختيارية!).</span><span class="en-only"><code>Send Snap</code> <strong>«include» →</strong> <code>Select Recipients</code> (mandatory); <code>Edit Snap</code> <strong>«extend» →</strong> <code>Capture Snap</code> (optional).</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 3: INTERACTIVE USE CASE STUDIO (SHOW ME + DRAW.IO DIY)
+         ================================================================ -->
+    <section class="sec-card" id="sec-uml-builder">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">03</span>
+          <h2>
+            <span class="ar-only">استوديو رسم حالات الاستخدام (<bdi dir="ltr">Show Me + Draw.io Use Case Studio</bdi>)</span>
+            <span class="en-only">Interactive Use Case Studio (Show Me Pointer Tour + Draw.io DIY Builder)</span>
+          </h2>
+        </div>
+      </div>
+      <div id="uml-builder-ch07"></div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 4: INTERACTIVE SIMULATOR (SIM-CH07)
+         ================================================================ -->
+    <section class="sec-card" id="sec-sim">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">04</span>
+          <h2>
+            <span class="ar-only">محاكي المتطلبات (<bdi dir="ltr">FR/NFR</bdi>) وباني أسهم <bdi dir="ltr">Use Case</bdi> التفاعلي</span>
+            <span class="en-only">Interactive FR/NFR &amp; UML Use Case Arrow Builder</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="pretrain-card">
+        <div class="pretrain-title"><span class="ar-only">⏱️ بطاقة التهيئة السريعة (60 ثانية قبل المحاكي)</span><span class="en-only">⏱️ 60-Second Pre-Training Card</span></div>
+        <p style="margin:0;">
+          <span class="ar-only">في كل جولة يظهر لك متطلب + علاقة بين حالتي استخدام على مخطط <bdi dir="ltr">UML</bdi> حي. في <strong>ورني أول</strong> تتفرج على اتجاه السهم الصحيح (<bdi dir="ltr">Base ⇢ Sub</bdi> للـ <bdi dir="ltr">include</bdi> مقابل <bdi dir="ltr">Ext ⇢ Base</bdi> للـ <bdi dir="ltr">extend</bdi>)، وفي <strong>جرب بيدك</strong> تختار التصنيف واتجاه السهم وتتشكل الرسمة قدامك على طول!</span>
+          <span class="en-only">Each round gives a requirement plus two Use Cases on a live UML canvas. Watch Demo shows the exact arrow direction; Run Yourself lets you classify FR/NFR and pick the relationship &amp; arrow direction with live SVG rendering.</span>
+        </p>
+        <div class="legend-chips">
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--cobalt);"></span><bdi dir="ltr">&lt;&lt;include&gt;&gt;</bdi> (Base ⇢ Sub)</span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--vermilion);"></span><bdi dir="ltr">&lt;&lt;extend&gt;&gt;</bdi> (Ext ⇢ Base)</span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--emerald);"></span><bdi dir="ltr">Generalization</bdi> (Child ──▷ Parent)</span>
+        </div>
+      </div>
+
+      <div class="sim-shell" id="ch07-sim">
+        <div class="sim-toolbar">
+          <div class="sim-btn-row">
+            <button type="button" class="btn btn-primary" id="ch07-mode-demo" aria-pressed="true"><span class="ar-only">👁️ ورني أول</span><span class="en-only">👁️ Watch Demo</span></button>
+            <button type="button" class="btn" id="ch07-mode-diy" aria-pressed="false"><span class="ar-only">✍️ جرب بيدك</span><span class="en-only">✍️ Run Yourself</span></button>
+            <button type="button" class="btn" id="ch07-random"><span class="ar-only">🎲 مثال عشوائي</span><span class="en-only">🎲 Random</span></button>
+          </div>
+          <div class="sim-btn-row" id="ch07-demo-controls">
+            <button type="button" class="btn" id="ch07-prev"><span class="ar-only">السابق</span><span class="en-only">Prev</span></button>
+            <span id="ch07-step-badge" style="font-family:var(--font-mono);font-size:0.84rem;">1 / 2</span>
+            <button type="button" class="btn btn-primary" id="ch07-next"><span class="ar-only">الخطوة التالية</span><span class="en-only">Next Step</span></button>
+          </div>
+        </div>
+
+        <div class="sim-stage">
+          <div id="ch07-scenario-box" class="sub-card" style="margin-bottom:14px;"></div>
+          <svg id="ch07-svg" class="uml-canvas interactive-svg" viewBox="0 0 820 260" role="img" aria-label="UML Use Case Diagram Canvas"></svg>
+
+          <div id="ch07-diy-panel" class="exam-paper" hidden>
+            <div class="exam-paper-head">
+              <span><span class="ar-only">ورقة بناء العلاقة وتصنيف المتطلب</span><span class="en-only">Requirement &amp; Use Case Arrow Worksheet</span></span>
+              <span id="ch07-diy-score" style="font-family:var(--font-mono);"></span>
+            </div>
+            <div class="grid-3">
+              <div>
+                <label for="ch07-ans-req" style="display:block;font-weight:700;margin-bottom:6px;"><span class="ar-only">1. نوع المتطلب:</span><span class="en-only">1. Requirement Type:</span></label>
+                <select id="ch07-ans-req" style="width:100%;">
+                  <option value="">-- اختر / Select --</option>
+                  <option value="FR">Functional (FR)</option>
+                  <option value="NFR">Non-Functional (NFR)</option>
+                </select>
+              </div>
+              <div>
+                <label for="ch07-ans-rel" style="display:block;font-weight:700;margin-bottom:6px;"><span class="ar-only">2. نوع علاقة UML:</span><span class="en-only">2. UML Relationship:</span></label>
+                <select id="ch07-ans-rel" style="width:100%;">
+                  <option value="">-- اختر / Select --</option>
+                  <option value="include">&lt;&lt;include&gt;&gt; (Mandatory)</option>
+                  <option value="extend">&lt;&lt;extend&gt;&gt; (Optional)</option>
+                  <option value="generalization">Generalization (Inheritance)</option>
+                </select>
+              </div>
+              <div>
+                <label for="ch07-ans-dir" style="display:block;font-weight:700;margin-bottom:6px;"><span class="ar-only">3. اتجاه السهم:</span><span class="en-only">3. Arrow Direction:</span></label>
+                <select id="ch07-ans-dir" style="width:100%;">
+                  <option value="">-- اختر / Select --</option>
+                  <option value="L2R">Left (Base) → Right (Secondary)</option>
+                  <option value="R2L">Right (Secondary) → Left (Base)</option>
+                </select>
+              </div>
+            </div>
+            <div class="sim-btn-row" style="margin-top:12px;">
+              <button type="button" class="btn btn-primary" id="ch07-check"><span class="ar-only">تحقق وارسم السهم</span><span class="en-only">Check &amp; Draw Arrow</span></button>
+              <button type="button" class="btn" id="ch07-reveal"><span class="ar-only">اكشف الحل</span><span class="en-only">Reveal</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-log" id="ch07-log"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 4: SINGLE-SLIDE TRAPS (#sec-traps, Rule 23)
+         ================================================================ -->
+    <section class="sec-card" id="sec-traps">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num is-trap">TRAPS</span>
+          <h2><span class="ar-only">فخاخ الشريحة الواحدة وحواشي السلايدات</span><span class="en-only">Single-Slide Traps &amp; Exam Footnotes</span></h2>
+        </div>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 1 — الممثل (<bdi dir="ltr">Actor</bdi>) دايم خارج حدود النظام:</span><span class="en-only">Trap 1 — Actors Are ALWAYS Outside the System Boundary:</span></strong>
+        <span class="ar-only">الممثل ممكن يكون إنسان أو هاردوير أو نظام خارجي آخر، لكن <strong>أبدا</strong> لا ترسمه داخل مستطيل النظام!</span>
+        <span class="en-only">An actor can be human, hardware, or another system, but is NEVER part of the system box.</span>
+      </div>
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 2 — الـ <bdi dir="ltr">High-Level Use Case</bdi> لا يذكر المعالجة الخلفية:</span><span class="en-only">Trap 2 — High-Level Use Cases Exclude Background Processing:</span></strong>
+        <span class="ar-only">حسب إرشادات السلايد 31: وصف حالة الاستخدام عالية المستوى يصف التفاعل بين الممثل والنظام فقط، ولا يكتب تفاصيل قاعدة البيانات أو المعالجة الخلفية.</span>
+        <span class="en-only">Per Slide 31, a high-level use case must NOT specify background processing or internal DB logic.</span>
+      </div>
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 3 — مستويات التجريد الثلاثة + مصفوفة التتبع:</span><span class="en-only">Trap 3 — 3 Abstraction Levels &amp; Traceability Matrix:</span></strong>
+        <span class="ar-only"><bdi dir="ltr">Abstract</bdi> (عبارة فعل+اسم فقط مثل <bdi dir="ltr">Initiate a Call</bdi>) ← <bdi dir="ltr">High-Level</bdi> (فقرة مختصرة) ← <bdi dir="ltr">Expanded</bdi> (جدول خطوات كامل). ولمعرفة هل كل المتطلبات مغطاة نستخدم <strong><bdi dir="ltr">Requirements–Use Case Traceability Matrix</bdi></strong>.</span>
+        <span class="en-only">Abstract (verb-noun) → High-Level → Expanded. Coverage is verified via the Requirements–Use Case Traceability Matrix.</span>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 5: FLASHCARDS & PRACTICE MCQS (Rule 13)
+         ================================================================ -->
+    <section class="sec-card" id="sec-practice">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">05</span>
+          <h2><span class="ar-only">بطاقات المراجعة وأسئلة الاختبار</span><span class="en-only">Flashcards &amp; Practice Questions</span></h2>
+        </div>
+        <button type="button" class="btn" data-mark-mastered="ch07">
+          <span class="ar-only">✓ تم إتقان الفصل 07</span>
+          <span class="en-only">✓ Mark Ch 07 Mastered</span>
+        </button>
+      </div>
+
+      <div class="flashcard-grid" style="margin-bottom:20px;">
+        <div class="flashcard">
+          <div class="fc-front"><strong><span class="ar-only">اتجاه سهم <bdi dir="ltr">&lt;&lt;include&gt;&gt;</bdi> مقابل <bdi dir="ltr">&lt;&lt;extend&gt;&gt;</bdi></span><span class="en-only">&lt;&lt;include&gt;&gt; vs &lt;&lt;extend&gt;&gt; Arrows</span></strong><div class="fc-hint"><span class="ar-only">اضغط للقلب</span><span class="en-only">Click to flip</span></div></div>
+          <div class="fc-back"><span class="ar-only">include (إجباري): Base ⇢ Included. extend (اختياري): Extension ⇢ Base.</span><span class="en-only">include (mandatory): Base ⇢ Included. extend (optional): Extension ⇢ Base.</span></div>
+        </div>
+        <div class="flashcard">
+          <div class="fc-front"><strong><span class="ar-only">متى نقول عن عبارة إنها ليست <bdi dir="ltr">Use Case</bdi>؟</span><span class="en-only">When Is a Phrase NOT a Use Case?</span></strong><div class="fc-hint"><span class="ar-only">اضغط للقلب</span><span class="en-only">Click to flip</span></div></div>
+          <div class="fc-back"><span class="ar-only">إذا فشلت في أي شرط من الأربعة (عملية عمل، تبدأ بممثل، تنتهي بممثل، مهمة مفيدة) — مثل: Press Submit Button أو Query DB.</span><span class="en-only">If it fails any of the 4 tests (e.g., Press Submit Button, Search linked list, Query DB).</span></div>
+        </div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">س1: "يجب ألا يتجاوز زمن استجابة النظام 3 ثواني عند 10,000 طلب متزامن." هذا المتطلب يصنف كـ:</span><span class="en-only">Q1: "Response time must not exceed 3 seconds under 10,000 concurrent requests." This is a:</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">أ) متطلب وظيفي (<bdi dir="ltr">Functional Requirement</bdi>)</span><span class="en-only">A) Functional Requirement</span></button>
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">ب) متطلب غير وظيفي للأداء (<bdi dir="ltr">Non-Functional — Performance</bdi>)</span><span class="en-only">B) Non-Functional Requirement (Performance)</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ج) حالة استخدام (<bdi dir="ltr">Use Case</bdi>)</span><span class="en-only">C) Use Case</span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">صح! زمن الاستجابة وحجم الحمل (<bdi dir="ltr">Workload</bdi>) من متطلبات الأداء غير الوظيفية (<bdi dir="ltr">NFR</bdi>).</span><span class="en-only">Correct! Workload and response time are Performance Non-Functional Requirements.</span></div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">س2: في نظام المطار، شحن الأمتعة (<bdi dir="ltr">Baggage Check-In</bdi>) اختياري لأن المسافر قد لا يملك شنط. كيف نرسم العلاقة مع <bdi dir="ltr">Check-In</bdi>؟</span><span class="en-only">Q2: In an airport system, Baggage Check-In is optional (passenger may have no luggage). How is it linked to Check-In?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">أ) سهم متقطع <bdi dir="ltr">&lt;&lt;extend&gt;&gt;</bdi> يخرج من <bdi dir="ltr">Baggage Check-In</bdi> متجها إلى <bdi dir="ltr">Check-In</bdi></span><span class="en-only">A) Dashed &lt;&lt;extend&gt;&gt; arrow FROM Baggage Check-In TO Check-In</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ب) سهم متقطع <bdi dir="ltr">&lt;&lt;extend&gt;&gt;</bdi> يخرج من <bdi dir="ltr">Check-In</bdi> متجها إلى <bdi dir="ltr">Baggage Check-In</bdi></span><span class="en-only">B) Dashed &lt;&lt;extend&gt;&gt; arrow FROM Check-In TO Baggage Check-In</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ج) سهم <bdi dir="ltr">&lt;&lt;include&gt;&gt;</bdi> من <bdi dir="ltr">Check-In</bdi> إلى <bdi dir="ltr">Baggage Check-In</bdi></span><span class="en-only">C) Dashed &lt;&lt;include&gt;&gt; arrow FROM Check-In TO Baggage Check-In</span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">صح! بما إنه اختياري فهو <bdi dir="ltr">&lt;&lt;extend&gt;&gt;</bdi>، وسهم <bdi dir="ltr">extend</bdi> دايم يخرج من الإضافة إلى الأساس!</span><span class="en-only">Correct! Optional = &lt;&lt;extend&gt;&gt;, and the arrow always points FROM the extension TO the base use case.</span></div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">س3: أي من التالية تعتبر حالة استخدام (<bdi dir="ltr">Use Case</bdi>) صحيحة تجتاز اختبار الشروط الأربعة؟</span><span class="en-only">Q3: Which of the following is a valid Use Case passing all 4 verification tests?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">أ) <bdi dir="ltr">Press the Submit Button</bdi></span><span class="en-only">A) Press the Submit Button</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ب) <bdi dir="ltr">Query Database</bdi></span><span class="en-only">B) Query Database</span></button>
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">ج) <bdi dir="ltr">Checkout Document</bdi> (يبدأها المستعير وتنتهي به وتحقق مهمة كاملة)</span><span class="en-only">C) Checkout Document</span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">صح! <bdi dir="ltr">Checkout Document</bdi> عملية عمل كاملة تبدأ بالممثل وتنتهي به؛ أما الضغط على زر أو استعلام القاعدة فليست <bdi dir="ltr">Use Cases</bdi>.</span><span class="en-only">Correct! Checkout Document is a complete business process starting and ending with the Patron actor.</span></div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>CPCS 351 · Chapter 02 · Topics 5–6 Synthesis</span>
+      <span><a href="ch08-architecture-principles-domain.html"><span class="ar-only">الفصل التالي: التصميم المعماري ومخطط الكلاسات ←</span><span class="en-only">Next: Ch 08 Architecture &amp; Class Diagrams →</span></a></span>
+    </footer>
+  </main>
+
+  <script src="../se-ui.js"></script>
+  <script src="../se-uml-studio.js"></script>
+  <script src="sim-ch07.js"></script>
+</body>
+</html>

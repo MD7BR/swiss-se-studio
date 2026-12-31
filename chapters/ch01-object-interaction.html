@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar" data-battle="0" data-theme="studio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPCS 351 · 04 — مخطط التسلسل وتفاعل الكائنات (Sequence Diagrams)</title>
+  <link rel="stylesheet" href="../se-swiss.css" />
+  <style>
+    .sync-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .code-panel {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.65;
+      direction: ltr;
+      text-align: left;
+      overflow-x: auto;
+    }
+    .code-line {
+      padding: 2px 8px;
+      border-radius: 3px;
+      border-inline-start: 3px solid transparent;
+      white-space: pre;
+    }
+    .code-line.is-active {
+      background: var(--cobalt-soft);
+      border-inline-start-color: var(--cobalt);
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .code-line.is-done {
+      color: var(--emerald-ink);
+    }
+    .dec-row {
+      display: grid;
+      grid-template-columns: 76px 1fr 120px;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 6px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+    .dec-row:last-child { border-bottom: none; }
+    .dec-badge {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 3px;
+      background: var(--cobalt-soft);
+      color: var(--cobalt-ink);
+      text-align: center;
+      direction: ltr;
+    }
+    .bug-choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .ux-guide-strip {
+      padding: 9px 14px;
+      background: var(--cobalt-soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .diy-pair-bar {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--bg-sheet);
+      border: 1.5px solid var(--cobalt);
+      border-radius: var(--radius-sm);
+    }
+    .diy-pair-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .sync-node-trg.is-clickable rect {
+      cursor: pointer;
+      transition: stroke-width 140ms ease, fill-opacity 140ms ease;
+    }
+    .sync-node-trg.is-clickable:hover rect {
+      stroke-width: 3;
+      fill-opacity: 0.92;
+    }
+    @media (max-width: 900px) {
+      .sync-grid { grid-template-columns: 1fr; }
+      .dec-row { grid-template-columns: 64px 1fr 96px; }
+    }
+  </style>
+</head>
+<body data-chapter="ch01">
+
+  <header class="topbar">
+    <a class="topbar-brand" href="../index.html">
+      <span class="swiss-mark">SE 351</span>
+      <span class="topbar-title">
+        <span class="ar-only">الفصل 04 · مخطط التسلسل وتفاعل الكائنات</span>
+        <span class="en-only">Ch 04 · Sequence Diagrams &amp; OIM</span>
+      </span>
+    </a>
+    <div class="topbar-controls">
+      <div class="seg-group" role="group" aria-label="Language">
+        <button type="button" class="seg-btn" data-mode="ar" aria-pressed="true">عربي</button>
+        <button type="button" class="seg-btn" data-mode="en" aria-pressed="false">English</button>
+      </div>
+      <button type="button" class="icon-btn quick-toggle-btn" data-quick-toggle aria-pressed="false" title="الزبدة / Quick Mode (Z)">
+        <span class="ar-only">⚡ الزبدة</span><span class="en-only">⚡ Quick</span>
+      </button>
+      <button type="button" class="icon-btn" data-open-cheat aria-label="Open SE Cheat Sheet">
+        <span class="ar-only">📐 القوانين</span>
+        <span class="en-only">📐 Sheet</span>
+      </button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <nav class="chapter-rail" aria-label="Course chapters">
+    <a class="rail-link" href="../index.html">
+      <span class="ar-only">← فهرس المادة</span>
+      <span class="en-only">← Course Map</span>
+    </a>
+    <a class="rail-link" href="ch06-foundations-process-quality.html">01 · <span class="ar-only">الأساسيات والعمليات</span><span class="en-only">Foundations &amp; Process</span></a>
+    <a class="rail-link" href="ch07-requirements-usecases.html">02 · <span class="ar-only">المتطلبات وحالات الاستخدام</span><span class="en-only">Req &amp; Use Cases</span></a>
+    <a class="rail-link" href="ch08-architecture-principles-domain.html">03 · <span class="ar-only">المعمارية و UML Class</span><span class="en-only">Arch &amp; Domain UML</span></a>
+    <a class="rail-link is-active" href="ch01-object-interaction.html">04 · <bdi dir="ltr">Sequence &amp; Comm ★</bdi></a>
+    <a class="rail-link" href="ch02-object-state-modeling.html">05 · <bdi dir="ltr">State Machines ★</bdi></a>
+    <a class="rail-link" href="ch03-activity-modeling.html">06 · <bdi dir="ltr">Activity &amp; Swimlanes ★</bdi></a>
+    <a class="rail-link" href="ch04-design-patterns-grasp.html">07 · <bdi dir="ltr">GRASP &amp; Patterns ★</bdi></a>
+    <a class="rail-link" href="ch05-software-testing.html">08 · <bdi dir="ltr">Testing &amp; Black-Box ★</bdi></a>
+    <a class="rail-link" href="ch09-security-privacy.html"><span class="ar-only">09 · الأمن والخصوصية ★</span><span class="en-only">09 · Security &amp; Privacy ★</span></a>
+    <a class="rail-link is-exam" href="exam-simulator.html">
+      <span class="ar-only">محاكي الاختبار</span>
+      <span class="en-only">Exam Simulator</span>
+    </a>
+  </nav>
+
+  <main class="swiss-wrap">
+
+    <div class="battle-banner" role="status">
+      <span>⚡ وضع الزبدة شغال — تشوف بس الجداول، المحاكيات، والفخاخ بدون شرح طويل. اضغط <kbd>Z</kbd> للتبديل.</span>
+    </div>
+
+    <!-- HERO -->
+    <section class="sheet-hero">
+      <div class="hero-meta-bar">
+        <span>CPCS 351 · CHAPTER 04 · OBJECT INTERACTION MODELING (OIM)</span>
+        <span class="hero-badge">SEQUENCE DIAGRAMS · BCE · FRAGMENTS · JAVA</span>
+      </div>
+      <div class="hero-body">
+        <div class="sheet-code-box">
+          <span>CH</span>
+          <strong>04</strong>
+        </div>
+        <div>
+          <h1>
+            <span class="ar-only">نمذجة تفاعل الكائنات: مخطط التسلسل (<bdi dir="ltr">Sequence Diagrams</bdi>)</span>
+            <span class="en-only">Object Interaction Modeling: Sequence Diagrams</span>
+          </h1>
+          <p class="hero-lead prose-long">
+            <span class="ar-only">
+              لما المستخدم يضغط زر بالواجهة، وش يصير بالخلفية بين الكائنات؟ هنا تفهم الفرق بين المعالجة الأمامية والخلفية، كيف تحول خطوة غير تافهة (<bdi dir="ltr">Nontrivial Step</bdi>) من سيناريو إلى جدول سيناريو ثم مخطط تسلسل ثم كود <bdi dir="ltr">Java</bdi>، وكيف تصيد أشهر 3 أخطاء في مخططات <bdi dir="ltr">UML</bdi>.
+            </span>
+            <span class="en-only">
+              When a user clicks Submit in the UI, how do backend objects collaborate? Master foreground vs background processing, nontrivial steps, 5-column scenario tables, Analysis vs Design sequence diagrams, decimal numbering for Communication diagrams, Java translation, and the 3 classic sequence-diagram mistakes.
+            </span>
+          </p>
+        </div>
+      </div>
+      <div class="hero-specs">
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">المخططات</span><span class="en-only">Diagrams</span></div>
+          <div class="spec-val"><bdi dir="ltr">Sequence (Comm = Ref Only)</bdi></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">التركيز العملي</span><span class="en-only">Core Skill</span></div>
+          <div class="spec-val"><span class="ar-only">السيناريو ← مخطط ← كود Java</span><span class="en-only">Scenario → SD → Java Code</span></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">المحاكيات</span><span class="en-only">Interactive Labs</span></div>
+          <div class="spec-val"><span class="ar-only">3 ورش تفاعلية</span><span class="en-only">3 Live Workbenches</span></div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label"><span class="ar-only">إتقان الفصل</span><span class="en-only">Chapter Mastery</span></div>
+          <div class="mastery-row" style="margin-top:4px;">
+            <div class="mastery-track"><div class="mastery-fill" data-mastery-fill="ch01"></div></div>
+            <span data-mastery-text="ch01">0%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: CORE CONCEPTS + 3-LEVEL LADDER -->
+    <!-- Zero-to-One First-Time Learner Guide (Rule 30 — Hidden in Quick Mode) -->
+    <aside class="first-time-guide" aria-label="First-time learner guide">
+      <div class="first-time-guide-head">
+        <h3 class="first-time-guide-title">
+          <span class="ar-only">🧭 أول مرة تقرأ نمذجة تفاعل الكائنات (Sequence & Communication)؟ اقرأ هذا أول!</span>
+          <span class="en-only">🧭 First time studying Object Interaction Modeling? Read this first!</span>
+        </h3>
+        <span class="first-time-guide-badge"><span class="ar-only">دليل البداية</span><span class="en-only">Start Here</span></span>
+      </div>
+        <p><span class="ar-only"><strong>تخيل المحادثة في مطعم:</strong> لما تطلب برقر من الكاشير، الكاشير ما يطبخ بنفسه — يكلم المطبخ، والمطبخ يكلم الفريزر، وبعدين يرجعلك الطلب. في البرمجة نفس الشي: الشاشة (<strong><bdi dir="ltr">UI</bdi></strong>) تكلم المنسق (<strong><bdi dir="ltr">Controller</bdi></strong>) اللي يكلم قاعدة البيانات. <strong>مخطط التسلسل (<bdi dir="ltr">Sequence Diagram</bdi>)</strong> يرتب هالمحادثة من فوق لتحت زي جدول المواعيد: كل كائن له خط متقطع عمودي (الوقت)، والسهم المليان معناه «أسألك واستناك»، والسهم المتقطع معناه «خذ الجواب». <strong>ملاحظة مهمة:</strong> مخطط التواصل (<bdi dir="ltr">Communication Diagram</bdi>) انلغى في المحاضرة المسجلة الرابعة، فخلّينا لك إياه مطوي تحت بس لو حبيت تطلع عليه.</span><span class="en-only"><strong>Think of ordering at a restaurant:</strong> You tell the cashier, the cashier tells the kitchen, the kitchen checks stock, and the food comes back. Code works the exact same way — the screen talks to a coordinator, which talks to data objects. A <strong>Sequence Diagram</strong> draws that conversation top-to-bottom like a timeline: vertical dashed line = object alive over time, solid arrow = «I ask and wait», dashed arrow = «here is the answer». <strong>Scope note:</strong> Communication Diagrams were explicitly excluded in a recorded lecture, so we demoted them to a collapsed reference box below.</span></p>
+      <div class="rule30-strip">
+        <span class="pill-priority">📌 <span class="ar-only">أولوية قصوى — فاينل</span><span class="en-only">High Priority — Final</span></span>
+        <span class="pill-book">📖 <span class="ar-only">مدعوم بمرجع الكتاب</span><span class="en-only">Textbook Cross-Checked</span></span>
+        <span class="pill-excluded">⚠️ <span class="ar-only">Communication مستبعد في محاضرة مسجلة</span><span class="en-only">Communication Excluded in Recorded Lecture</span></span>
+      </div>
+    </aside>
+
+
+    <section class="sec-card" id="sec-concepts">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">01</span>
+          <h2>
+            <span class="ar-only">المعالجة الأمامية مقابل الخلفية، والخطوات الخمس لـ <bdi dir="ltr">OIM</bdi></span>
+            <span class="en-only">Foreground vs Background Processing &amp; The 5 OIM Steps</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="intuition-panel sub-card" style="border-inline-start:4px solid var(--cobalt); margin-block:12px 16px;">
+        <h3 style="margin-top:0;">
+          <span class="ar-only">الفكرة الأساسية: الفصل بين المعالجة الأمامية والخلفية</span>
+          <span class="en-only">Core Architecture Intuition: Foreground vs. Background</span>
+        </h3>
+        <p class="ar-only" style="margin-bottom:0;">
+          <strong><bdi dir="ltr">Actor-System Interaction</bdi></strong> تعالج <strong>المعالجة الأمامية (<bdi dir="ltr">Foreground</bdi>)</strong>: أخذ مدخلات المستخدم وعرض ردود النظام. أما <strong><bdi dir="ltr">Object Interaction Modeling (OIM)</bdi></strong> فتعالج <strong>المعالجة الخلفية (<bdi dir="ltr">Background</bdi>)</strong>: تصميم خوارزميات تعاون الكائنات لإنتاج الرد. نركز في <bdi dir="ltr">OIM</bdi> فقط على <strong>الخطوات غير التافهة (<bdi dir="ltr">Nontrivial Steps</bdi>)</strong> اللي تتعدى طبقة العرض (<bdi dir="ltr">GUI</bdi>) وتختلف نتيجتها حسب الممثل والبيانات.
+        </p>
+        <p class="en-only" style="margin-bottom:0;">
+          <strong>Actor-System Interaction</strong> models <strong>foreground processing</strong> (capturing actor input &amp; displaying responses). <strong>Object Interaction Modeling (OIM)</strong> models <strong>background processing</strong>: designing how backend objects exchange messages to compute responses. OIM targets only <strong>nontrivial steps</strong> that go beyond the GUI and produce actor/data-dependent outcomes.
+        </p>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="sub-card">
+          <h3><span class="ar-only">خطوات نمذجة تفاعل الكائنات الخمس (OIM Steps)</span><span class="en-only">5 Steps of Object Interaction Modeling</span></h3>
+          <ol>
+            <li><span class="ar-only"><strong>جمع معلومات العمل:</strong> فهم كيف تتم العملية التجارية الحين.</span><span class="en-only"><strong>Collect business process info</strong> from stakeholders.</span></li>
+            <li><span class="ar-only"><strong>وصف السيناريوهات (<bdi dir="ltr">Scenarios</bdi>):</strong> حدد كل خطوة غير تافهة (<bdi dir="ltr">Nontrivial</bdi>) بالعمود الأيمن للـ <bdi dir="ltr">Expanded Use Case</bdi> واشرح تفاعل الكائنات خطوة بخطوة.</span><span class="en-only"><strong>Describe scenarios:</strong> mark nontrivial steps in the right column of each expanded use case and describe object steps.</span></li>
+            <li><span class="ar-only"><strong>بناء جدول السيناريو (<bdi dir="ltr">5-Column Scenario Table</bdi>):</strong> (الرقم، الفاعل <bdi dir="ltr">Subject</bdi>، الفعل <bdi dir="ltr">Action</bdi>، المفعول به <bdi dir="ltr">Object Acted Upon</bdi>، بيانات/كائنات إضافية).</span><span class="en-only"><strong>Construct 5-column Scenario Table:</strong> Step, Subject, Subject Action, Object Acted Upon, Other Data/Objects.</span></li>
+            <li><span class="ar-only"><strong>التحويل لمخطط تسلسل (<bdi dir="ltr">Sequence Diagram</bdi>):</strong> تطبيق قواعد التحويل الأربع.</span><span class="en-only"><strong>Convert to Sequence Diagram</strong> using the 4 translation cases.</span></li>
+            <li><span class="ar-only"><strong>المراجعة والتفتيش (<bdi dir="ltr">Review &amp; Inspection</bdi>):</strong> التأكد من صحة التوقيت وأشرطة التفعيل.</span><span class="en-only"><strong>Review &amp; inspect</strong> for timing and activation-bar accuracy.</span></li>
+          </ol>
+        </div>
+        <div class="sub-card">
+          <h3><span class="ar-only">كيف تفرق بين خطوة تافهة (<bdi dir="ltr">Trivial</bdi>) وغير تافهة (<bdi dir="ltr">Nontrivial</bdi>)؟</span><span class="en-only">Trivial vs. Nontrivial Step Checklist</span></h3>
+          <ul>
+            <li><span class="ar-only"><strong>تافهة (<bdi dir="ltr">Trivial</bdi>):</strong> ما تحتاج معالجة خلفية؛ مجرد عرض قائمة (<bdi dir="ltr">Menu</bdi>) أو نافذة إدخال (<bdi dir="ltr">Input Dialog</bdi>).</span><span class="en-only"><strong>Trivial:</strong> no background processing; simply displays a menu or input dialog.</span></li>
+            <li><span class="ar-only"><strong>تافهة (<bdi dir="ltr">Trivial</bdi>):</strong> النظام يعرض <strong>نفس الرد بالضبط</strong> لكل المستخدمين.</span><span class="en-only"><strong>Trivial:</strong> displays the exact <strong>same system response</strong> for all actors.</span></li>
+            <li><span class="ar-only"><strong>غير تافهة (<bdi dir="ltr">Nontrivial</bdi>):</strong> تتعدى طبقة الواجهة (<bdi dir="ltr">GUI</bdi>) وتعطي <strong>ردود مختلفة</strong> حسب المستخدم وحالة البيانات (مثل تسجيل الدخول أو استعارة كتاب).</span><span class="en-only"><strong>Nontrivial:</strong> goes beyond GUI and returns <strong>different responses</strong> for different actors/data (e.g., Login, Checkout).</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: TRANSLATION CASES, ANALYSIS VS DESIGN, OBJECT NOTATION -->
+    <section class="sec-card" id="sec-notation">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">02</span>
+          <h2>
+            <span class="ar-only">قواعد التحويل الأربع، التحليل مقابل التصميم، ورموز الكائنات</span>
+            <span class="en-only">4 Translation Cases, Analysis vs. Design &amp; Instance Notation</span>
+          </h2>
+        </div>
+      </div>
+
+      <table class="swiss-table">
+        <thead>
+          <tr>
+            <th><span class="ar-only">الحالة</span><span class="en-only">Case</span></th>
+            <th><span class="ar-only">الفاعل ← المفعول به</span><span class="en-only">Subject → Object Acted Upon</span></th>
+            <th><span class="ar-only">التمثيل في <bdi dir="ltr">Sequence Diagram</bdi></span><span class="en-only">Sequence Diagram Notation</span></th>
+            <th><span class="ar-only">مثال من السلايدات</span><span class="en-only">Slide Example</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Case 1</strong></td>
+            <td><bdi dir="ltr">Actor → :Object</bdi></td>
+            <td><span class="ar-only">سهم معلومات داخل علامتي <code>&lt;&lt;...&gt;&gt;</code></span><span class="en-only">Info exchange in guillemets <code>&lt;&lt;...&gt;&gt;</code></span></td>
+            <td><code>Patron → card scanner: &lt;&lt;slide card&gt;&gt;</code></td>
+          </tr>
+          <tr>
+            <td><strong>Case 2</strong></td>
+            <td><bdi dir="ltr">:Object → Actor</bdi></td>
+            <td><span class="ar-only">سهم رسالة راجعة للممثل <code>&lt;&lt;message&gt;&gt;</code></span><span class="en-only">Response arrow to actor <code>&lt;&lt;message&gt;&gt;</code></span></td>
+            <td><code>system: → Patron &lt;&lt;confirmation message&gt;&gt;</code></td>
+          </tr>
+          <tr>
+            <td><strong>Case 3</strong></td>
+            <td><bdi dir="ltr">:Object1 → :Object2</bdi></td>
+            <td><span class="ar-only">استدعاء دالة مع شريط تفعيل (<bdi dir="ltr">Activation Bar</bdi>)</span><span class="en-only">Method call with activation bar</span></td>
+            <td><code>card scanner: → device control: send pid</code></td>
+          </tr>
+          <tr>
+            <td><strong>Case 4</strong></td>
+            <td><bdi dir="ltr">:Object1 → :Object1</bdi> (<span class="ar-only">نفس الكائن</span><span class="en-only">Self-Call</span>)</td>
+            <td><span class="ar-only">سهم يلف ويرجع لنفس خط الحياة (<bdi dir="ltr">Self-Message</bdi>)</span><span class="en-only">Looping arrow back to own lifeline</span></td>
+            <td><code>shipment: → shipment: compute base rate</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="sub-card">
+          <h3><span class="ar-only">التحليل (<bdi dir="ltr">Analysis</bdi>) مقابل التصميم (<bdi dir="ltr">Design</bdi>)</span><span class="en-only">Analysis vs. Design Sequence Diagrams</span></h3>
+          <table class="swiss-table">
+            <thead>
+              <tr>
+                <th><bdi dir="ltr">Analysis SD</bdi></th>
+                <th><bdi dir="ltr">Design SD</bdi></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="ar-only">يركز على المشكلة (<bdi dir="ltr">Problem-oriented</bdi>) ويوصف العالم الحقيقي الحالي (مثل موظف مكتبة وملف ورقي).</span><span class="en-only">Application problem-oriented; describes what the real world is.</span></td>
+                <td><span class="ar-only">يركز على الحل البرمجي (<bdi dir="ltr">Solution-oriented</bdi>) ويحدد كلاسات وتوقيعات دوال (<bdi dir="ltr">msg := verify(uid:String):String</bdi>).</span><span class="en-only">Software solution-oriented; prescribes classes &amp; exact method signatures.</span></td>
+              </tr>
+              <tr>
+                <td><span class="ar-only">قرارات مشروع؛ يترك مجال لبدائل التصميم.</span><span class="en-only">Project-oriented; leaves design alternatives open.</span></td>
+                <td><span class="ar-only">قرارات نظام؛ يقلل خيارات التنفيذ ويترجم مباشرة لكود <bdi dir="ltr">Java</bdi>.</span><span class="en-only">System-oriented; narrows implementation choices toward Java code.</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="sub-card">
+          <h3><span class="ar-only">تمثيل نسخ الكائنات (<bdi dir="ltr">Object Instances</bdi>)</span><span class="en-only">Representing Object Instances</span></h3>
+          <table class="swiss-table">
+            <thead>
+              <tr><th><span class="ar-only">الصيغة</span><span class="en-only">Notation</span></th><th><span class="ar-only">المعنى</span><span class="en-only">Meaning</span></th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>myCar:</code></td><td><span class="ar-only">كائن مسمى بدون نوع (النوع غير مهم أو يتحدد وقت التشغيل).</span><span class="en-only">Named instance without type (determined at runtime).</span></td></tr>
+              <tr><td><code>myCar: Car</code></td><td><span class="ar-only">كائن مسمى مع نوعه (الأكثر شيوعا).</span><span class="en-only">Named instance with type (most common).</span></td></tr>
+              <tr><td><code>:Car</code></td><td><span class="ar-only">كائن بدون اسم مع نوعه (الاسم غير مستخدم بمكان ثاني).</span><span class="en-only">Unnamed instance with type.</span></td></tr>
+              <tr><td><code>[:Car]</code> (<span class="ar-only">مربعات متراكبة</span><span class="en-only">Stacked</span>)</td><td><span class="ar-only">عدة نسخ أو مجموعة (<bdi dir="ltr">Collection</bdi>) من نفس الكلاس.</span><span class="en-only">Multiple instances / collection of objects.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-card" style="margin-top:14px; border-inline-start:4px solid var(--amber);">
+        <h3 style="margin-top:0;">
+          <span class="ar-only">قاعدة <bdi dir="ltr">UML 2.5</bdi> الذهبية: شريط التفعيل (<bdi dir="ltr">Activation Bar / Focus of Control</bdi>)</span>
+          <span class="en-only">Strict UML 2.5 Rule: Activation Bars (Focus of Control)</span>
+        </h3>
+        <ul style="margin:0; padding-inline-start:18px;">
+          <li><span class="ar-only"><strong>على الكائن المرسل (<bdi dir="ltr">Caller</bdi>):</strong> لما يستلم كائن مثل <code>:CheckoutGUI</code> أو <code>theCopy:Copy</code> استدعاء متزامن ويجلس ينتظر استدعاءات فرعية لين يرجع الجواب، لازم يكون شريط تفعيله <strong>مستطيل عمودي واحد متصل بالكامل</strong> من لحظة البداية لين لحظة الرجوع (ممنوع تقطعه لصناديق صغيرة!).</span><span class="en-only"><strong>On the Caller:</strong> while an object (e.g., <code>:CheckoutGUI</code> or <code>theCopy:Copy</code>) executes and waits for nested synchronous calls to finish, its activation bar MUST be <strong>ONE continuous solid vertical rectangle</strong> from start until return — NEVER chopped into disconnected mini-boxes!</span></li>
+          <li><span class="ar-only"><strong>على الكائن المستقبل (<bdi dir="ltr">Callee</bdi>):</strong> يفتح شريط التفعيل لما توصل الدالة ويتقفل بمجرد ما تنتهي وترجع؛ فإذا جته 4 استدعاءات منفصلة (مثل <code>:DBMgr</code>)، ينرسم له <strong>4 أشرطة منفصلة</strong>.</span><span class="en-only"><strong>On the Callee:</strong> close the activation bar once a call returns, and open a separate bar if a later independent call arrives (e.g., 4 separate calls to <code>:DBMgr</code> = 4 separate bars).</span></li>
+          <li><span class="ar-only"><strong>أسهم التصميم (<bdi dir="ltr">Design SD</bdi>):</strong> أسماء الكائنات تحتها خط (<code>obj:Class</code>)، الاستدعاء المتزامن سهم متصل برأس مثلث مصمت (<code>───▶</code>)، والرجوع سهم متقطع برأس مفتوح (<code>- - &gt;</code>).</span><span class="en-only"><strong>Design SD Notation:</strong> underlined <code>obj:Class</code> headers, solid filled-triangle arrows (<code>───▶</code>) for synchronous calls, and dashed open-V arrows (<code>- - &gt;</code>) for returns.</span></li>
+        </ul>
+      </div>
+      <figure class="sub-card" style="margin:16px 0 0; padding:14px;">
+        <svg viewBox="0 0 820 236" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; display:block;" font-family="ui-monospace, monospace">
+          <defs>
+            <marker id="f1-sync" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cobalt)"/></marker>
+            <marker id="f1-ret" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="var(--emerald)" stroke-width="1.8"/></marker>
+          </defs>
+          <rect x="4" y="4" width="400" height="228" rx="4" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <!-- UML 2.5 Interaction Frame Pentagon Tab -->
+          <path d="M 4 4 L 112 4 L 112 18 L 102 26 L 4 26 Z" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.4"/>
+          <text x="54" y="19" text-anchor="middle" fill="var(--cobalt)" font-size="10" font-weight="800">sd Login</text>
+          <text x="262" y="20" text-anchor="middle" fill="var(--cobalt)" font-size="10.5" font-weight="800">DESIGN SEQUENCE DIAGRAM</text>
+          <!-- Lifelines -->
+          <line x1="68" y1="62" x2="68" y2="216" stroke="var(--border-strong)" stroke-dasharray="4 4"/>
+          <line x1="204" y1="62" x2="204" y2="216" stroke="var(--border-strong)" stroke-dasharray="4 4"/>
+          <line x1="340" y1="62" x2="340" y2="216" stroke="var(--border-strong)" stroke-dasharray="4 4"/>
+          <!-- Participant Headers (Padded cleanly, zero text clipping) -->
+          <rect x="14" y="34" width="108" height="26" rx="3" fill="var(--bg-sheet)" stroke="var(--amber)" stroke-width="1.6"/>
+          <text x="68" y="51" text-anchor="middle" fill="var(--ink)" font-size="9.6" font-weight="700">«actor» Patron</text>
+          <rect x="156" y="34" width="96" height="26" rx="3" fill="var(--bg-sheet)" stroke="var(--cobalt)" stroke-width="1.6"/>
+          <text x="204" y="51" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="700" text-decoration="underline">:LoginGUI</text>
+          <rect x="284" y="34" width="112" height="26" rx="3" fill="var(--bg-sheet)" stroke="var(--emerald)" stroke-width="1.6"/>
+          <text x="340" y="51" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="700" text-decoration="underline">:LoginCtrl</text>
+          <!-- Opaque UML 2.5 Focus-of-Control Activation Bars (Cleanly masking lifelines) -->
+          <rect x="62" y="84" width="12" height="106" rx="1.5" fill="var(--bg-sheet)" stroke="var(--amber)" stroke-width="1.8"/>
+          <rect x="63" y="85" width="10" height="104" fill="var(--amber-soft)"/>
+          <rect x="198" y="84" width="12" height="106" rx="1.5" fill="var(--bg-sheet)" stroke="var(--cobalt)" stroke-width="1.8"/>
+          <rect x="199" y="85" width="10" height="104" fill="var(--cobalt-soft)"/>
+          <rect x="334" y="116" width="12" height="44" rx="1.5" fill="var(--bg-sheet)" stroke="var(--emerald)" stroke-width="1.8"/>
+          <rect x="335" y="117" width="10" height="42" fill="var(--emerald-soft)"/>
+          <!-- Messages -->
+          <line x1="74" y1="90" x2="196" y2="90" stroke="var(--cobalt)" stroke-width="2" marker-end="url(#f1-sync)"/>
+          <text x="135" y="83" text-anchor="middle" fill="var(--ink)" font-size="9.4" font-weight="700">1: &lt;&lt;uid, pwd&gt;&gt;</text>
+          <line x1="210" y1="122" x2="332" y2="122" stroke="var(--cobalt)" stroke-width="2" marker-end="url(#f1-sync)"/>
+          <text x="271" y="114" text-anchor="middle" fill="var(--cobalt)" font-size="8.9" font-weight="700">1.1: verify(u,p):Str</text>
+          <line x1="332" y1="154" x2="210" y2="154" stroke="var(--emerald)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#f1-ret)"/>
+          <text x="271" y="147" text-anchor="middle" fill="var(--emerald)" font-size="8.9" font-weight="700">1.2: msg: String</text>
+          <line x1="196" y1="184" x2="74" y2="184" stroke="var(--emerald)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#f1-ret)"/>
+          <text x="135" y="177" text-anchor="middle" fill="var(--emerald)" font-size="9.4" font-weight="700">1.3: &lt;&lt;msg&gt;&gt;</text>
+
+          <!-- Right: Equivalent Communication Diagram -->
+          <rect x="416" y="4" width="400" height="228" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="616" y="24" text-anchor="middle" fill="var(--emerald)" font-size="11.5" font-weight="800">EQUIVALENT COMMUNICATION DIAGRAM (1, 1.1, 1.2)</text>
+          <line x1="510" y1="115" x2="572" y2="115" stroke="var(--border-strong)" stroke-width="2"/>
+          <line x1="664" y1="115" x2="710" y2="115" stroke="var(--border-strong)" stroke-width="2"/>
+          <rect x="428" y="97" width="84" height="36" rx="4" fill="var(--bg-sheet)" stroke="var(--amber)" stroke-width="1.8"/>
+          <text x="470" y="119" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="700">Patron</text>
+          <rect x="572" y="97" width="92" height="36" rx="4" fill="var(--bg-sheet)" stroke="var(--cobalt)" stroke-width="1.8"/>
+          <text x="618" y="119" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="700" text-decoration="underline">:LoginGUI</text>
+          <rect x="710" y="97" width="94" height="36" rx="4" fill="var(--bg-sheet)" stroke="var(--emerald)" stroke-width="1.8"/>
+          <text x="757" y="119" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="700" text-decoration="underline">:LoginCtrl</text>
+          <text x="541" y="90" text-anchor="middle" fill="var(--cobalt)" font-size="9.2" font-weight="700">1: &lt;&lt;uid,pwd&gt;&gt; →</text>
+          <text x="541" y="148" text-anchor="middle" fill="var(--emerald)" font-size="9.2" font-weight="700">← 1.3: &lt;&lt;msg&gt;&gt; (ret)</text>
+          <text x="687" y="90" text-anchor="middle" fill="var(--cobalt)" font-size="9.2" font-weight="700">1.1: verify() →</text>
+          <text x="687" y="148" text-anchor="middle" fill="var(--emerald)" font-size="9.2" font-weight="700">← 1.2: msg (ret)</text>
+          <rect x="434" y="176" width="364" height="38" rx="4" fill="var(--bg-card)" stroke="var(--border)" stroke-width="1.2"/>
+          <text x="616" y="192" text-anchor="middle" fill="var(--ink)" font-size="9.5" font-weight="700">Analysis SD = real-world verbs ("verify login")</text>
+          <text x="616" y="206" text-anchor="middle" fill="var(--cobalt)" font-size="9.5" font-weight="700">Design SD = typed methods (msg := verify(uid:String):String)</text>
+        </svg>
+        <figcaption style="margin-top:8px; font-size:0.84rem; color:var(--ink-muted);">
+          <span class="ar-only">شكل مرجعي من السلايدات (22–24): التكافؤ الكامل بين مخطط التسلسل (أشرطة تفعيل صلبة تغطي خط الحياة على <code>Patron</code> و <code>:LoginGUI</code> و <code>:LoginCtrl</code>؛ ملاحظة: بعض سلايدات الكتاب تكتفي بأشرطة الكائنات البرمجية وتترك الممثل البشري بدون شريط لأنه خارج النظام) ومخطط التواصل بالترقيم العشري <code>1, 1.1, 1.2, 1.3</code>.</span>
+          <span class="en-only">Slide Reference (S22–24): Semantic equivalence between Design Sequence Diagram (opaque activation bars cleanly masking lifelines on <code>Patron</code>, <code>:LoginGUI</code>, and <code>:LoginCtrl</code>; note: textbook slides sometimes omit the external Actor's bar since actors sit outside the software process) and Communication Diagram decimal numbering (<code>1, 1.1, 1.2, 1.3</code>).</span>
+        </figcaption>
+      </figure>
+
+      <!-- HIGH-YIELD RECORDED LECTURE ADDITION: Combined Fragments, BCE, Dynamic create/destroy, CRUD+E -->
+      <div class="sub-card" style="margin-top:16px; border-inline-start:4px solid var(--emerald);">
+        <div class="rule30-strip" style="margin-top:0; margin-bottom:8px;">
+          <span class="pill-priority">📌 <span class="ar-only">أساسي جدا — شرح تفصيلي بالمحاضرات المسجلة</span><span class="en-only">High Yield — Covered Extensively in Recorded Lectures</span></span>
+        </div>
+        <h3>
+          <span class="ar-only">الإطارات المدمجة (<bdi dir="ltr">alt / opt / loop / ref</bdi>)، أدوار <bdi dir="ltr">BCE</bdi>، والإنشاء والإتلاف الديناميكي</span>
+          <span class="en-only">Combined Fragments (alt/opt/loop/ref), BCE Roles &amp; Dynamic Lifecycle</span>
+        </h3>
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <h4><span class="ar-only">1) الإطارات المدمجة (<bdi dir="ltr">Combined Fragments</bdi>)</span><span class="en-only">1) Combined Fragments</span></h4>
+            <ul>
+              <li><span class="ar-only"><strong><code>alt</code> (شرط ببدائل):</strong> زي <code>if / else</code> — خط متقطع يقسم الشروط المتنافية (مثال هنقرستيشن: <code>[الدفع مقبول]</code> مقابل <code>[else: مرفوض]</code>).</span><span class="en-only"><strong><code>alt</code> (alternatives):</strong> Like <code>if/else</code> with a dashed divider (e.g., <code>[payment approved]</code> vs <code>[else: declined]</code>).</span></li>
+              <li><span class="ar-only"><strong><code>opt</code> (اختياري):</strong> زي <code>if</code> بدون <code>else</code> — يتنفذ بس لو تحقق الشرط (مثال: <code>[عنده كوبون خصم]</code>).</span><span class="en-only"><strong><code>opt</code> (optional):</strong> Like <code>if</code> with no <code>else</code> (e.g., <code>[has promo code]</code>).</span></li>
+              <li><span class="ar-only"><strong><code>loop</code> (تكرار):</strong> زي <code>for / while</code> — مثل <code>[لكل عنصر بالسلة]</code> أو إعادة محاولة إدخال رمز التحقق.</span><span class="en-only"><strong><code>loop</code> (iteration):</strong> Like <code>for/while</code> (e.g., <code>[for each cart item]</code>).</span></li>
+              <li><span class="ar-only"><strong><code>ref</code> و <code>sd</code>:</strong> إطار <code>ref</code> يستدعي مخطط تسلسل ثاني جاهز عشان ما تصير الرسمة زحمة، وإطار <code>sd</code> يسمي المخطط نفسه.</span><span class="en-only"><strong><code>ref</code> &amp; <code>sd</code>:</strong> <code>ref</code> reuses another interaction diagram to avoid clutter; <code>sd</code> labels the frame.</span></li>
+            </ul>
+          </div>
+          <div>
+            <h4><span class="ar-only">2) نمط <bdi dir="ltr">BCE</bdi> ودورة حياة الكائن</span><span class="en-only">2) BCE Roles &amp; Object Lifecycle</span></h4>
+            <ul>
+              <li><span class="ar-only"><strong><bdi dir="ltr">BCE + External System</bdi>:</strong> فرّق بين <code>«boundary»</code> (الشاشة/البوابة)، <code>«control»</code> (المنسق)، <code>«entity»</code> (البيانات مثل <bdi dir="ltr">Order / Loan</bdi>)، و <code>«external system»</code> (مثل بوابة مدى/أبشر).</span><span class="en-only"><strong>BCE Stereotypes:</strong> Separate <code>«boundary»</code> (UI/edge), <code>«control»</code> (coordinator), <code>«entity»</code> (domain data like Loan/Order), and <code>«external system»</code> (payment/SMS gateway).</span></li>
+              <li><span class="ar-only"><strong>الإنشاء الديناميكي المؤجل (<code>«create»</code>):</strong> لا ترسم الكائنات المكلفة أو الحساسة أمنيا من أعلى المخطط! خلها تتنشئ لحظة ما نحتاجها فعلا (مثال: <code>:Order</code> يتنشئ بعد قبول الدفع بس — يوفر ذاكرة ويمنع طلبات وهمية).</span><span class="en-only"><strong>Delayed Dynamic <code>«create»</code>:</strong> Don't instantiate costly or security-sensitive objects from the top — create them only when needed (e.g., <code>:Order</code> after payment approval).</span></li>
+              <li><span class="ar-only"><strong>الإتلاف (<code>X</code>) وقيود الزمن (<bdi dir="ltr">Duration Constraints</bdi>):</strong> علامة <code>X</code> الكبيرة نهاية خط الحياة تعني تدمير الكائن، والأسهم الزمنية مثل <code>{duration &lt; 2s}</code> توثق الأداء.</span><span class="en-only"><strong>Destruction (<code>X</code>) &amp; Duration:</strong> Bold <code>X</code> terminates a lifeline (object destroyed); duration constraints like <code>{&lt; 2s}</code> capture timing limits.</span></li>
+              <li><span class="ar-only"><strong>قاعدة <bdi dir="ltr">CRUD+E</bdi> وتحويل الكود:</strong> عشان ما تنسى دوال، فحص كل كيان بـ Create, Read, Update, Delete + Execute. وفي <bdi dir="ltr">Java</bdi>، <strong>المستقبِل هو صاحب الدالة</strong> (إذا السهم رايح لـ <code>:Book</code> بدالة <code>isAvailable()</code>، فالدالة تنكتب داخل كلاس <code>Book</code>!).</span><span class="en-only"><strong>CRUD+E &amp; Java Rule:</strong> Check Create/Read/Update/Delete+Execute so no non-trivial step slips through. In Java, <strong>the receiver owns the method</strong> (arrow entering <code>:Book</code> → method lives inside class <code>Book</code>).</span></li>
+            </ul>
+          </div>
+        </div>
+        <figure class="se-figure-frame">
+          <img src="../diagrams/se-sequence-diagram.png" alt="Canonical UML 2.5 Sequence Diagram showing alt fragment, create, destroy X, and self-call" />
+          <figcaption>
+            <span class="ar-only">شكل مرجعي كامل يجمع كل عناصر المحاضرات: إطار <code>alt</code> الشرطي، الاستدعاء الذاتي (<bdi dir="ltr">Self-call</bdi>)، الإنشاء الديناميكي <code>«create»</code>، وعلامة الإتلاف <code>X</code>.</span>
+            <span class="en-only">Canonical reference diagram illustrating combined <code>alt</code> fragment, self-call, dynamic <code>«create»</code>, and lifeline destruction <code>X</code>.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+<!-- LIVING UML SEQUENCE BUILDER -->
+    <section class="sec-card" id="sec-uml-builder">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">LAB</span>
+          <h2>
+            <span class="ar-only">ارسم مخطط التسلسل بيدك (<bdi dir="ltr">Build &amp; Connect UML Studio</bdi>)</span>
+            <span class="en-only">Build &amp; Connect Sequence Diagram Studio (Borrow Book)</span>
+          </h2>
+        </div>
+      </div>
+      <div id="uml-builder-ch01"></div>
+    </section>
+
+    <!-- SECTION 3: SIMULATOR 1 — 3-WAY SYNCED SEQUENCE <-> COMMUNICATION <-> JAVA -->
+    <section class="sec-card" id="sec-sync-sim">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">03</span>
+          <h2>
+            <span class="ar-only">محاكي 1 · لوحة الربط الثلاثية: <bdi dir="ltr">Sequence ↔ Communication ↔ Java</bdi></span>
+            <span class="en-only">Lab 1 · 3-Way Synced Sequence ↔ Communication ↔ Java Studio</span>
+          </h2>
+        </div>
+      </div>
+
+      <!-- 60-Second Pre-Training Card (Rule 11) -->
+      <div class="pretrain-card">
+        <div class="pretrain-title">
+          <span class="ar-only">⚡ بطاقة التهيئة السريعة (60 ثانية قبل التفاعل)</span>
+          <span class="en-only">⚡ 60-Second Pre-Training Card (Read Before Interacting)</span>
+        </div>
+        <p style="margin:0;" class="ar-only">
+          مخطط التسلسل (<bdi dir="ltr">Sequence</bdi>) ومخطط التواصل (<bdi dir="ltr">Communication</bdi>) هما <strong>وجهان لعملة واحدة</strong>! الأول يرتب الرسائل بالزمن من فوق لتحت، والثاني يرتبها بالروابط وأرقام عشرية (<code>1, 1.1, 1.2</code>). وأي سهم داخل على كائن يتحول في <bdi dir="ltr">Java</bdi> إلى <strong>دالة (<bdi dir="ltr">Method</bdi>) داخل كلاس المستقبل</strong>!
+        </p>
+        <p style="margin:0;" class="en-only">
+          Sequence and Communication diagrams are <strong>semantically equivalent</strong>! Sequence orders messages top-to-bottom by time; Communication shows object links with decimal numbers (<code>1, 1.1, 1.2</code>). Every incoming arrow becomes a <strong>method on the receiving class in Java</strong>!
+        </p>
+        <div class="legend-chips">
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--cobalt);"></span><span class="ar-only">استدعاء دالة متزامن (<bdi dir="ltr">Sync Call</bdi>)</span><span class="en-only">Sync Call (───▶)</span></span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--amber);"></span><span class="ar-only">استدعاء شرطي / حلقة (<bdi dir="ltr">[guard] / loop</bdi>)</span><span class="en-only">Guarded / Loop Call</span></span>
+          <span class="legend-chip"><span class="chip-swatch" style="background:var(--emerald);"></span><span class="ar-only">رسالة راجعة (<bdi dir="ltr">Return - - &gt;</bdi>)</span><span class="en-only">Return / Response</span></span>
+        </div>
+      </div>
+
+      <div class="sim-shell" id="sim-oim-sync">
+        <div class="sim-toolbar">
+          <div class="sim-btn-row">
+            <button type="button" class="btn btn-primary" id="sync-mode-demo" aria-pressed="true"><span class="ar-only">ورّني أول</span><span class="en-only">Watch Demo</span></button>
+            <button type="button" class="btn" id="sync-mode-diy" aria-pressed="false"><span class="ar-only">جرّب بيدك</span><span class="en-only">Run Yourself</span></button>
+            <button type="button" class="btn" id="sync-scen-btn">🎲 <span class="ar-only">تبديل السيناريو</span><span class="en-only">Switch Scenario</span></button>
+          </div>
+          <div class="sim-btn-row" id="sync-demo-ctrls">
+            <button type="button" class="btn btn-primary" id="sync-step-btn"><span class="ar-only">الخطوة التالية ←</span><span class="en-only">Next Step →</span></button>
+            <button type="button" class="btn" id="sync-play-btn"><span class="ar-only">▶ تشغيل</span><span class="en-only">▶ Play</span></button>
+            <button type="button" class="btn" id="sync-reset-btn"><span class="ar-only">إعادة</span><span class="en-only">Reset</span></button>
+          </div>
+        </div>
+
+        <div class="ux-guide-strip" id="sync-ux-banner"></div>
+
+        <div class="sim-stage">
+          <div class="sync-grid">
+            <div>
+              <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--cobalt-ink); margin-bottom:6px; font-weight:700;">
+                1) SEQUENCE DIAGRAM (<span id="sync-scen-lbl">Checkout Document</span>)
+              </div>
+              <svg id="sync-seq-svg" class="uml-canvas" viewBox="0 0 640 350" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div class="diy-pair-bar" id="sync-diy-bar" hidden></div>
+            </div>
+            <div>
+              <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--emerald-ink); margin-bottom:6px; font-weight:700;">
+                2) COMMUNICATION DIAGRAM (Synced)
+              </div>
+              <svg id="sync-comm-svg" class="uml-canvas" viewBox="0 0 460 220" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--amber-ink); margin:10px 0 6px; font-weight:700;">
+                3) JAVA IMPLEMENTATION (Synced)
+              </div>
+              <div class="code-panel" id="sync-java-panel"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-log" id="sync-log"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: DEMOTED COMMUNICATION DIAGRAM REFERENCE (EXCLUDED IN RECORDED LECTURE 4) -->
+    <section class="sec-card" id="sec-decimal-sim">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">04</span>
+          <h2>
+            <span class="ar-only">مخطط التواصل (<bdi dir="ltr">Communication Diagram</bdi>) — للمرجع فقط</span>
+            <span class="en-only">Communication Diagrams — Reference Only</span>
+          </h2>
+        </div>
+        <span class="pill-excluded">⚠️ <span class="ar-only">مستبعد في محاضرة مسجلة (للمرجع فقط)</span><span class="en-only">Excluded in Recorded Lecture (Ref Only)</span></span>
+      </div>
+
+      <details class="excluded-collapse">
+        <summary>
+          <span class="ar-only">⚠️ تم استبعاد مخطط التواصل (<bdi dir="ltr">Communication Diagram</bdi>) في المحاضرة المسجلة الرابعة — اضغط هنا إذا تبي تراجع الترقيم العشري كمرجع سريع</span>
+          <span class="en-only">⚠️ Communication Diagrams were explicitly excluded in Recorded Lecture 4 — click to expand as optional reference only</span>
+        </summary>
+        <div class="excluded-body">
+          <div class="pretrain-card">
+            <div class="pretrain-title">
+              <span class="ar-only">⚡ قاعدة الترقيم العشري (مرجع إضافي)</span>
+              <span class="en-only">⚡ Decimal Numbering Rule (Optional Reference)</span>
+            </div>
+            <p style="margin:0;" class="ar-only">
+              كل رسالة تبدأ من الخارج تاخذ <code>1</code>. أي استدعاء داخلي ينطلق من داخل تنفيذ الرسالة <code>k</code> ياخذ <code>k.1</code> ثم <code>k.2</code>. وإذا الرسالة <code>1.2</code> استدعت دالة ثانية قبل ما ترجع، تاخذ <code>1.2.1</code>!
+            </p>
+            <p style="margin:0;" class="en-only">
+              The initial external trigger is <code>1</code>. Nested calls made while message <code>k</code> is active become <code>k.1</code>, <code>k.2</code>, etc. A sub-call inside <code>1.2</code> becomes <code>1.2.1</code>!
+            </p>
+          </div>
+
+          <div class="sim-shell" id="sim-decimal-paper">
+            <div class="sim-toolbar">
+              <div class="sim-btn-row">
+                <button type="button" class="btn btn-primary" id="dec-mode-demo" aria-pressed="true"><span class="ar-only">ورّني أول</span><span class="en-only">Watch Demo</span></button>
+                <button type="button" class="btn" id="dec-mode-diy" aria-pressed="false"><span class="ar-only">جرّب بيدك</span><span class="en-only">Run Yourself</span></button>
+                <button type="button" class="btn" id="dec-rand-btn">🎲 <span class="ar-only">مثال عشوائي</span><span class="en-only">Random Tree</span></button>
+              </div>
+              <div class="sim-btn-row" id="dec-demo-ctrls">
+                <button type="button" class="btn btn-primary" id="dec-step-btn"><span class="ar-only">الخطوة التالية ←</span><span class="en-only">Next Step →</span></button>
+                <button type="button" class="btn" id="dec-reset-btn"><span class="ar-only">إعادة</span><span class="en-only">Reset</span></button>
+              </div>
+              <div class="sim-btn-row" id="dec-diy-ctrls" hidden>
+                <button type="button" class="btn btn-primary" id="dec-check-btn"><span class="ar-only">تحقق من الترقيم</span><span class="en-only">Check Numbers</span></button>
+                <button type="button" class="btn" id="dec-reveal-btn"><span class="ar-only">اكشف الورقة</span><span class="en-only">Reveal Sheet</span></button>
+              </div>
+            </div>
+            <div class="sim-stage">
+              <div class="exam-paper" id="dec-paper"></div>
+            </div>
+            <div class="sim-log" id="dec-log"></div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- SECTION 5: SIMULATOR 3 — RED-PEN UML BUG HUNTER (SLIDES 31-33) -->
+    <section class="sec-card" id="sec-bug-hunter">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">05</span>
+          <h2>
+            <span class="ar-only">محاكي 3 · صائد أخطاء <bdi dir="ltr">UML</bdi> بالقلم الأحمر (أخطاء السلايدات 31–33)</span>
+            <span class="en-only">Lab 3 · Red-Pen UML Sequence Bug Hunter (Slides 31–33)</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="sim-shell" id="sim-bug-hunter">
+        <div class="sim-toolbar">
+          <div class="sim-btn-row">
+            <span style="font-family:var(--font-mono); font-weight:700; font-size:0.86rem;" id="bug-case-title">Case 1 / 4</span>
+          </div>
+          <div class="sim-btn-row">
+            <button type="button" class="btn btn-primary" id="bug-next-btn"><span class="ar-only">الحالة التالية ←</span><span class="en-only">Next Case →</span></button>
+            <button type="button" class="btn" id="bug-rand-btn">🎲 <span class="ar-only">عشوائي</span><span class="en-only">Shuffle</span></button>
+          </div>
+        </div>
+        <div class="sim-stage">
+          <svg id="bug-svg" class="uml-canvas" viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="bug-choices" id="bug-choices"></div>
+        </div>
+        <div class="sim-log" id="bug-log"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: SINGLE-SLIDE TRAPS (#sec-traps, Rule 23) -->
+    <section class="sec-card" id="sec-traps">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num is-trap">06</span>
+          <h2>
+            <span class="ar-only">فخاخ الشريحة الواحدة وحواشي السلايدات (<bdi dir="ltr">#sec-traps</bdi>)</span>
+            <span class="en-only">Single-Slide Traps &amp; Slide Footnotes</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 1 · شريط التفعيل المتصل على <bdi dir="ltr">:DBMgr</bdi>:</span><span class="en-only">Trap 1 · Merged Activation Bar on :DBMgr:</span></strong>
+        <span class="ar-only">لو <bdi dir="ltr">CheckoutGUI</bdi> استدعى 4 دوال منفصلة في <bdi dir="ltr">:DBMgr</bdi> (مثل <code>getUser</code>، <code>getDocument</code>، <code>saveLoan</code>، <code>saveDocument</code>)، لازم ترسم <strong>4 أشرطة تفعيل منفصلة</strong>، مو شريط واحد طويل! لأن كل دالة تتنفذ في فترة زمنية مستقلة.</span>
+        <span class="en-only">4 separate calls to <code>:DBMgr</code> must have <strong>4 separate activation bars</strong> (4 distinct execution intervals), NEVER one continuous merged bar.</span>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 2 · استدعاء دالة بعد انتهاء شريط المرسل:</span><span class="en-only">Trap 2 · Calling After Caller's Activation Ends:</span></strong>
+        <span class="ar-only">إذا انتهى شريط <code>process(cnList)</code> فوق، ما يصير تطلع منه أسهم <code>saveLoan</code> و <code>saveDocument</code> تحته! كل استدعاء فرعي لازم يطلع من داخل شريط التفعيل الشغال.</span>
+        <span class="en-only">A lifeline cannot initiate sub-calls below the end of its activation bar — every outgoing call must originate inside an active bar.</span>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 3 · ترتيب الزمن (<bdi dir="ltr">Triggering Event First</bdi>):</span><span class="en-only">Trap 3 · Triggering Event Ordering:</span></strong>
+        <span class="ar-only">في <bdi dir="ltr">Sequence Diagram</bdi> الزمن يمشي من فوق لتحت؛ لازم حدث الممثل (<code>&lt;&lt;uid, cnList&gt;&gt;</code>) يكون <strong>فوق</strong> أي استدعاء يسببه مثل <code>getUser(uid)</code>!</span>
+        <span class="en-only">Time flows strictly top-to-bottom: the actor's triggering event (<code>&lt;&lt;uid, cnList&gt;&gt;</code>) MUST sit vertically ABOVE the <code>getUser(uid)</code> call it triggers.</span>
+      </div>
+
+      <div class="trap-card">
+        <strong><span class="ar-only">فخ 4 · مبادئ <bdi dir="ltr">Agile</bdi> في <bdi dir="ltr">OIM</bdi> (الشريحة 35):</span><span class="en-only">Trap 4 · Agile OIM Principles (Slide 35):</span></strong>
+        <span class="ar-only">(1) الفريق يكتب السيناريوهات وجداول السيناريو <strong>مع بعض كفريق</strong> مو بشكل فردي، (2) تحويل الجدول إلى <bdi dir="ltr">Sequence Diagram</bdi> يكون عمل <strong>شخص واحد <bdi dir="ltr">off-line</bdi></strong>، (3) طبّق مبدأ <bdi dir="ltr">KISS</bdi> واترك تفاصيل البرمجة ومعالجة الأخطاء (<bdi dir="ltr">Exception Handling</bdi>) لمرحلة الكود، (4) إذا الفريق فاهم السيناريو زين ما يحتاج يرسمه!</span>
+        <span class="en-only">(1) Team writes scenarios &amp; scenario tables <strong>together</strong> (not individually); (2) converting a scenario table to a Sequence Diagram is a <strong>one-person off-line job</strong>; (3) KISS — leave coding &amp; exception handling to implementation; (4) skip drawing if the team already understands it well.</span>
+      </div>
+
+      <!-- Self-Explanation Prompt (Rule 11) -->
+      <div class="self-explain">
+        <p style="margin:0 0 8px; font-weight:800;">
+          <span class="ar-only">🤔 سؤال «ليش؟» (اختبر فهمك العميق):</span>
+          <span class="en-only">🤔 Self-Explanation "Why?" Prompt:</span>
+        </p>
+        <p style="margin:0 0 10px;">
+          <span class="ar-only">ليش نحدد «الخطوات غير التافهة (<bdi dir="ltr">Nontrivial Steps</bdi>)» بس وما نسوي <bdi dir="ltr">Sequence Diagram</bdi> لكل سطر في الـ <bdi dir="ltr">Use Case</bdi>؟</span>
+          <span class="en-only">Why do we filter for nontrivial steps instead of drawing a Sequence Diagram for every single line in an Expanded Use Case?</span>
+        </p>
+        <button type="button" class="btn" data-reveal-target="ch01-why-ans">
+          <span class="ar-only">اعرض الإجابة المنطقية</span>
+          <span class="en-only">Reveal Derivation</span>
+        </button>
+        <div class="self-explain-ans" id="ch01-why-ans" hidden>
+          <span class="ar-only">لأن الخطوات التافهة (مثل عرض قائمة أو نافذة إدخال ثابتة للكل) ما فيها منطق خلفي ولا تعاون بين كائنات، فرسمها يضيع وقت الفريق ويزحم المخططات بدون فائدة تصميمية. <bdi dir="ltr">OIM</bdi> موجودة عشان تصمم المعالجة الخلفية وتستخرج منها دوال الكلاسات (<bdi dir="ltr">Design Class Diagram</bdi>).</span>
+          <span class="en-only">Trivial steps (displaying a static menu or identical input dialog) involve zero backend object collaboration and add no new domain methods. OIM focuses strictly on background processing so we can derive real methods for the Design Class Diagram.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: FLASHCARDS & MCQS (TEACH BEFORE TEST — Rule 13) -->
+    <section class="sec-card" id="sec-practice">
+      <div class="sec-head">
+        <div class="sec-title-group">
+          <span class="sec-num">06</span>
+          <h2>
+            <span class="ar-only">بطاقات المراجعة السريعة وأسئلة الاختبار</span>
+            <span class="en-only">Flashcards &amp; Instant-Graded Practice MCQs</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="flashcard-grid" style="margin-bottom:20px;">
+        <div class="flashcard">
+          <div><strong><span class="ar-only">وش الفرق بين Foreground و Background processing؟</span><span class="en-only">Foreground vs. Background Processing?</span></strong></div>
+          <div class="fc-back"><span class="ar-only">الأمامية (<bdi dir="ltr">Actor-System</bdi>) لأخذ المدخلات وعرض الردود، والخلفية (<bdi dir="ltr">OIM</bdi>) لتعاون الكائنات وإنتاج الرد.</span><span class="en-only">Foreground (Actor-System) handles UI I/O; Background (OIM) models object collaboration that computes responses.</span></div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+        <div class="flashcard">
+          <div><strong><span class="ar-only">وش الأعمدة الخمسة لجدول السيناريو؟</span><span class="en-only">What are the 5 columns of a Scenario Table?</span></strong></div>
+          <div class="fc-back"><span class="ar-only">رقم الخطوة، الفاعل (<bdi dir="ltr">Subject</bdi>)، الفعل (<bdi dir="ltr">Action</bdi>)، المفعول به (<bdi dir="ltr">Object Acted Upon</bdi>)، وبيانات/كائنات إضافية.</span><span class="en-only">Step, Subject, Subject Action, Object Acted Upon, and Other Data/Objects.</span></div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+        <div class="flashcard">
+          <div><strong><span class="ar-only">وش يعني رمز <code>myCar:</code> بدون اسم كلاس؟</span><span class="en-only">What does <code>myCar:</code> (no class) mean?</span></strong></div>
+          <div class="fc-back"><span class="ar-only">كائن مسمى بدون نوع لأن نوعه غير مهم أو يتحدد وقت التشغيل (<bdi dir="ltr">Run time</bdi>).</span><span class="en-only">A named instance without a type (type is unimportant, unknown, or determined at run time).</span></div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+        <div class="flashcard">
+          <div><strong><span class="ar-only">أي كلاس ياخذ الدالة في كود <bdi dir="ltr">Java</bdi>؟</span><span class="en-only">Which Java class owns a method arrow?</span></strong></div>
+          <div class="fc-back"><span class="ar-only">الكلاس <strong>المستقبل للسهم</strong>! مثلا السهم <code>saveLoan(l)</code> الداخل على <code>:DBMgr</code> يصير دالة داخل كلاس <code>DBMgr</code>.</span><span class="en-only">The <strong>receiving</strong> object's class! An arrow <code>saveLoan(l)</code> pointing to <code>:DBMgr</code> becomes a method in <code>class DBMgr</code>.</span></div>
+          <div class="fc-hint"><span class="ar-only">اضغط لقلب البطاقة</span><span class="en-only">Click to flip</span></div>
+        </div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">1) أي خطوة من التالية تعتبر خطوة غير تافهة (<bdi dir="ltr">Nontrivial Step</bdi>)؟</span><span class="en-only">1) Which of the following is a nontrivial step?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">النظام يعرض القائمة الرئيسية نفسها لكل المستخدمين</span><span class="en-only">System displays the same main menu to all users</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">النظام يفتح نافذة إدخال اسم المستخدم وكلمة المرور</span><span class="en-only">System opens a login input dialog</span></button>
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">النظام يتحقق من توفر الكتاب بقاعدة البيانات ويسجل الإعارة للمستفيد</span><span class="en-only">System checks book availability in DB and records a loan for the patron</span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">صح! الخطوة غير التافهة تتعدى الواجهة وتحتاج معالجة خلفية وتعطي نتيجة مختلفة حسب البيانات والمستخدم.</span><span class="en-only">Correct! A nontrivial step requires background processing beyond the GUI and yields data/actor-dependent results.</span></div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">2) في جدول السيناريو، إذا كان الفاعل والمفعول به هما نفس الكائن (مثل <code>shipment</code> يحسب السعر الأساسي)، وش نرسم؟</span><span class="en-only">2) In a scenario table, if the Subject and Object Acted Upon are the same object, what do we draw?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">سهم يلف ويرجع لنفس خط الحياة (<bdi dir="ltr">Case 4: Self-Call</bdi>)</span><span class="en-only">A looping self-call arrow back to the same lifeline (Case 4)</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">سهم متقطع باتجاه الممثل (<bdi dir="ltr">Actor</bdi>)</span><span class="en-only">A dashed arrow to the Actor</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">ما نرسم شي لأنه نفس الكائن</span><span class="en-only">Nothing — omit it since it is the same object</span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">ممتاز! هذي الحالة الرابعة (<bdi dir="ltr">Case 4</bdi>) وهي حالة خاصة من الحالة الثالثة وتنرسم كـ <bdi dir="ltr">Self-Message</bdi>.</span><span class="en-only">Spot on! That is Case 4 (a special case of Case 3), drawn as a self-message loop.</span></div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">3) حسب مبادئ <bdi dir="ltr">Agile</bdi> في <bdi dir="ltr">OIM</bdi>، مين يحوّل جدول السيناريو إلى <bdi dir="ltr">Sequence Diagram</bdi>؟</span><span class="en-only">3) Under Agile OIM principles, who should convert the scenario table into a Sequence Diagram?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">الفريق كامل مجتمع في نفس الغرفة</span><span class="en-only">The entire team together in a meeting</span></button>
+          <button type="button" class="mcq-opt" data-correct="1"><span class="ar-only">شخص واحد <bdi dir="ltr">off-line</bdi> (بعد ما يكتب الفريق السيناريو مع بعض)</span><span class="en-only">One person off-line (after the team writes scenarios together)</span></button>
+          <button type="button" class="mcq-opt" data-correct="0"><span class="ar-only">العميل فقط</span><span class="en-only">The customer alone</span></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">صح! الفريق يكتب السيناريو وجدول السيناريو مع بعض، لكن تحويله لمخطط تسلسل شغل شخص واحد <bdi dir="ltr">off-line</bdi>.</span><span class="en-only">Correct! Scenarios &amp; tables are a team activity; drawing the Sequence Diagram from them is a one-person off-line job.</span></div>
+      </div>
+
+      <div class="mcq-card">
+        <p class="mcq-q"><span class="ar-only">4) في مخطط <bdi dir="ltr">Checkout</bdi>، السهم <code>u := getUser(uid): User</code> داخل على <code>:DBMgr</code>. وين تنكتب الدالة <code>getUser</code> في <bdi dir="ltr">Java</bdi>؟</span><span class="en-only">4) In the Checkout Sequence Diagram, <code>u := getUser(uid): User</code> points to <code>:DBMgr</code>. Which Java class defines <code>getUser</code>?</span></p>
+        <div class="mcq-opts">
+          <button type="button" class="mcq-opt" data-correct="0"><code>CheckoutGUI</code></button>
+          <button type="button" class="mcq-opt" data-correct="1"><code>DBMgr</code></button>
+          <button type="button" class="mcq-opt" data-correct="0"><code>User</code></button>
+        </div>
+        <div class="mcq-exp" hidden><span class="ar-only">كفو! أي رسالة تدخل على كائن تصير دالة (<bdi dir="ltr">Method</bdi>) في كلاس ذلك الكائن، يعني <code>DBMgr.getUser(uid)</code>.</span><span class="en-only">Correct! Incoming messages map directly to methods on the receiving class (<code>DBMgr</code>).</span></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:18px;">
+        <button type="button" class="btn" data-mark-mastered="ch01">
+          ✓ <span class="ar-only">علّم الفصل 01 كمتقن (100%)</span><span class="en-only">Mark Chapter 01 Mastered (100%)</span>
+        </button>
+        <a class="btn btn-primary" href="ch02-object-state-modeling.html">
+          <span class="ar-only">التالي: الفصل 02 · مخططات الحالة ←</span>
+          <span class="en-only">Next: Ch 02 · State Machines →</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>CPCS 351 · Chapter 04 · Object Interaction Modeling</span>
+      <span>100% Offline · Mondrian Studio Workbench</span>
+    </footer>
+  </main>
+
+  <script src="../se-ui.js"></script>
+  <script src="../se-uml-studio.js"></script>
+  <script src="sim-ch01.js"></script>
+</body>
+</html>
